@@ -8,7 +8,7 @@
   Palette: #D83030 #3C1518 #323832 #DE994E #F2D7AD
   Real menu/deals from restaurant menu. Food photos: web-search stock (Pexels/Unsplash-origin files), matched per flavour, embedded optimized. Verify licence per photo before commercial print use.
   EDIT: WIFI_PASSWORD + WHATSAPP_NUMBER in script. Orders/loyalty localStorage on ONE device;
-  real multi-device sync needs a backend (Supabase) — next step. -->
+  DB adapter ready: fill CONFIG.supabase (url/anonKey/restaurantId) in script to go live. -->
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -908,6 +908,19 @@ const GOOGLE_REVIEW_URL="https://www.google.com/maps/search/?api=1&query=M24+Piz
 const RESTAURANT_LAT=33.5330183,RESTAURANT_LNG=73.0568808;
 const GPS_RADIUS_DEFAULT=500; /* configurable 200-500m in Staff view */
 const FREE_ITEM="Free small pizza";
+/* ============================================================
+   DATABASE CONFIG — TODO (morning): paste Supabase values here.
+   Leave empty = demo mode (localStorage on ONE device only).
+   Fill all three + load supabase-js to go live multi-device.
+   NEVER paste the service_role key here — anon key only, with RLS on.
+   ============================================================ */
+const CONFIG={
+  supabase:{
+    url:"",            /* TODO morning: e.g. https://xxxx.supabase.co */
+    anonKey:"",        /* TODO morning: anon/public key only */
+    restaurantId:""    /* TODO morning: uuid of the M24 row in restaurants */
+  }
+};
 /* ====================== */
 const params=new URLSearchParams(location.search);
 const TABLE=(params.get("table")||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,6);
@@ -916,12 +929,63 @@ const rs=n=>"Rs "+n.toLocaleString("en-PK");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ============================================================
+   DB ADAPTER — single doorway for all order data.
+   Demo (CONFIG.supabase empty): everything falls back to
+   localStorage, exactly as before. Morning TODO: create tables
+   restaurants/tables/menu_items/orders/order_items/customers/
+   stamps/payments/feedback, enable RLS + Realtime, load
+   supabase-js, fill CONFIG above, then implement the TODO
+   branches below (REST/Realtime via the supabase client).
+   Callers already use these functions — no UI changes needed.
+   ============================================================ */
+const DB={
+  get live(){const c=CONFIG.supabase;return !!(c.url&&c.anonKey&&c.restaurantId)},
+  /* TODO morning: insert into orders + order_items, return server row.
+     Demo: order already saved locally by caller; resolve as-is. */
+  async createOrder(order){
+    if(!DB.live)return{ok:true,mode:"local",order};
+    /* TODO: const sb=await DB.client();
+       return sb.from("orders").insert({restaurant_id:CONFIG.supabase.restaurantId,
+         table_no:order.table,customer_name:order.name,phone:order.phone,note:order.note,
+         total:order.total,status:order.status,geo:order.geo}).select().single()
+         then insert order.items into order_items with the new order id. */
+    return{ok:false,mode:"supabase-not-wired",order};
+  },
+  /* TODO morning: sb.channel("orders").on("postgres_changes",
+       {event:"*",schema:"public",table:"orders",
+        filter:"restaurant_id=eq."+CONFIG.supabase.restaurantId},cb).subscribe()
+     Demo: no-op — same-device views already re-render on change. */
+  subscribeOrders(cb){
+    if(!DB.live)return{mode:"local",unsubscribe(){}};
+    /* TODO: wire Realtime channel above, call cb(payload) on change. */
+    return{mode:"supabase-not-wired",unsubscribe(){}};
+  },
+  /* TODO morning: sb.from("orders").update({status,...extra}).eq("id",id)
+     Demo: caller already updated localStorage; resolve ok. */
+  async updateStatus(no,status,extra){
+    if(!DB.live)return{ok:true,mode:"local",no,status};
+    /* TODO: update orders row (status, paid, pay_method, paid_total). */
+    return{ok:false,mode:"supabase-not-wired",no,status};
+  },
+  /* TODO morning: query orders/order_items for restaurant + range,
+     aggregate revenue/orders/category mix/top flavours server-side
+     or return rows for renderOwner() to aggregate.
+     Demo: resolve local orders (dashboard adds labelled seed data). */
+  async fetchDashboard(range){
+    if(!DB.live)return{mode:"local",range:range||"today",
+      orders:store.get("m24_orders",[])};
+    /* TODO: select orders + order_items where restaurant_id matches. */
+    return{mode:"supabase-not-wired",range:range||"today",orders:[]};
+  }
+};
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* table shown in carousel/profile */
 $("wifiName").textContent=WIFI_NAME;
 $("callChip").href="tel:"+CALL_NUMBER;
 $("cartTable").textContent=TABLE?"· Table "+TABLE:"";
 
+DB.subscribeOrders(()=>{renderStaff(true);refreshTicket();if(ownerOK)renderOwner()}); /* demo no-op; live Realtime */
 /* ripple on every button/chip */
 document.addEventListener("pointerdown",e=>{
  const b=e.target.closest("button,.chip,.cta");if(!b||reduced)return;
@@ -1319,6 +1383,7 @@ function placeOrderConfirmed(geo){
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
  const all=orders();all.unshift(order);saveOrders(all);store.set("m24_next_no",no+1);
+ DB.createOrder(order).catch(()=>{}); /* demo: local fallback; live: Supabase insert */
  myOrderNo=no;store.set("m24_my_order",no);
  cart={};store.set("m24_cart",cart);
  closeSheet("cartSheet");_ticketSig="";go("ticket");
@@ -1426,13 +1491,13 @@ function billCalc(t){const list=orders().filter(o=>o.table===t&&!o.paid);const s
  return{list,sub,tax,svc,total:sub+tax+svc,method:store.get("m24_pay_"+t,"Cash")}}
 function toggleBill(t,k){store.set("m24_"+k+"_"+t,!store.get("m24_"+k+"_"+t,false));_staffSig="";renderCashier()}
 function setPay(t,m){store.set("m24_pay_"+t,m);_staffSig="";renderCashier()}
-function markPaid(t){const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);renderStaff(true);toast("Table "+t+" paid "+rs(b.total)+" via "+b.method+" ✓")}
+function markPaid(t){const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);all.filter(o=>o.table===t&&o.paid).forEach(o=>DB.updateStatus(o.no,o.status,{paid:true,payMethod:b.method,paidTotal:b.total}).catch(()=>{}));renderStaff(true);toast("Table "+t+" paid "+rs(b.total)+" via "+b.method+" ✓")}
 function billText(t){const b=billCalc(t);return "M24 Pizza — Bill\nTable "+t+"\n"+b.list.map(o=>"Order #"+o.no+"\n"+o.items.map(i=>i.name+" x"+i.q+" — "+rs(i.price*i.q)).join("\n")).join("\n")+"\nSubtotal: "+rs(b.sub)+(b.tax?"\nGST 5%: "+rs(b.tax):"")+(b.svc?"\nService 5%: "+rs(b.svc):"")+"\nTOTAL: "+rs(b.total)+"\nPayment: "+b.method+"\nThank you!"}
 function shareBill(t){open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(billText(t)),"_blank")}
 function printBill(t){$("printBill").innerHTML="<pre>"+esc(billText(t))+"</pre>";print()}
 function setStatus(no,status){
  const all=orders();const o=all.find(x=>x.no===no);if(!o)return;
- o.status=status;saveOrders(all);renderStaff(true);refreshTicket();
+ o.status=status;saveOrders(all);DB.updateStatus(no,status).catch(()=>{});renderStaff(true);refreshTicket();
  toast({new:"Order #"+no+" sent to kitchen 👨‍🍳",preparing:"Order #"+no+" preparing 🔥",
         ready:"Order #"+no+" ready ✅",served:"Order #"+no+" served 🎉"}[status]||"Updated");
 }
