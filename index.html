@@ -667,6 +667,46 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
 .item{content-visibility:auto;contain-intrinsic-size:auto 152px}
 .slide:not(.active) .art .photo{animation:none}
 @media(prefers-reduced-motion:reduce){.search{transform:none}}
+
+/* ===== v9 card overlap fix (360-430px audit) ===== */
+.item{display:flex;gap:12px;align-items:flex-start;padding:14px;content-visibility:visible;contain-intrinsic-size:auto 196px}
+.item .thumb{flex:0 0 82px;width:82px;height:82px}
+.itemMain{flex:1 1 auto;min-width:0}
+.itemTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.itemTop h4{flex:1 1 auto;min-width:0;font-size:16.5px;line-height:1.28;overflow-wrap:break-word}
+.itemPrice{flex:0 0 auto;white-space:nowrap;color:var(--gold);font-size:16.5px;font-weight:900;line-height:1.3;padding-top:1px}
+.badgeRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+.badgeRow .hot{display:inline-flex;align-items:center;margin:0;white-space:nowrap;line-height:1.25}
+.item .metaBadges{display:contents}
+.metaBadges i{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.25}
+.itemMain>p{margin-top:7px;overflow-wrap:break-word}
+.item .sizes,.item .brandChips{max-width:100%}
+.itemFoot{display:flex;justify-content:flex-end;align-items:center;min-height:42px;margin-top:8px}
+.item .buy{margin:0;flex:0 0 auto;min-width:104px;text-align:right}
+.item .buy [data-buy]{display:inline-flex;justify-content:flex-end;min-width:104px;min-height:40px;align-items:center}
+.item .qty{margin:0;flex:0 0 auto}
+.item .addBtn{margin:0!important}
+.popCard .body{min-width:0}
+.popCard h4{overflow-wrap:break-word}
+.popCard .priceRow{gap:8px}
+.popCard .price{flex:1 1 auto;min-width:0;white-space:nowrap}
+.popCard .addBtn{flex:0 0 38px}
+.tline>span:first-child{min-width:0;overflow-wrap:break-word}
+.tline .qty{flex:0 0 auto;margin:0}
+@media(max-width:430px){
+ .item{gap:11px;padding:13px}
+ .item .thumb{flex-basis:76px;width:76px;height:76px}
+ .itemTop{gap:8px}
+ .itemTop h4,.itemPrice{font-size:15.5px}
+ .badgeRow{gap:5px}
+ .metaBadges i{font-size:10.5px;padding:4px 8px}
+}
+@media(max-width:370px){
+ .wrap{padding-left:12px;padding-right:12px}
+ .item .thumb{flex-basis:68px;width:68px;height:68px}
+ .itemTop h4,.itemPrice{font-size:15px}
+ .item p{font-size:12.5px}
+}
 </style></head><body>
 <div class="wrap">
 
@@ -1314,7 +1354,7 @@ function setSize(name,label){
  const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);if(!it)return;
  document.querySelectorAll(`[data-item="${CSS.escape(name)}"]`).forEach(card=>{
   card.querySelectorAll(".sizes button").forEach(b=>b.classList.toggle("on",b.textContent.startsWith(label)));
-  const priceEl=card.querySelector(".buy b");if(priceEl)priceEl.textContent=rs(varPrice(it));
+  const priceEl=card.querySelector(".itemPrice");if(priceEl)priceEl.textContent=rs(varPrice(it));
   const buy=card.querySelector("[data-buy]");if(buy){buy.dataset.buy=varName(it);buy.innerHTML=qtyHTML(varName(it))}});
 }
 const baseName=n=>n.split(" · Note: ")[0];
@@ -1377,10 +1417,10 @@ function renderMenu(){menuRendered=true;
   html+=`<section class="cat" id="cat-${c.id}"><h3>${c.title}</h3><p class="sub">${c.sub}</p>`+
    items.map((it,i)=>{shown++;const vn=varName(it);return `<article class="item" data-item="${esc(it[0])}" style="animation-delay:${Math.min(i,6)*.06}s">
     <div class="thumb" role="button" aria-label="Details ${esc(it[0])}" onclick="openDetail('${esc(it[0])}')">${photo(it[4],it[0])||art(c.id)}</div>
-    <div style="flex:1;min-width:0;cursor:pointer" onclick="openDetail('${esc(it[0])}')"><h4>${esc(it[0])}${it[3]?'<span class="hot">POPULAR</span>':""}</h4><p>${esc(it[1])}</p><div class="metaBadges">${it[3]?'<i>★ BESTSELLER</i>':''}${/spicy|tikka|fajita|hot/i.test(it[0])?'<i class="spicy">🌶 SPICY</i>':''}${/veggie|cheese lover|fries|drink|water|juice/i.test(it[0])?'<i class="veg">● VEG</i>':''}<i>⏱ Fresh to order</i></div>
+    <div class="itemMain"><div style="cursor:pointer" onclick="openDetail('${esc(it[0])}')"><div class="itemTop"><h4>${esc(it[0])}</h4><b class="itemPrice">${rs(varPrice(it))}</b></div><div class="badgeRow">${it[3]?'<span class="hot">POPULAR</span>':""}<span class="metaBadges">${it[3]?'<i>★ BESTSELLER</i>':''}${/spicy|tikka|fajita|hot/i.test(it[0])?'<i class="spicy">🌶 SPICY</i>':''}${/veggie|cheese lover|fries|drink|water|juice/i.test(it[0])?'<i class="veg">● VEG</i>':''}<i>⏱ Fresh to order</i></span></div><p>${esc(it[1])}</p></div>
     ${it[0]==="Cold Drink"?`<div class="brandChips">${["Pepsi","Coca-Cola","7Up","Sprite","Mirinda"].map(b=>`<span>${b}</span>`).join("")}</div>`:""}
-    ${it[5]?`<div class="sizes">${it[5].map(([l,p])=>`<button class="${selSize(it)===l?"on":""}" onclick="setSize('${esc(it[0])}','${esc(l)}')">${esc(l)} · ${p.toLocaleString("en-PK")}</button>`).join("")}</div>`:""}</div>
-    <div class="buy"><b>${rs(varPrice(it))}</b><br><span data-buy="${esc(vn)}">${qtyHTML(vn)}</span></div></article>`}).join("")+"</section>";
+    ${it[5]?`<div class="sizes">${it[5].map(([l,p])=>`<button class="${selSize(it)===l?"on":""}" onclick="setSize('${esc(it[0])}','${esc(l)}')">${esc(l)} · ${p.toLocaleString("en-PK")}</button>`).join("")}</div>`:""}
+    <div class="itemFoot"><div class="buy"><span data-buy="${esc(vn)}">${qtyHTML(vn)}</span></div></div></div></article>`}).join("")+"</section>";
  });
  $("menuList").innerHTML=shown?html:`<div class="noRes">😕 Nothing matches “${esc(query)}”.<br>Try “pizza”, “zinger” or “deal”.</div>`;
  renderCart();
