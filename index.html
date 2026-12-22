@@ -622,6 +622,9 @@ textarea.noteBox{width:100%;min-height:74px;resize:vertical;border-radius:16px;b
   <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234</p>
  </div>
  <div id="staffArea" style="display:none">
+  <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">500</span>m</b>
+   <input type="range" id="gpsRadius" min="200" max="500" step="50" value="500" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
+   <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m). Location denied = waiter confirms guest, flagged unverified.</p></div>
   <div class="waitHead">⏳ Waiting for guest <span class="cnt" id="waitCnt" style="background:var(--red);color:var(--cream);border-radius:99px;padding:2px 11px;font-size:13px">0</span></div>
   <div id="waitList"></div>
   <div class="kcols" id="kcols"></div>
@@ -638,6 +641,15 @@ textarea.noteBox{width:100%;min-height:74px;resize:vertical;border-radius:16px;b
  <span>🛒 View order<span class="badge" id="cartBadge">0</span></span><span id="cartBarTotal"></span></button></div>
 <div class="modal" id="detailSheet" onclick="if(event.target===this)closeSheet('detailSheet')"><div class="sheet detailSheet">
 <div class="grab"></div><div id="detailBox"></div>
+</div></div>
+<div class="modal" id="gpsSheet" onclick="if(event.target===this)closeSheet('gpsSheet')"><div class="sheet">
+<div class="grab"></div><h3 id="gpsTitle">📍 Location check</h3><p id="gpsMsg"></p>
+<div style="height:16px"></div>
+<button class="btn gold pressable" onclick="orderWhatsApp();closeSheet('gpsSheet')">Order delivery on WhatsApp</button>
+<div style="height:10px"></div>
+<button class="btn pressable" id="gpsFallbackBtn" onclick="closeSheet('gpsSheet');placeOrderConfirmed({verified:false,distanceM:null,reason:'denied'})">I'm at the table — waiter will confirm</button>
+<div style="height:10px"></div>
+<button class="btn ghost pressable" onclick="closeSheet('gpsSheet')">Cancel</button>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -664,7 +676,8 @@ textarea.noteBox{width:100%;min-height:74px;resize:vertical;border-radius:16px;b
   <label class="fl" for="custNote">Note for kitchen (optional)</label>
   <input id="custNote" placeholder="Less spicy, extra cheese…">
   <div style="height:18px"></div>
-  <button class="btn pressable" onclick="placeOrder()">Place table order → Kitchen</button>
+  <button class="btn pressable" id="placeOrderBtn" onclick="placeOrder()">Place table order → Kitchen</button>
+  <p style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">500</span>m of M24 Pizza — we check your location at checkout.</p>
   <div style="height:10px"></div>
   <button class="btn ghost pressable" onclick="orderWhatsApp()">Order on WhatsApp instead</button>
  </div>
@@ -694,6 +707,9 @@ const WIFI_PASSWORD="M24Pizza123";         // TODO: restaurant Wi-Fi password (p
 const STAFF_PIN="1234";
 /* TODO owner: add Google Place ID for exact writereview link: https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID — until then review buttons open the exact Maps listing. */
 const GOOGLE_REVIEW_URL="https://www.google.com/maps/search/?api=1&query=M24+Pizza%2C+Shop+%233+Mehboob+Plaza%2C+Sector+2+Market%2C+Gulshanabad%2C+Rawalpindi";
+/* GPS guard — TODO owner confirm EXACT restaurant coords (approx Gulshanabad main road, OSM geocode) */
+const RESTAURANT_LAT=33.5330183,RESTAURANT_LNG=73.0568808;
+const GPS_RADIUS_DEFAULT=500; /* configurable 200-500m in Staff view */
 const FREE_ITEM="Free small pizza";
 /* ====================== */
 const params=new URLSearchParams(location.search);
@@ -718,7 +734,7 @@ document.addEventListener("pointerdown",e=>{
  b.appendChild(s);setTimeout(()=>s.remove(),600);
 });
 let toastQ=[],toastBusy=false;
-function toast(msg){if(toastQ[toastQ.length-1]!==msg)toastQ.push(msg);pumpToast()}
+function toast(msg){msg=String(msg).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").replace(/\s+/g," ").trim();if(toastQ[toastQ.length-1]!==msg)toastQ.push(msg);pumpToast()}
 function pumpToast(){if(toastBusy||!toastQ.length)return;toastBusy=true;const t=$("toast");
  t.textContent=toastQ.shift();t.classList.add("on");
  setTimeout(()=>{t.classList.remove("on");setTimeout(()=>{toastBusy=false;pumpToast()},300)},1900)}
@@ -992,13 +1008,52 @@ const FLOW_LABEL={waiting:"Waiting for guest",new:"In kitchen · New",preparing:
 function orders(){return store.get("m24_orders",[])}
 function saveOrders(all){store.set("m24_orders",all)}
 let myOrderNo=store.get("m24_my_order",null);
+
+/* ---------- GPS guard (500m table-order fence) ---------- */
+function gpsRadius(){return Math.max(200,Math.min(500,store.get("m24_gps_radius",GPS_RADIUS_DEFAULT)))}
+function setGpsRadius(v){v=Math.max(200,Math.min(500,+v));store.set("m24_gps_radius",v);syncGpsRadiusUI()}
+function syncGpsRadiusUI(){const r=gpsRadius();
+ const sl=$("gpsRadius");if(sl)sl.value=r;
+ const lb=$("gpsRadiusLabel");if(lb)lb.textContent=r;
+ document.querySelectorAll(".gpsRadiusTxt").forEach(e=>e.textContent=r)}
+function haversineM(lat1,lng1,lat2,lng2){
+ const R=6371000,toRad=d=>d*Math.PI/180;
+ const dLat=toRad(lat2-lat1),dLng=toRad(lng2-lng1);
+ const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+ return Math.round(2*R*Math.asin(Math.sqrt(a)))}
+function fmtDist(m){return m==null?"":m<1000?m+"m":(m/1000).toFixed(1)+"km"}
+function gpsBlock(title,msg,allowFallback){
+ $("gpsTitle").textContent=title;$("gpsMsg").textContent=msg;
+ $("gpsFallbackBtn").style.display=allowFallback?"flex":"none";
+ openSheet("gpsSheet")}
 function placeOrder(){
+ if(!cartCount()){toast("Cart is empty");return}
+ const radius=gpsRadius();
+ if(!navigator.geolocation){
+  gpsBlock("📍 Location unavailable",
+   "Your phone could not share location. No problem — place the order and our waiter will confirm you are at the table (Guest is here). Or order delivery on WhatsApp.",true);return}
+ const btn=$("placeOrderBtn");if(btn){btn.disabled=true;btn.textContent="📍 Checking you are at M24…"}
+ const done=()=>{if(btn){btn.disabled=false;btn.textContent="Place table order → Kitchen"}};
+ navigator.geolocation.getCurrentPosition(pos=>{
+  done();
+  const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
+  const acc=Math.round(pos.coords.accuracy||0);
+  if(d-acc<=radius){placeOrderConfirmed({verified:true,distanceM:d,accuracyM:acc})}
+  else{gpsBlock("📍 You seem far from M24 Pizza",
+   "You are about "+fmtDist(d)+" away — table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery on WhatsApp instead 🍕",false)}
+ },err=>{
+  done();
+  gpsBlock("📍 Location permission off",
+   "We could not check your location. You can still order — our waiter will confirm you are at the table (Guest is here), and the order will be flagged location-unverified. Or order delivery on WhatsApp.",true);
+ },{enableHighAccuracy:true,timeout:9000,maximumAge:30000});
+}
+function placeOrderConfirmed(geo){
  if(!cartCount()){toast("Cart is empty");return}
  const no=store.get("m24_next_no",25);
  const prof=store.get("m24_profile",{});
  const order={no,table:TABLE||"—",name:$("custName").value.trim()||prof.name||"",phone:prof.phone||"",note:$("custNote").value.trim(),paid:false,payMethod:"",
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
-  total:cartTotal(),status:"waiting",
+  total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
  const all=orders();all.unshift(order);saveOrders(all);store.set("m24_next_no",no+1);
  myOrderNo=no;store.set("m24_my_order",no);
@@ -1024,7 +1079,7 @@ function ticketHTML(o){
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
-   <div class="routeBadges"><span>👨‍🍳 Sent to Kitchen</span><span>🧾 Bill sent to Cashier${o.paid?" · Paid":""}</span></div>
+   <div class="routeBadges"><span>👨‍🍳 Sent to Kitchen</span><span>🧾 Bill sent to Cashier${o.paid?" · Paid":""}</span>${o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${trackerHTML(o)}</div>`;
 }
 let _ticketSig="";
@@ -1056,7 +1111,7 @@ function orderCard(o,btnHTML){
   <div style="margin:10px 0">${o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q}</span></div>`).join("")}</div>
   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${esc(o.note)}</p>`:""}
   <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>
-  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span></div>${btnHTML}</div>`;
+  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span>${o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} · GPS verified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
 }
 let _staffSig="";
 function renderStaff(force){
@@ -1332,5 +1387,5 @@ function addDetail(btn){
  toast(it[0]+" added to cart");
 }
 
-renderPopular();renderMenu();renderStamps();updateCartBar();renderProfile();
+syncGpsRadiusUI();renderPopular();renderMenu();renderStamps();updateCartBar();renderProfile();
 </script></body></html>
