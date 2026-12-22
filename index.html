@@ -1,96 +1,488 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>M24 Pizza — Menu | Scan, Order, Enjoy</title>
-<meta name="description" content="M24 Pizza menu — pizzas, deals, burgers, sides and drinks. Order on WhatsApp.">
-<meta name="theme-color" content="#16100d">
-<!-- M24 PIZZA QR MENU (DEMO). TO GO LIVE CHANGE: WHATSAPP_NUMBER + CALL_NUMBER in script, MENU items/prices, address/hours/review/Instagram links (search TODO). -->
+<title>M24 Pizza — Menu, Wi-Fi & Loyalty | Scan, Order, Enjoy</title>
+<meta name="description" content="M24 Pizza Gulshanabad — scan for the menu, Wi-Fi, loyalty card, QR table ordering and private feedback.">
+<meta name="theme-color" content="#0b2a20">
+<!-- M24 PIZZA QR STANDEE SYSTEM (DEMO)
+  EDIT HERE: WIFI_PASSWORD + WHATSAPP_NUMBER in the script below.
+  Menu items/prices in MENU array. Deals are real (Google listing); pizza/burger/side prices are demo — confirm with restaurant.
+  Orders/loyalty are localStorage demo on ONE device. Real multi-device orders need a backend (Supabase) — next step. -->
 <style>
-*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
-:root{--bg:#16100d;--card:#221812;--card2:#2b1d14;--red:#e6392b;--orange:#f57c1f;--yellow:#ffc21c;--cream:#fff6ea;--muted:#cdb9a6;--line:#3d2a1c}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--cream);padding-bottom:96px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{
+ --green:#0b2a20;--green2:#10382a;--green3:#17503a;--mint:#8fe0b6;--mintbg:#dff5e8;
+ --cream:#f5f1e6;--paper:#fffdf7;--ink:#14231c;--muted:#68766d;--line:#e3ddcd;
+ --gold:#ffb52e;--red:#e6392b;--shadow:0 18px 40px rgba(11,42,32,.16),0 3px 10px rgba(11,42,32,.08);
+ --r:22px}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#e9e4d4,#f5f1e6 320px);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 a{color:inherit;text-decoration:none}
-.hero{overflow:hidden;padding:44px 20px 30px;text-align:center;background:radial-gradient(600px 320px at 50% -80px,#7a2410,transparent),linear-gradient(180deg,#241109,#16100d)}
-.pizza{width:150px;height:150px;margin:0 auto 14px;animation:spin 40s linear infinite;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
-@keyframes spin{to{transform:rotate(360deg)}}
-.badge{display:inline-block;background:var(--yellow);color:#241109;font-weight:800;font-size:12px;letter-spacing:.14em;padding:6px 12px;border-radius:99px}
-h1{font-size:52px;line-height:1;font-weight:900;margin:12px 0 4px}h1 span{color:var(--orange)}
-.tag{color:var(--muted);font-size:16px}
-.demo-note{margin:16px auto 0;max-width:420px;background:#3a2408;border:1px dashed var(--yellow);color:#ffd97a;font-size:13px;padding:9px 12px;border-radius:12px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:20px auto 0}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
-.btn.wa{background:#1faa55;border-color:#1faa55;color:#fff;grid-column:1/-1;font-size:17px;padding:16px}
-nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 14px;background:rgba(22,16,13,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);scrollbar-width:none}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 110px}
+.view{display:none;animation:in .35s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.topbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;font-weight:600;padding:2px 4px 12px}
+.topbar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22b573;margin-right:6px;box-shadow:0 0 0 4px rgba(34,181,115,.18)}
+/* ---------- HUB ---------- */
+.hero{background:radial-gradient(420px 240px at 85% -60px,rgba(143,224,182,.35),transparent),linear-gradient(150deg,var(--green3),var(--green) 65%);color:#fff;border-radius:28px;padding:30px 26px 28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;bottom:-90px;width:230px;height:230px;border-radius:50%;border:34px solid rgba(255,255,255,.05)}
+.logo{width:64px;height:64px;border-radius:50%;background:var(--cream);color:var(--green);display:grid;place-items:center;font-weight:900;font-size:19px;letter-spacing:.02em;box-shadow:0 10px 24px rgba(0,0,0,.28);margin-bottom:22px}
+.logo small{display:block;font-size:9px;letter-spacing:.28em;color:var(--red);text-align:center}
+.hero h1{font-size:42px;line-height:1.02;font-weight:900;letter-spacing:-.02em}
+.hero .branch{color:var(--mint);font-size:16px;font-weight:600;margin-top:8px}
+.hero .note{color:rgba(255,255,255,.72);font-size:13.5px;margin-top:16px;line-height:1.55;max-width:340px}
+.rows{display:grid;gap:14px;margin-top:22px}
+.row{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 8px 22px rgba(11,42,32,.07);transition:transform .15s,box-shadow .15s}
+.row:active{transform:scale(.985)}
+.row .ic{flex:0 0 48px;height:48px;border-radius:15px;background:var(--mintbg);display:grid;place-items:center;color:var(--green3)}
+.row .ic svg{width:24px;height:24px}
+.row b{font-size:19px;font-weight:800;display:block}
+.row small{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.row .go{margin-left:auto;color:var(--muted);font-size:14.5px;font-weight:600;white-space:nowrap}
+.row.loyal{background:linear-gradient(120deg,var(--mintbg),#eefaf2);border:2px solid #2e9e6b}
+.row.loyal .go{color:#157347;font-weight:800}
+.chips{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.chip{border:1.5px solid #cfc8b2;background:rgba(255,253,247,.7);padding:11px 18px;border-radius:99px;font-weight:700;font-size:14.5px}
+.foot{margin-top:30px;color:var(--muted);font-size:13.5px;line-height:1.75;padding:0 4px}
+.foot b{color:var(--ink)}
+.stafflink{margin-top:14px;color:var(--muted);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* ---------- SUB VIEWS ---------- */
+.back{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:10px 4px;color:var(--green3)}
+h2.title{font-size:32px;font-weight:900;letter-spacing:-.02em;margin:6px 0 4px}
+.lede{color:var(--muted);font-size:15px;line-height:1.55;margin-bottom:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 8px 22px rgba(11,42,32,.07);margin-bottom:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:17px;border-radius:16px;font-weight:900;font-size:16.5px;background:var(--green);color:#fff;box-shadow:0 12px 26px rgba(11,42,32,.28);transition:transform .15s}
+.btn:active{transform:scale(.985)}
+.btn.mint{background:linear-gradient(120deg,#2e9e6b,#1d7a52)}
+.btn.ghost{background:var(--paper);color:var(--green);border:1.5px solid #cfc8b2;box-shadow:none}
+.btn.gold{background:linear-gradient(120deg,var(--gold),#ff9d1c);color:#3a2200}
+.btn[disabled]{opacity:.45;pointer-events:none}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:#2e9e6b;box-shadow:0 0 0 4px rgba(46,158,107,.15)}
+label.fl{display:block;font-weight:800;font-size:13.5px;margin:16px 0 7px;color:var(--green3)}
+/* menu */
+nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;background:linear-gradient(180deg,#f5f1e6 82%,transparent);scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs a{flex:0 0 auto;font-weight:800;font-size:14px;padding:10px 16px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
-nav.tabs a.on{background:linear-gradient(90deg,var(--red),var(--orange));border-color:transparent;color:#fff}
-main{max-width:640px;margin:0 auto;padding:8px 16px 20px}
-section{padding-top:28px;scroll-margin-top:70px}
-h2{font-size:28px;font-weight:900;display:flex;align-items:center;gap:10px}
-h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--orange),transparent)}
-.sub{color:var(--muted);font-size:14px;margin:4px 0 14px}
-.item{display:flex;gap:14px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
-.thumb{flex:0 0 64px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:32px;background:radial-gradient(circle at 35% 30%,#ffb347,#c1440e)}
-.item h3{font-size:17px}.item p{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:3px}
-.price{margin-left:auto;text-align:right;flex:0 0 auto}.price b{color:var(--yellow);font-size:17px;white-space:nowrap}
-.price small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
-.hot{color:#fff;background:var(--red);font-size:10.5px;font-weight:900;padding:3px 7px;border-radius:99px;vertical-align:2px;margin-left:6px}
-.info{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:30px;line-height:1.7;font-size:15px}
-.info b{color:var(--yellow)}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 16px 8px;line-height:1.7}
-.orderbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:616px;margin:auto}
-.orderbar a{display:flex;justify-content:center;background:#1faa55;color:#fff;font-weight:900;font-size:17px;padding:17px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+nav.tabs a{flex:0 0 auto;font-weight:800;font-size:14px;padding:11px 18px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line)}
+nav.tabs a.on{background:var(--green);color:#fff;border-color:var(--green)}
+section.cat{padding-top:22px;scroll-margin-top:74px}
+section.cat h3{font-size:24px;font-weight:900}
+section.cat .sub{color:var(--muted);font-size:13.5px;margin:3px 0 14px}
+.item{display:flex;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 20px rgba(11,42,32,.06)}
+.thumb{flex:0 0 58px;height:58px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd98a,#f08a1d);color:#5c2d00;font-weight:900;font-size:15px}
+.item h4{font-size:16.5px;line-height:1.3}
+.item p{color:var(--muted);font-size:13px;line-height:1.45;margin-top:3px}
+.hot{color:#fff;background:var(--red);font-size:10px;font-weight:900;padding:3px 7px;border-radius:99px;vertical-align:2px;margin-left:6px;letter-spacing:.04em}
+.buy{margin-left:auto;text-align:right;flex:0 0 auto}
+.buy b{font-size:16.5px;white-space:nowrap}
+.add{margin-top:8px;background:var(--green);color:#fff;font-weight:900;font-size:14px;padding:9px 18px;border-radius:99px}
+.qty{display:inline-flex;align-items:center;gap:12px;margin-top:8px;background:var(--mintbg);border-radius:99px;padding:5px 8px;font-weight:900}
+.qty button{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-size:17px;font-weight:900;line-height:1}
+.cartbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:496px;margin:auto;display:none}
+.cartbar.on{display:block;animation:in .3s ease}
+.cartbar button{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--green);color:#fff;font-weight:900;font-size:16.5px;padding:18px 20px;border-radius:18px;box-shadow:0 18px 38px rgba(11,42,32,.4)}
+/* ticket */
+.ticket{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:26px 24px;box-shadow:var(--shadow);position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;top:118px;width:26px;height:26px;border-radius:50%;background:#f0ead8}
+.ticket::before{left:-14px}.ticket::after{right:-14px}
+.ticket .no{font-size:40px;font-weight:900}
+.ticket .meta{text-align:right;color:var(--muted);font-size:13.5px;line-height:1.5}
+.ticket .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px dashed var(--line);padding-bottom:18px;margin-bottom:16px}
+.tline{display:flex;justify-content:space-between;padding:7px 0;font-size:15.5px}
+.tline span:last-child{font-weight:700}
+.ttotal{display:flex;justify-content:space-between;border-top:2px dashed var(--line);margin-top:12px;padding-top:14px;font-size:19px;font-weight:900}
+.status{display:inline-flex;align-items:center;gap:8px;background:#fff3d6;color:#8a5a00;font-weight:800;font-size:13.5px;padding:8px 14px;border-radius:99px;margin-top:16px}
+.status.ok{background:var(--mintbg);color:#157347}
+.status .pulse{width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+/* loyalty */
+.loycard{background:radial-gradient(380px 220px at 90% -40px,rgba(143,224,182,.4),transparent),linear-gradient(150deg,var(--green3),var(--green) 65%);color:#fff;border-radius:26px;padding:28px 26px;box-shadow:var(--shadow)}
+.loycard .brand{font-size:24px;font-weight:900}
+.loycard .sub{color:var(--mint);font-size:13.5px;font-weight:600;margin-top:3px}
+.loycard .count{float:right;font-size:26px;font-weight:900}
+.stamps{display:flex;gap:9px;margin:26px 0 8px;flex-wrap:wrap}
+.stamp{width:42px;height:42px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);display:grid;place-items:center;color:transparent;font-weight:900}
+.stamp.filled{background:var(--mint);border:2px solid var(--mint);color:var(--green)}
+.stamp.filled.last{background:var(--gold);border-color:var(--gold)}
+.unlock{display:none;background:var(--gold);color:#3a2200;font-weight:900;font-size:14px;padding:9px 16px;border-radius:99px;margin-top:14px}
+.unlock.on{display:inline-block}
+/* feedback */
+.stars{display:flex;gap:8px;margin:8px 0 4px}
+.stars button{font-size:40px;line-height:1;color:#d8d2bd;transition:transform .12s,color .12s;padding:2px}
+.stars button.on{color:var(--gold);transform:scale(1.12)}
+/* staff */
+.order{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 8px 20px rgba(11,42,32,.06)}
+.order .head{display:flex;justify-content:space-between;align-items:flex-start}
+.order .no{font-size:28px;font-weight:900}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;font-size:15px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--green);color:#fff;font-weight:800;font-size:14.5px;padding:14px 22px;border-radius:99px;box-shadow:0 16px 36px rgba(11,42,32,.4);opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(8,26,19,.55);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:28px 24px calc(26px + env(safe-area-inset-bottom));animation:in .3s ease;max-height:92vh;overflow:auto}
+.sheet h3{font-size:24px;font-weight:900;margin-bottom:8px}
+.sheet p,.sheet li{color:#43534a;font-size:15px;line-height:1.65}
+.sheet ol{padding-left:20px;margin:10px 0 18px}
+@media(min-width:640px){.hero h1{font-size:48px}.wrap{padding-top:28px}}
 </style></head><body>
-<header class="hero">
-<svg class="pizza" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#e8a34c"/><circle cx="100" cy="100" r="84" fill="#f7c948"/><g fill="#c0271b"><circle cx="70" cy="62" r="17"/><circle cx="132" cy="56" r="17"/><circle cx="58" cy="122" r="17"/><circle cx="140" cy="128" r="17"/><circle cx="100" cy="98" r="17"/></g><g fill="#2e7d32"><rect x="88" y="34" width="22" height="9" rx="4" transform="rotate(30 99 38)"/><rect x="36" y="88" width="22" height="9" rx="4" transform="rotate(-20 47 92)"/><rect x="142" y="90" width="22" height="9" rx="4" transform="rotate(50 153 94)"/><rect x="84" y="150" width="22" height="9" rx="4"/></g></svg>
-<div class="badge">SCAN • ORDER • ENJOY</div>
-<h1>M24 <span>PIZZA</span></h1>
-<p class="tag">Hot, cheesy &amp; loaded — straight from the oven.</p>
-<p class="demo-note">Fastest free delivery within 3 km • Minimum order Rs 800</p>
-<div class="actions">
-<a class="btn wa" id="waTop" href="#">💬 Order on WhatsApp</a>
-<a class="btn" id="callBtn" href="#">📞 Call Us</a>
-<a class="btn" href="https://share.google/h2i1801yMFuZq6rVh" target="_blank" rel="noopener">⭐ Google Review</a>
-<a class="btn" href="https://www.google.com/maps/search/?api=1&query=M+24+Pizza+Gulshanabad+Sector+2+Mehboob+Plaza+Near+Farooq-e-Azam+Masjid+Gulshanabad+Rawalpindi" target="_blank" rel="noopener">📍 Get Directions</a>
-<a class="btn" href="#info">🕐 Hours &amp; Location</a>
-</div></header>
-<nav class="tabs" id="tabs"></nav>
-<main id="menu"></main>
-<div style="max-width:640px;margin:auto;padding:0 16px"><div class="info" id="info">
-<p>🕐 <b>Opening hours:</b> Daily 12:00 PM – 2:00 AM</p>
-<p>📍 <b>Location:</b> M 24 Pizza Gulshanabad, Sector 2, Mehboob Plaza, Near Farooq-e-Azam Masjid, Gulshanabad, Rawalpindi</p>
-<p>📞 <b>Call / WhatsApp:</b> 0315-2582709 &nbsp;•&nbsp; 0320-4483345</p>
-<p>🛵 <b>Free delivery</b> within 3 km • Minimum order <b>Rs 800</b></p>
-<p>⭐ No reviews yet — be the first to review us on Google!</p>
-</div></div>
-<footer>M24 Pizza • Fresh dough, real cheese, loaded toppings.<br>Follow us: /M24Pizza • Prices may change.</footer>
-<div class="orderbar"><a id="waBar" href="#">💬 Order on WhatsApp</a></div>
+<div class="wrap">
+
+<!-- ================= HUB ================= -->
+<div class="view on" id="view-hub">
+ <div class="topbar"><span id="clock"></span><span><span class="dot"></span>Open · till 2 AM</span></div>
+ <header class="hero">
+  <div class="logo"><span>M24<small>PIZZA</small></span></div>
+  <h1>M24 Pizza</h1>
+  <p class="branch">Gulshanabad branch<span id="tableLabel"></span></p>
+  <p class="note">Scan once — menu, Wi-Fi, your loyalty card and tonight's feedback, all in one place. Free delivery within 3 km · Minimum order Rs 800.</p>
+ </header>
+
+ <div class="rows">
+  <button class="row" onclick="go('menu')">
+   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+   <span><b>Menu</b><small>Pizzas, deals, burgers &amp; more</small></span>
+   <span class="go">View menu</span>
+  </button>
+  <button class="row" onclick="copyWifi()">
+   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2.5 9a15 15 0 0 1 19 0M5.5 12.5a10.5 10.5 0 0 1 13 0M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.4" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+   <span><b>Wi-Fi</b><small id="wifiName">M24Pizza-Guest</small></span>
+   <span class="go" id="wifiGo">Copy password</span>
+  </button>
+  <button class="row loyal" onclick="go('loyalty')">
+   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M2.5 10h19"/></svg></span>
+   <span><b>Loyalty card</b><small id="loyalSub">8 stamps = 1 free small pizza</small></span>
+   <span class="go">Add to wallet</span>
+  </button>
+  <button class="row" onclick="go('feedback')">
+   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg></span>
+   <span><b>How was tonight?</b><small>Private note to the owner</small></span>
+   <span class="go">Tell us</span>
+  </button>
+ </div>
+
+ <div class="chips">
+  <a class="chip" href="https://share.google/h2i1801yMFuZq6rVh" target="_blank" rel="noopener">Google review</a>
+  <a class="chip" href="https://www.instagram.com/m24pizza" target="_blank" rel="noopener">Instagram</a>
+  <a class="chip" id="callChip" href="#">Call 0315-2582709</a>
+  <a class="chip" href="https://www.google.com/maps/search/?api=1&query=M+24+Pizza+Gulshanabad+Sector+2+Mehboob+Plaza+Near+Farooq-e-Azam+Masjid+Gulshanabad+Rawalpindi" target="_blank" rel="noopener">Directions</a>
+ </div>
+
+ <div class="foot">
+  <p><b>Hours:</b> Daily 12:00 PM – 2:00 AM</p>
+  <p><b>Find us:</b> Sector 2, Mehboob Plaza, Near Farooq-e-Azam Masjid, Gulshanabad, Rawalpindi</p>
+  <p><b>Order:</b> 0315-2582709 · 0320-4483345</p>
+  <button class="stafflink" onclick="go('staff')">Staff view</button>
+ </div>
+</div>
+
+<!-- ================= MENU ================= -->
+<div class="view" id="view-menu">
+ <button class="back" onclick="go('hub')">← M24 Pizza</button>
+ <h2 class="title">Menu</h2>
+ <p class="lede">Add items, place your table order — a waiter confirms you are here before it reaches the kitchen. Only real orders reach the kitchen.</p>
+ <nav class="tabs" id="tabs"></nav>
+ <div id="menuList"></div>
+ <div class="card" id="checkout" style="display:none;margin-top:26px">
+  <h3 style="font-size:21px;font-weight:900">Your order</h3>
+  <div id="cartLines" style="margin:12px 0"></div>
+  <div class="ttotal"><span>Total</span><span id="cartTotal"></span></div>
+  <label class="fl" for="custName">Your name</label>
+  <input id="custName" placeholder="e.g. Ahmed" autocomplete="name">
+  <label class="fl" for="custNote">Note for kitchen (optional)</label>
+  <input id="custNote" placeholder="Less spicy, extra cheese…">
+  <div style="height:18px"></div>
+  <button class="btn mint" onclick="placeOrder()">Place table order</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" onclick="orderWhatsApp()">Order on WhatsApp instead</button>
+ </div>
+</div>
+
+<!-- ================= TICKET ================= -->
+<div class="view" id="view-ticket">
+ <button class="back" onclick="go('hub')">← M24 Pizza</button>
+ <h2 class="title">Order placed</h2>
+ <p class="lede">Show this ticket to your waiter. Your order waits until the waiter taps “Guest is here” — then it goes to the kitchen.</p>
+ <div id="ticketBox"></div>
+ <div style="height:18px"></div>
+ <button class="btn ghost" onclick="go('loyalty')">Collect your loyalty stamp</button>
+</div>
+
+<!-- ================= LOYALTY ================= -->
+<div class="view" id="view-loyalty">
+ <button class="back" onclick="go('hub')">← M24 Pizza</button>
+ <h2 class="title">Loyalty card</h2>
+ <p class="lede">A loyalty card you keep. One stamp per visit — 8 stamps unlock a free small pizza.</p>
+ <div class="loycard">
+  <span class="count" id="stampCount">0/8</span>
+  <div class="brand">M24 Pizza</div>
+  <div class="sub">Loyalty card · Gulshanabad</div>
+  <div class="stamps" id="stamps"></div>
+  <span class="unlock" id="unlock">Free small pizza unlocked</span>
+ </div>
+ <div style="height:18px"></div>
+ <button class="btn mint" id="stampBtn" onclick="addStamp()">Add stamp (demo)</button>
+ <div style="height:10px"></div>
+ <button class="btn gold" id="redeemBtn" style="display:none" onclick="redeem()">Redeem free small pizza</button>
+ <div style="height:10px"></div>
+ <button class="btn ghost" onclick="openSheet('saveSheet')">Save card to phone</button>
+ <p class="lede" style="margin-top:16px;font-size:13.5px">Demo: stamps are saved on this phone. In the full system, staff add your stamp after payment and the card lives in your phone wallet.</p>
+</div>
+
+<!-- ================= FEEDBACK ================= -->
+<div class="view" id="view-feedback">
+ <button class="back" onclick="go('hub')">← M24 Pizza</button>
+ <h2 class="title">How was tonight?</h2>
+ <p class="lede">Bad night? We hear it first. This is a private note to the owner — not a public review.</p>
+ <div class="card">
+  <b style="font-size:16px">Your rating</b>
+  <div class="stars" id="stars"></div>
+  <label class="fl" for="fbText">Tell us what happened</label>
+  <textarea id="fbText" rows="4" placeholder="The pizza was cold tonight…"></textarea>
+  <label class="fl" for="fbName">Your name (optional)</label>
+  <input id="fbName" placeholder="Name" autocomplete="name">
+  <div style="height:18px"></div>
+  <button class="btn" onclick="sendFeedback()">Send privately to owner</button>
+  <div id="googlePrompt" style="display:none;margin-top:18px">
+   <p style="color:#43534a;line-height:1.6;margin-bottom:12px">Glad you loved it. A Google review helps us a lot — we are new there.</p>
+   <a class="btn gold" href="https://share.google/h2i1801yMFuZq6rVh" target="_blank" rel="noopener">Review us on Google</a>
+  </div>
+ </div>
+</div>
+
+<!-- ================= STAFF ================= -->
+<div class="view" id="view-staff">
+ <button class="back" onclick="go('hub')">← M24 Pizza</button>
+ <h2 class="title">Staff view</h2>
+ <p class="lede">Waiter confirms the guest is here — only then does the order reach the kitchen.</p>
+ <div class="card" id="pinBox">
+  <label class="fl" for="pin" style="margin-top:0">Staff PIN</label>
+  <input id="pin" inputmode="numeric" type="password" placeholder="PIN">
+  <div style="height:14px"></div>
+  <button class="btn" onclick="unlockStaff()">Unlock</button>
+  <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234</p>
+ </div>
+ <div id="staffOrders" style="display:none"></div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="cartbar" id="cartBar"><button onclick="scrollCheckout()"><span id="cartBarLabel">View order</span><span id="cartBarTotal"></span></button></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="saveSheet" onclick="if(event.target===this)closeSheet('saveSheet')">
+ <div class="sheet">
+  <h3>Save your card</h3>
+  <p>Keep this page on your home screen — your stamps stay saved on this phone.</p>
+  <ol>
+   <li><b>Android:</b> tap the browser menu (⋮) → “Add to Home screen”.</li>
+   <li><b>iPhone:</b> tap Share → “Add to Home Screen”.</li>
+  </ol>
+  <p>Full Apple/Google Wallet passes come with the live system — this demo saves the card on your phone instead of claiming a wallet pass it cannot issue yet.</p>
+  <div style="height:16px"></div>
+  <button class="btn mint" onclick="closeSheet('saveSheet')">Got it</button>
+ </div>
+</div>
+
 <script>
-const WHATSAPP_NUMBER="923152582709"; // TODO restaurant WhatsApp e.g. 923001234567
-const CALL_NUMBER="+923152582709"; // TODO restaurant phone
+/* ===== EDIT THESE ===== */
+const WHATSAPP_NUMBER="923152582709";      // owner WhatsApp (orders + private feedback)
+const CALL_NUMBER="+923152582709";
+const WIFI_NAME="M24Pizza-Guest";          // TODO: restaurant Wi-Fi name
+const WIFI_PASSWORD="M24Pizza123";         // TODO: restaurant Wi-Fi password (placeholder)
+const STAFF_PIN="1234";                    // demo staff PIN
+const FREE_ITEM="Free small pizza";
+/* ====================== */
+
+const params=new URLSearchParams(location.search);
+const TABLE=(params.get("table")||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,6);
+const $=id=>document.getElementById(id);
+const rs=n=>"Rs "+n.toLocaleString("en-PK");
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+$("tableLabel").textContent=TABLE?" · Table "+TABLE:"";
+$("wifiName").textContent=WIFI_NAME;
+$("callChip").href="tel:"+CALL_NUMBER;
+function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+tick();setInterval(tick,30000);
+
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
+function go(view){
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+ $("view-"+view).classList.add("on");
+ $("cartBar").classList.toggle("on",view==="menu"&&cartCount()>0);
+ window.scrollTo({top:0});
+ if(view==="staff")renderStaff();
+ if(view==="loyalty")renderStamps();
+}
+function openSheet(id){$(id).classList.add("on")}
+function closeSheet(id){$(id).classList.remove("on")}
+
+/* ---------- Wi-Fi ---------- */
+async function copyWifi(){
+ try{await navigator.clipboard.writeText(WIFI_PASSWORD)}
+ catch(e){const ta=document.createElement("textarea");ta.value=WIFI_PASSWORD;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+ $("wifiGo").textContent="Copied";
+ toast("Wi-Fi password copied: "+WIFI_PASSWORD);
+ setTimeout(()=>$("wifiGo").textContent="Copy password",2400);
+}
+
+/* ---------- Menu + cart ---------- */
 const MENU=[
-{id:"pizza",icon:"🍕",title:"Pizza",sub:"Small / Medium / Large — PKR (demo prices — confirm with restaurant)",items:[
-["Chicken Tikka Pizza","Smoky tikka chunks, onions, capsicum, mozzarella","Rs 549","S 549 · M 949 · L 1,449",1],
-["Chicken Fajita Pizza","Fajita chicken, jalapeños, olives, mozzarella","Rs 599","S 599 · M 1,049 · L 1,549",1],
-["Pepperoni Pizza","Loaded beef pepperoni, mozzarella, oregano","Rs 699","S 699 · M 1,199 · L 1,749",0],
-["Cheese Lover Pizza","Extra mozzarella, cheddar, creamy cheese sauce","Rs 549","S 549 · M 949 · L 1,449",0],
-["BBQ Chicken Pizza","BBQ chicken, onions, smoky BBQ drizzle","Rs 599","S 599 · M 1,049 · L 1,549",0],
-["Veggie Supreme Pizza","Capsicum, onions, mushrooms, olives, sweet corn","Rs 499","S 499 · M 849 · L 1,299",0]]},
-{id:"deals",icon:"🔥",title:"Deals",sub:"Real M24 deals — PKR",items:[
-["3 Zinger Deal","3 Zinger burgers + fries / drink","Rs 1,299","",1],
-["6 Zinger Deal","6 Zinger burgers + large fries + 1.5L drink","Rs 2,399","",0],
-["Student Deal 1","Zinger burger + fries + drink","Rs 599","Student",1],
-["Student Deal 3","Small pasta + 4 wings + drink","Rs 599","Student",0],
-["Student Deal 4","Small pizza + fries + 345ml drink","Rs 599","Student",0],
-["Friends Deal 5","Medium pizza + large fries + 1L drink","Rs 1,299","",1],
-["Deal 6","Large pizza + 6 nuggets + 1.5L drink","Rs 1,599","",0],
-["Deal 7","4 Zinger burgers + 10 wings + 1.5L drink","Rs 1,699","",0],
-["Family Deal 1","2 large pizzas + large loaded fries + 1.5L drink","Rs 2,399","Family",1],
-["Family Deal 2","2 XL pizzas + loaded fries + 2 × 1.5L drinks","Rs 3,999","Family",0]]}];
-const wa="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Assalam o Alaikum M24 Pizza! I want to order:\n");
-waTop.href=wa;waBar.href=wa;callBtn.href="tel:"+CALL_NUMBER;
-tabs.innerHTML=MENU.map((c,i)=>`<a href="#${c.id}" class="${i?'':'on'}">${c.icon} ${c.title}</a>`).join("");
-menu.innerHTML=MENU.map(c=>`<section id="${c.id}"><h2>${c.icon} ${c.title}</h2><p class="sub">${c.sub}</p>`+c.items.map(it=>`<article class="item"><div class="thumb">${c.icon}</div><div><h3>${it[0]}${it[4]?'<span class="hot">POPULAR</span>':''}</h3><p>${it[1]}</p></div><div class="price"><b>${it[2]}</b>${it[3]?`<small>${it[3]}</small>`:''}</div></article>`).join("")+"</section>").join("");
-const links=[...document.querySelectorAll("nav.tabs a")];
-addEventListener("scroll",()=>{let cur=0;MENU.forEach((c,i)=>{if(document.getElementById(c.id).getBoundingClientRect().top<140)cur=i});links.forEach((a,i)=>a.classList.toggle("on",i===cur))},{passive:true});
+{id:"deals",title:"Deals",sub:"Real M24 deals",items:[
+ ["3 Zinger Deal","3 Zinger burgers + fries / drink",1299,1],
+ ["6 Zinger Deal","6 Zinger burgers + large fries + 1.5L drink",2399,0],
+ ["Student Deal 1","Zinger burger + fries + drink",599,1],
+ ["Student Deal 3","Small pasta + 4 wings + drink",599,0],
+ ["Student Deal 4","Small pizza + fries + 345ml drink",599,0],
+ ["Friends Deal 5","Medium pizza + large fries + 1L drink",1299,1],
+ ["Deal 6","Large pizza + 6 nuggets + 1.5L drink",1599,0],
+ ["Deal 7","4 Zinger burgers + 10 wings + 1.5L drink",1699,0],
+ ["Family Deal 1","2 large pizzas + large loaded fries + 1.5L drink",2399,1],
+ ["Family Deal 2","2 XL pizzas + loaded fries + 2 × 1.5L drinks",3999,0]]},
+{id:"pizza",title:"Pizza",sub:"Small size · demo prices — confirm with restaurant",items:[
+ ["Chicken Tikka Pizza","Smoky tikka chunks, onions, capsicum, mozzarella",549,1],
+ ["Chicken Fajita Pizza","Fajita chicken, jalapeños, olives, mozzarella",599,1],
+ ["Pepperoni Pizza","Loaded beef pepperoni, mozzarella, oregano",699,0],
+ ["Cheese Lover Pizza","Extra mozzarella, cheddar, creamy cheese sauce",549,0],
+ ["BBQ Chicken Pizza","BBQ chicken, onions, smoky BBQ drizzle",599,0],
+ ["Veggie Supreme Pizza","Capsicum, onions, mushrooms, olives, sweet corn",499,0]]},
+{id:"burgers",title:"Burgers",sub:"Demo prices — confirm with restaurant",items:[
+ ["Zinger Burger","Crispy fried chicken, signature sauce, fresh bun",449,1],
+ ["Chicken Burger","Grilled chicken, lettuce, mayo",349,0],
+ ["Beef Smash Burger","Smashed beef patty, cheese, pickles",649,0]]},
+{id:"sides",title:"Sides",sub:"Demo prices — confirm with restaurant",items:[
+ ["Loaded Fries","Cheese sauce, chicken chunks, jalapeños",499,1],
+ ["Regular Fries","Golden, crispy, lightly salted",249,0],
+ ["Chicken Wings (6)","Tossed in your choice of sauce",549,0],
+ ["Chicken Nuggets (6)","Crispy golden nuggets",399,0]]},
+{id:"drinks",title:"Drinks",sub:"Demo prices — confirm with restaurant",items:[
+ ["Soft Drink 345ml","Chilled can",120,0],
+ ["Soft Drink 1.5L","Family bottle",250,0],
+ ["Mineral Water","500ml",80,0]]}];
+const FLAT={};MENU.forEach(c=>c.items.forEach(it=>FLAT[it[0]]=it[2]));
+let cart=store.get("m24_cart",{});
+const cartCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const cartTotal=()=>Object.entries(cart).reduce((a,[n,q])=>a+FLAT[n]*q,0);
+
+$("tabs").innerHTML=MENU.map((c,i)=>`<a href="#cat-${c.id}" class="${i?"":"on"}" data-tab="${c.id}">${c.title}</a>`).join("");
+function renderMenu(){
+ $("menuList").innerHTML=MENU.map(c=>`<section class="cat" id="cat-${c.id}"><h3>${c.title}</h3><p class="sub">${c.sub}</p>`+
+  c.items.map(it=>{const q=cart[it[0]]||0;return `<article class="item">
+   <div class="thumb">${it[0].split(" ").map(w=>w[0]).slice(0,2).join("")}</div>
+   <div><h4>${it[0]}${it[3]?'<span class="hot">POPULAR</span>':""}</h4><p>${it[1]}</p></div>
+   <div class="buy"><b>${rs(it[2])}</b><br>${
+     q?`<span class="qty"><button onclick="setQty('${it[0]}',${q-1})" aria-label="Remove one">−</button>${q}<button onclick="setQty('${it[0]}',${q+1})" aria-label="Add one">+</button></span>`
+      :`<button class="add" onclick="setQty('${it[0]}',1)">Add</button>`}</div></article>`}).join("")+"</section>").join("");
+ const n=cartCount();
+ $("checkout").style.display=n?"block":"none";
+ $("cartBar").classList.toggle("on",$("view-menu").classList.contains("on")&&n>0);
+ $("cartBarLabel").textContent="View order · "+n+(n===1?" item":" items");
+ $("cartBarTotal").textContent=rs(cartTotal());
+ $("cartLines").innerHTML=Object.entries(cart).map(([name,q])=>
+   `<div class="tline"><span>${name} × ${q}</span><span>${rs(FLAT[name]*q)}</span></div>`).join("");
+ $("cartTotal").textContent=rs(cartTotal());
+}
+function setQty(name,q){if(q<=0)delete cart[name];else cart[name]=q;store.set("m24_cart",cart);renderMenu()}
+function scrollCheckout(){$("checkout").scrollIntoView({behavior:"smooth"})}
+addEventListener("scroll",()=>{let cur=MENU[0].id;MENU.forEach(c=>{const el=$("cat-"+c.id);if(el&&el.getBoundingClientRect().top<150)cur=c.id});
+ document.querySelectorAll("[data-tab]").forEach(a=>a.classList.toggle("on",a.dataset.tab===cur))},{passive:true});
+
+/* ---------- Orders (demo: this device only) ---------- */
+function orders(){return store.get("m24_orders",[])}
+function placeOrder(){
+ if(!cartCount())return;
+ const no=store.get("m24_next_no",25);
+ const order={no,table:TABLE||"—",name:$("custName").value.trim(),note:$("custNote").value.trim(),
+   items:Object.entries(cart).map(([name,q])=>({name,q,price:FLAT[name]})),
+   total:cartTotal(),status:"waiting",time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
+ const all=orders();all.unshift(order);store.set("m24_orders",all);store.set("m24_next_no",no+1);
+ cart={};store.set("m24_cart",cart);renderMenu();
+ showTicket(order);go("ticket");
+}
+function ticketHTML(o){
+ const st=o.status==="waiting"
+  ?`<span class="status"><span class="pulse"></span>Waiting for guest · ${o.time}</span>`
+  :o.status==="kitchen"
+  ?`<span class="status ok">Guest confirmed · In the kitchen</span>`
+  :`<span class="status ok">Served · Enjoy your meal</span>`;
+ return `<div class="ticket"><div class="head"><div class="no">#${o.no}</div>
+  <div class="meta">Table ${o.table} · QR order${o.name?"<br>"+o.name:""}</div></div>`+
+  o.items.map(i=>`<div class="tline"><span>${i.name}</span><span>× ${i.q} · ${rs(i.price*i.q)}</span></div>`).join("")+
+  (o.note?`<p style="color:var(--muted);font-size:14px;margin-top:10px">Note: ${o.note}</p>`:"")+
+  `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>${st}</div>`;
+}
+function showTicket(o){$("ticketBox").innerHTML=ticketHTML(o)}
+function orderWhatsApp(){
+ const lines=Object.entries(cart).map(([n,q])=>`• ${n} × ${q} — ${rs(FLAT[n]*q)}`).join("\n");
+ const msg=`Assalam o Alaikum M24 Pizza! I want to order${TABLE?" (Table "+TABLE+")":""}:\n${lines}\nTotal: ${rs(cartTotal())}`;
+ open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+/* ---------- Staff ---------- */
+let staffOK=false;
+function unlockStaff(){
+ if($("pin").value.trim()===STAFF_PIN){staffOK=true;$("pinBox").style.display="none";$("staffOrders").style.display="block";renderStaff();toast("Staff view unlocked")}
+ else toast("Wrong PIN");
+}
+function renderStaff(){
+ if(!staffOK)return;
+ const all=orders();
+ $("staffOrders").innerHTML=all.length?all.map(o=>`<div class="order">
+   <div class="head"><div class="no">#${o.no}</div><div class="meta" style="text-align:right;color:var(--muted);font-size:13.5px">Table ${o.table} · QR order<br>${o.time}${o.name?" · "+o.name:""}</div></div>
+   <div style="margin:10px 0">${o.items.map(i=>`<div class="tline"><span>${i.name}</span><span>× ${i.q}</span></div>`).join("")}</div>
+   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${o.note}</p>`:""}
+   <div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
+   <div style="height:14px"></div>
+   ${o.status==="waiting"?`<button class="btn" onclick="setStatus(${o.no},'kitchen')">Guest is here</button>`
+    :o.status==="kitchen"?`<button class="btn mint" onclick="setStatus(${o.no},'served')">Mark served</button>`
+    :`<span class="status ok">Served</span>`}
+  </div>`).join("")
+  :`<div class="empty">No QR orders yet.<br>New table orders will appear here, waiting for guest confirmation.</div>`;
+}
+function setStatus(no,status){
+ const all=orders();const o=all.find(x=>x.no===no);if(!o)return;
+ o.status=status;store.set("m24_orders",all);renderStaff();
+ toast(status==="kitchen"?"Order #"+no+" sent to kitchen":"Order #"+no+" served");
+}
+
+/* ---------- Loyalty ---------- */
+function stamps(){return Math.min(8,store.get("m24_stamps",0))}
+function renderStamps(){
+ const n=stamps();
+ $("stampCount").textContent=n+"/8";
+ $("stamps").innerHTML=Array.from({length:8},(_,i)=>
+  `<span class="stamp${i<n?" filled":""}${i===7&&n===8?" last":""}">✓</span>`).join("");
+ $("unlock").classList.toggle("on",n>=8);
+ $("unlock").textContent=FREE_ITEM+" unlocked";
+ $("redeemBtn").style.display=n>=8?"flex":"none";
+ $("stampBtn").style.display=n>=8?"none":"flex";
+ $("loyalSub").textContent=n?n+" of 8 stamps · "+(8-n)+" to a free small pizza":"8 stamps = 1 free small pizza";
+}
+function addStamp(){
+ const n=Math.min(8,stamps()+1);store.set("m24_stamps",n);renderStamps();
+ toast(n>=8?FREE_ITEM+" unlocked":"Stamp added · "+n+"/8");
+}
+function redeem(){store.set("m24_stamps",0);renderStamps();toast("Redeemed — enjoy your free small pizza")}
+
+/* ---------- Private feedback ---------- */
+let rating=0;
+$("stars").innerHTML=[1,2,3,4,5].map(i=>`<button onclick="setRating(${i})" aria-label="${i} stars">★</button>`).join("");
+function setRating(i){
+ rating=i;
+ [...$("stars").children].forEach((b,j)=>b.classList.toggle("on",j<i));
+ $("googlePrompt").style.display=i>=4?"block":"none";
+}
+function sendFeedback(){
+ if(!rating){toast("Tap a star rating first");return}
+ const text=$("fbText").value.trim(),name=$("fbName").value.trim();
+ const msg=`Private feedback for M24 Pizza${TABLE?" (Table "+TABLE+")":""}\nRating: ${"★".repeat(rating)}${"☆".repeat(5-rating)} (${rating}/5)`+
+   (text?`\n"${text}"`:"")+(name?`\n— ${name}`:"");
+ open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+ toast("Opening WhatsApp — your note goes privately to the owner");
+}
+
+renderMenu();renderStamps();
 </script></body></html>
