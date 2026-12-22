@@ -483,6 +483,77 @@ table.recent td{padding:10px 6px;border-bottom:1px dashed var(--line);font-weigh
 .ownerLock{text-align:center;padding:8px 0 2px}
 @media(min-width:760px){.kpiGrid{grid-template-columns:repeat(4,1fr)}}
 
+
+/* ===== v6: Food Studio dashboard layout + hidden access routes ===== */
+body[data-view="owner"] .wrap{max-width:1280px}
+body[data-view="staff"] .wrap{max-width:1040px}
+.stafflink.tiny{opacity:.38;font-size:11px;text-decoration:none;margin-top:18px}
+.stafflink.tiny:hover,.stafflink.tiny:focus{opacity:.9;text-decoration:underline}
+.dashShell{display:grid;grid-template-columns:208px minmax(0,1fr);gap:16px;align-items:start}
+.dashShell>*{min-width:0}.dashSide{min-width:0;overflow:hidden}.dashNav{max-width:100%}
+.dashSide{position:sticky;top:14px;background:linear-gradient(180deg,#120405,#1d0709);border:1px solid rgba(216,48,48,.35);border-radius:22px;padding:18px 12px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.dashBrand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.dashBrand .logoMark{width:40px;height:40px;flex:0 0 40px}
+.dashBrand b{color:#fff;font-size:16px;line-height:1.15;display:block}
+.dashBrand small{color:var(--gold);font-weight:800;font-size:10.5px;letter-spacing:1.4px}
+.dashNav{display:grid;gap:4px}
+.dashNav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;color:rgba(242,215,173,.82);font-weight:800;font-size:14px;transition:all .25s var(--ease)}
+.dashNav button:hover{background:rgba(216,48,48,.14);color:#fff;transform:translateX(2px)}
+.dashNav button.on{background:linear-gradient(90deg,var(--red),#8f1616);color:#fff;box-shadow:0 8px 20px rgba(216,48,48,.35)}
+.dashNav .nic{width:20px;text-align:center;flex:0 0 20px}
+.dashSide .sideAccess{margin-top:16px;padding:12px;border:1px dashed rgba(222,153,78,.45);border-radius:14px;font-size:12px;line-height:1.55;color:rgba(242,215,173,.85)}
+.dashSide .sideAccess b{color:var(--gold)}
+.dashMain{min-width:0}
+.dashHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dashHead h2{font-size:32px;color:#fff;letter-spacing:-.5px}
+.dashHead p{color:rgba(242,215,173,.85);font-weight:700;margin-top:3px}
+.dashHead .rangeRow{margin:0;min-width:300px}
+#view-owner .kpiGrid{grid-template-columns:repeat(4,1fr)}
+#view-owner .kpi{position:relative;overflow:hidden}
+#view-owner .kpi .delta.down{color:#ff9a8a}
+.dashMid{display:grid;grid-template-columns:1.55fr 1.05fr 1fr;gap:14px;margin-bottom:14px}
+.dashMid .dashCard,.dashFlavours .dashCard{margin-bottom:0}
+.dashFlavours{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.queueRow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.queueRow:last-child{border-bottom:0}
+.queueRow .qno{font-weight:900;color:#fff}
+.queueRow small{color:var(--muted);font-weight:700;display:block}
+.queueRow .stPill{margin-left:auto}
+.catBars{display:flex;align-items:flex-end;gap:8px;height:168px;padding-top:18px}
+.catBar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.catBar .pctTop{font-weight:900;color:#fff;font-size:13px}
+.catBar .barCol{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--red),#6d1010);box-shadow:0 0 18px rgba(216,48,48,.35);transition:height .8s var(--ease);min-height:5px}
+.catBar:nth-child(2) .barCol{background:linear-gradient(180deg,var(--gold),#8a5a1d)}
+.catBar .catLab{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.catNote{font-size:12.5px;color:rgba(242,215,173,.8);font-weight:700;margin-top:10px;line-height:1.5}
+.flavRow{display:grid;grid-template-columns:24px 1fr auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.flavRow:last-child{border-bottom:0}
+.flavRow .rank{width:24px;height:24px;border-radius:8px;background:rgba(216,48,48,.2);color:#ff9a8a;font-weight:900;display:grid;place-items:center;font-size:12px}
+.flavRow b{color:#fff;display:block;font-size:13.5px}
+.flavRow small{color:var(--muted);font-weight:700}
+.flavRow .fbar{height:6px;border-radius:99px;background:rgba(242,215,173,.12);overflow:hidden;margin-top:5px}
+.flavRow .fbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--red))}
+.flavRow .fpct{color:var(--gold);font-weight:900;text-align:right}
+.flavRow .fpct small{display:block}
+.accessCard{background:linear-gradient(160deg,rgba(222,153,78,.12),rgba(216,48,48,.08));border:1px solid rgba(222,153,78,.4);border-radius:20px;padding:18px;margin-bottom:14px;line-height:1.65;font-size:14px}
+.accessCard h3{color:#fff;margin-bottom:8px}
+.accessCard code{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--gold);font-weight:800;word-break:break-all}
+.accessBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.accessBtns button{flex:1;min-width:150px;padding:12px;border-radius:13px;font-weight:900;background:rgba(242,215,173,.09);border:1.5px solid var(--line);color:var(--cream)}
+@media(max-width:980px){.dashMid{grid-template-columns:1fr 1fr}.dashMid .revCard{grid-column:1/-1}.dashFlavours{grid-template-columns:1fr 1fr}.dashFlavours .flavCard{grid-column:1/-1}}
+@media(max-width:760px){
+ .dashShell{grid-template-columns:1fr}
+ .dashSide{position:static;padding:12px}
+ .dashBrand{padding-bottom:10px;margin-bottom:10px}
+ .dashNav{display:flex;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+ .dashNav button{width:auto;white-space:nowrap;padding:9px 12px}
+ .dashSide .sideAccess{display:none}
+ #view-owner .kpiGrid{grid-template-columns:1fr 1fr}
+ .dashMid,.dashFlavours{grid-template-columns:1fr}
+ .dashHead .rangeRow{min-width:0;width:100%}
+ .dashHead h2{font-size:27px}
+}
+
 @media(max-width:430px){.topbar .brand{font-size:30px}.avatarBtn{flex-basis:42px;width:42px;height:42px}}
 </style></head><body>
 <div class="wrap">
@@ -547,8 +618,7 @@ table.recent td{padding:10px 6px;border-bottom:1px dashed var(--line);font-weigh
   <p><b>Branch 1 (Scheme 3):</b> Street 26, Opp. Jan Shadi Hall, Nayyar Colony, Scheme 3, Rawalpindi</p>
   <p><b>Order:</b> 0327-9841073 · 0317-8723312</p>
   <p>Fastest free delivery within 3 km · Minimum order Rs 800 · Delivery, takeaway &amp; dine-in</p>
-  <button class="stafflink pressable" onclick="go('staff')">Staff / Kitchen / Cashier view</button>
-  <button class="stafflink pressable" onclick="go('owner')">Owner dashboard (owner only)</button>
+  <button class="stafflink tiny pressable" onclick="go('staff')" aria-label="Staff access">Staff</button>
  </div>
 </div>
 
@@ -657,35 +727,70 @@ table.recent td{padding:10px 6px;border-bottom:1px dashed var(--line);font-weigh
 <!-- ================= OWNER DASHBOARD ================= -->
 <div class="view" id="view-owner">
  <button class="back pressable" onclick="go('hub')">← M24 Pizza</button>
- <div class="ownerHero rise">
-  <span class="demoTag">OWNER ONLY · DEMO</span>
-  <h2>Overview <span>Dashboard</span></h2>
-  <p>Good evening. Here is what is happening with M24 Pizza today.</p>
- </div>
- <div class="card ownerLock" id="ownerPinBox">
-  <b style="font-size:18px">🔐 Owner access</b>
-  <p class="lede" style="font-size:13.5px;margin:8px 0 0">Revenue, orders and food mix — only the owner can open this. Staff PIN does not work here.</p>
-  <label class="fl" for="ownerPin" style="text-align:left">Owner PIN</label>
-  <input id="ownerPin" inputmode="numeric" type="password" placeholder="Owner PIN">
-  <div style="height:14px"></div>
-  <button class="btn pressable" onclick="unlockOwner()">Unlock dashboard</button>
-  <p class="lede" style="margin:12px 0 0;font-size:13px">Demo owner PIN: 9999</p>
- </div>
- <div id="ownerArea" style="display:none">
-  <div class="rangeRow" id="ownerRange">
-   <button class="on" data-range="today" onclick="setOwnerRange('today')">Today</button>
-   <button data-range="week" onclick="setOwnerRange('week')">This week</button>
-   <button data-range="all" onclick="setOwnerRange('all')">All time</button>
-  </div>
-  <div class="kpiGrid" id="ownerKpis"></div>
-  <div class="dashCard"><h3>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
-  <div class="dashCard"><h3>Category mix</h3><p class="sub2">Share of revenue by category</p><div id="catMix"></div></div>
-  <div class="dashCard"><h3>Top foods</h3><p class="sub2">Share of all food items ordered</p><div id="topFoods"></div></div>
-  <div class="dashCard"><h3>Recent orders</h3><p class="sub2">Latest orders first</p>
-   <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
-   <tbody id="recentBody"></tbody></table></div></div>
-  <p class="lede" style="font-size:13px">Demo data: sample orders + orders placed on this phone. Live version reads real orders from Supabase with owner login — see plan in handoff.</p>
-  <button class="btn ghost pressable" onclick="lockOwner()">Lock dashboard</button>
+ <div class="dashShell">
+  <aside class="dashSide" aria-label="Dashboard navigation">
+   <div class="dashBrand"><svg class="logoMark" viewBox="0 0 100 100" role="img" aria-label="M24 Pizza logo"><circle cx="50" cy="50" r="47" fill="#3C1518" stroke="#DE994E" stroke-width="3"/><path d="M50 50 L50 8 A42 42 0 0 1 86 71 Z" fill="#DE994E"/><path d="M50 50 L86 71 A42 42 0 0 1 14 71 Z" fill="#F2D7AD"/><path d="M50 50 L14 71 A42 42 0 0 1 50 8 Z" fill="#D83030"/><circle cx="63" cy="34" r="6" fill="#D83030"/><circle cx="38" cy="66" r="6" fill="#D83030"/><circle cx="34" cy="38" r="5" fill="#323832"/><path d="M18 50 Q50 38 82 50 L82 63 Q50 51 18 63Z" fill="#3C1518"/><text x="50" y="60" text-anchor="middle" font-size="15" font-weight="900" fill="#F2D7AD" font-family="Arial">M24</text></svg><span><b>M24 Pizza</b><small>OWNER DASHBOARD</small></span></div>
+   <nav class="dashNav" id="dashNav">
+    <button class="on" data-nav="overview" onclick="dashNav('overview',this)"><span class="nic">▦</span>Overview</button>
+    <button data-nav="orders" onclick="dashNav('orders',this)"><span class="nic">🧾</span>Orders</button>
+    <button data-nav="menu" onclick="dashNav('menu',this)"><span class="nic">🍕</span>Menu</button>
+    <button data-nav="categories" onclick="dashNav('categories',this)"><span class="nic">▤</span>Categories</button>
+    <button data-nav="customers" onclick="dashNav('customers',this)"><span class="nic">👥</span>Customers</button>
+    <button data-nav="homepage" onclick="dashNav('homepage',this)"><span class="nic">⌂</span>Homepage</button>
+    <button data-nav="team" onclick="dashNav('team',this)"><span class="nic">👨‍🍳</span>Team</button>
+    <button data-nav="settings" onclick="dashNav('settings',this)"><span class="nic">⚙</span>Settings</button>
+   </nav>
+   <div class="sideAccess"><b>Hidden access</b><br>Owner: <code>?owner=1</code><br>Kitchen/Cashier: <code>?staff=1</code><br>Bookmark these on owner / kitchen devices only. Customers never see them on the QR menu.</div>
+  </aside>
+  <main class="dashMain">
+   <div class="dashHead">
+    <div><span class="demoTag">OWNER ONLY · DEMO</span>
+     <h2>Overview</h2>
+     <p>Good evening, Owner. Here's what's happening with M24 Pizza today.</p></div>
+    <div class="rangeRow" id="ownerRange">
+     <button class="on" data-range="today" onclick="setOwnerRange('today')">Today</button>
+     <button data-range="week" onclick="setOwnerRange('week')">This week</button>
+     <button data-range="all" onclick="setOwnerRange('all')">All time</button>
+    </div>
+   </div>
+   <div class="card ownerLock" id="ownerPinBox">
+    <b style="font-size:18px">🔐 Owner access</b>
+    <p class="lede" style="font-size:13.5px;margin:8px 0 0">Revenue, orders and which flavours sell — only the owner can open this. Staff PIN does not work here.</p>
+    <label class="fl" for="ownerPin" style="text-align:left">Owner PIN</label>
+    <input id="ownerPin" inputmode="numeric" type="password" placeholder="Owner PIN" onkeydown="if(event.key==='Enter')unlockOwner()">
+    <div style="height:14px"></div>
+    <button class="btn pressable" onclick="unlockOwner()">Unlock dashboard</button>
+    <p class="lede" style="margin:12px 0 0;font-size:13px">Demo owner PIN: 9999 · Bookmark this page as <b>?owner=1</b> on the owner phone only.</p>
+   </div>
+   <div id="ownerArea" style="display:none">
+    <div class="kpiGrid" id="ownerKpis"></div>
+    <div class="dashMid">
+     <div class="dashCard revCard"><h3>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
+     <div class="dashCard" id="queueCard"><h3>Order Preparation Queue</h3><p class="sub2">Active orders in the kitchen</p><div id="prepQueue"></div></div>
+     <div class="dashCard" id="catCard"><h3>Category Mix</h3><p class="sub2">By revenue</p><div id="catMix"></div><p class="catNote" id="catNote"></p></div>
+    </div>
+    <div class="dashFlavours">
+     <div class="dashCard flavCard" id="flavourCard"><h3>🍕 Which pizza flavour sells?</h3><p class="sub2">Ranked by quantity · % of all pizzas · revenue</p><div id="topFlavours"></div></div>
+     <div class="dashCard"><h3>Top foods</h3><p class="sub2">All categories · % of food orders</p><div id="topFoods"></div></div>
+     <div class="dashCard"><h3>Slow sellers</h3><p class="sub2">Promote, discount or review these</p><div id="slowFoods"></div></div>
+    </div>
+    <div class="dashCard" id="recentCard"><h3>Recent Orders</h3><p class="sub2">Latest orders first</p>
+     <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
+     <tbody id="recentBody"></tbody></table></div></div>
+    <div class="accessCard" id="accessCard">
+     <h3>🔑 How access works after full setup</h3>
+     <p><b>Kitchen tablet / cashier:</b> open <code id="staffUrl">?staff=1</code> once, bookmark it / Add to Home Screen, unlock with staff PIN. Customers scanning the table QR only see the menu — no kitchen or dashboard links.</p>
+     <p style="margin-top:8px"><b>Owner phone:</b> open <code id="ownerUrl">?owner=1</code>, bookmark it, unlock with owner PIN. Demo PINs: staff 1234 · owner 9999.</p>
+     <p style="margin-top:8px"><b>Live version (Supabase):</b> PINs are replaced by real logins — owner account sees revenue/dashboard, staff accounts only kitchen + cashier billing, customers no login. Database rules enforce it, so even if a customer guesses the link, they cannot see revenue.</p>
+     <div class="accessBtns">
+      <button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen / cashier link</button>
+      <button class="pressable" onclick="copyAccessLink('owner')">Copy owner dashboard link</button>
+     </div>
+    </div>
+    <p class="lede" style="font-size:13px">Demo data: sample orders + orders placed on this phone. Live version reads real orders from Supabase with owner login.</p>
+    <button class="btn ghost pressable" onclick="lockOwner()">Lock dashboard</button>
+   </div>
+  </main>
  </div>
 </div>
 
@@ -699,9 +804,12 @@ table.recent td{padding:10px 6px;border-bottom:1px dashed var(--line);font-weigh
   <input id="pin" inputmode="numeric" type="password" placeholder="PIN">
   <div style="height:14px"></div>
   <button class="btn pressable" onclick="unlockStaff()">Unlock kitchen</button>
-  <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234</p>
+  <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234 · Direct link: <b>?staff=1</b> — bookmark on kitchen/cashier devices only.</p>
  </div>
  <div id="staffArea" style="display:none">
+  <div class="accessCard"><h3>🔑 Kitchen / cashier access</h3>
+   <p>Bookmark this page as <code>?staff=1</code> (or <code>#kitchen</code>) on the kitchen tablet and cashier phone, then Add to Home Screen. Customers scanning the table QR never see this link. Owner dashboard is separate: <code>?owner=1</code> with the owner PIN — staff PIN cannot open revenue. Live version: Supabase staff login replaces the demo PIN.</p>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen / cashier link</button></div></div>
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">500</span>m</b>
    <input type="range" id="gpsRadius" min="200" max="500" step="50" value="500" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
    <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m). Location denied = waiter confirms guest, flagged unverified.</p></div>
@@ -832,7 +940,7 @@ let currentView="hub";const sheetStack=[];
 try{history.replaceState({m24:true,view:"hub",sentinel:true},"");
     history.pushState({m24:true,view:"hub"},"")}catch(e){}
 function showView(view){
- currentView=view;
+ currentView=view;document.body.dataset.view=view;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+view));
  window.scrollTo({top:0});updateCartBar();
  if(view==="staff")renderStaff();
@@ -1563,6 +1671,9 @@ function setOwnerRange(r){ownerRange=r;
  renderOwner()}
 const SEED_ITEMS=[
  ["Chicken Tikka Pizza","pizza",999],["M24 Special Pizza","pizza",1099],["Malai Boti Pizza","pizza",999],
+ ["Chicken Fajita Pizza","pizza",999],["Hot & Spicy Pizza","pizza",999],["Cheese Lover Pizza","pizza",999],
+ ["Chicken Pepperoni Pizza","pizza",999],["Veggie Lover Pizza","pizza",999],["Kabab Special Pizza","pizza",999],
+ ["Supreme Euro Pizza","pizza",999],["Hawaiian Pizza","pizza",999],["Crown Crust Pizza","pizza",1699],
  ["Zinger Burger","burgers",399],["Deal 101 · Student","deals",599],["Special Deal of the Day","deals",1999],
  ["Loaded Fries","sides",350],["Fried Hot Wings","sides",400],["Crunchy Chicken Pasta","pasta",699],
  ["Cold Drink","drinks",99],["Family Platter","deals",3999],["Calzone","burgers",699]];
@@ -1584,13 +1695,26 @@ function seedOrders(){
  }
  return out;
 }
-function ownerOrders(){
+function allOwnerOrders(){
  const local=orders().map(o=>({...o,ts:o.ts||Date.now(),
   items:o.items.map(i=>({...i,cat:CATOF[baseName(i.name).replace(/ \([^)]*\)$/,"")]||"deals"}))}));
- const all=[...local,...seedOrders()];
+ return [...local,...seedOrders()];
+}
+function ownerWindow(prev){
  const now=Date.now(),startToday=new Date();startToday.setHours(0,0,0,0);
- const from=ownerRange==="today"?startToday.getTime():ownerRange==="week"?now-7*864e5:0;
- return all.filter(o=>o.ts>=from).sort((a,b)=>b.ts-a.ts);
+ if(ownerRange==="today")return prev?[startToday.getTime()-864e5,startToday.getTime()]:[startToday.getTime(),Infinity];
+ if(ownerRange==="week")return prev?[now-14*864e5,now-7*864e5]:[now-7*864e5,Infinity];
+ return prev?[0,0]:[0,Infinity];
+}
+function ownerOrders(prev){
+ const [from,to]=ownerWindow(prev);
+ return allOwnerOrders().filter(o=>o.ts>=from&&o.ts<to).sort((a,b)=>b.ts-a.ts);
+}
+function deltaTxt(cur,prev,label){
+ if(ownerRange==="all")return "all time total";
+ if(!prev)return "— vs "+label;
+ const pct=Math.round((cur-prev)/prev*100);
+ return (pct>=0?"▲ +":"▼ ")+pct+"% vs "+label;
 }
 function renderOwner(){
  if(!ownerOK)return;
@@ -1599,12 +1723,25 @@ function renderOwner(){
  const avg=list.length?Math.round(revenue/list.length):0;
  const preparing=list.filter(o=>["waiting","new","preparing"].includes(o.status)).length;
  const rangeLabel={today:"today",week:"this week",all:"all time"}[ownerRange];
+ const prevList=ownerOrders(true);
+ const prevRev=prevList.reduce((a,o)=>a+(o.paidTotal||o.total),0);
+ const prevAvg=prevList.length?Math.round(prevRev/prevList.length):0;
+ const prevPrep=prevList.filter(o=>["waiting","new","preparing"].includes(o.status)).length;
+ const prevLabel=ownerRange==="today"?"yesterday":"previous week";
  $("ownerKpis").innerHTML=[
-  ["Revenue",rs(revenue),"▲ demo + local orders"],
-  ["Orders",list.length,"▲ "+rangeLabel],
-  ["Avg. order value",rs(avg),"per order"],
-  ["Preparing now",preparing,"in kitchen queue"]]
-  .map(([l,v,d])=>`<div class="kpi"><small>${l}</small><b>${v}</b><span class="delta">${d}</span></div>`).join("");
+  ["Revenue",rs(revenue),deltaTxt(revenue,prevRev,prevLabel)],
+  ["Orders",list.length,deltaTxt(list.length,prevList.length,prevLabel)],
+  ["Avg. order value",rs(avg),deltaTxt(avg,prevAvg,prevLabel)],
+  ["Preparing",preparing,deltaTxt(preparing,prevPrep,prevLabel)]]
+  .map(([l,v,d])=>`<div class="kpi"><small>${l}</small><b>${v}</b><span class="delta ${d.startsWith("▼")?"down":""}">${d}</span></div>`).join("");
+ /* order preparation queue */
+ const queue=list.filter(o=>["waiting","new","preparing","ready"].includes(o.status)).slice(0,5);
+ $("prepQueue").innerHTML=queue.length?queue.map(o=>`<div class="queueRow">
+   <div><span class="qno">#${o.no}</span><small>Table ${esc(o.table)} · ${esc(o.name||"Guest")} · ${o.items.reduce((a,i)=>a+i.q,0)} item(s)</small>
+   <small>${o.items.map(i=>esc(i.name.replace(/ \([^)]*\)$/,""))+" ×"+i.q).join(", ")}</small></div>
+   <span class="stPill ${o.status==="ready"?"ok":""}">${FLOW_LABEL[o.status]||o.status}</span></div>`).join("")
+  +`<p class="catNote">Showing ${queue.length} active order(s) · ${rangeLabel}</p>`
+  :`<p class="lede">Kitchen queue is clear. New orders appear here.</p>`;
  /* revenue chart: hourly today, daily otherwise */
  const buckets=new Map();
  list.forEach(o=>{
@@ -1625,21 +1762,47 @@ function renderOwner(){
   <polyline points="${line}" fill="none" stroke="#D83030" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
   ${xy.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#DE994E"/><text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="#b9a48d" font-weight="700">${ownerRange==="today"?pts[i][0]+":00":pts[i][0]}</text>`).join("")}
  </svg>`:`<p class="lede">No orders in this range yet.</p>`;
- /* category mix % by revenue */
- const catRev={},foodQty={};let itemTotal=0;
+ /* category mix % by revenue — vertical bars like Food Studio */
+ const catRev={},foodQty={},foodRev={};let itemTotal=0;
  list.forEach(o=>o.items.forEach(i=>{
   catRev[i.cat]=(catRev[i.cat]||0)+i.price*i.q;
   const base=i.name.replace(/ \([^)]*\)$/,"");
-  foodQty[base]=(foodQty[base]||0)+i.q;itemTotal+=i.q}));
+  foodQty[base]=(foodQty[base]||0)+i.q;foodRev[base]=(foodRev[base]||0)+i.price*i.q;itemTotal+=i.q}));
  const catLabel={deals:"Deals",pizza:"Pizza",burgers:"Burgers",pasta:"Pasta",sides:"Sides",drinks:"Drinks"};
- $("catMix").innerHTML=Object.entries(catRev).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{
+ const catEntries=Object.entries(catRev).sort((a,b)=>b[1]-a[1]);
+ const catMax=Math.max(1,...catEntries.map(e=>e[1]));
+ $("catMix").innerHTML=catEntries.length?`<div class="catBars">`+catEntries.map(([c,v])=>{
   const pct=revenue?Math.round(v/revenue*100):0;
-  return `<div class="mixRow"><span>${catLabel[c]||c}</span><span class="mixBar"><i style="width:${pct}%"></i></span><span>${pct}%</span></div>`}).join("")
-  ||`<p class="lede">No category data yet.</p>`;
+  return `<div class="catBar" title="${catLabel[c]||c}: ${rs(v)}"><span class="pctTop">${pct}%</span><span class="barCol" style="height:${Math.max(6,Math.round(v/catMax*112))}px"></span><span class="catLab">${catLabel[c]||c}</span></div>`}).join("")+`</div>`
+  :`<p class="lede">No category data yet.</p>`;
+ $("catNote").textContent=catEntries.length
+  ?`${catLabel[catEntries[0][0]]||catEntries[0][0]} brings in ${revenue?Math.round(catEntries[0][1]/revenue*100):0}% of revenue, #1 of ${catEntries.length} categories ${rangeLabel}.`:"";
+ /* which pizza flavour sells */
+ const flavQty={},flavRev={};let pizzaTotal=0;
+ list.forEach(o=>o.items.forEach(i=>{
+  const base=i.name.replace(/ \([^)]*\)$/,"");
+  if(i.cat==="pizza"&&/Pizza$/.test(base)){flavQty[base]=(flavQty[base]||0)+i.q;flavRev[base]=(flavRev[base]||0)+i.price*i.q;pizzaTotal+=i.q}}));
+ const flavEntries=Object.entries(flavQty).sort((a,b)=>b[1]-a[1]||flavRev[b[0]]-flavRev[a[0]]);
+ const flavMax=Math.max(1,...flavEntries.map(e=>e[1]));
+ $("topFlavours").innerHTML=flavEntries.length?flavEntries.slice(0,7).map(([name,q],i)=>{
+  const pct=pizzaTotal?Math.round(q/pizzaTotal*100):0;
+  return `<div class="flavRow"><span class="rank">${i+1}</span>
+   <span><b>${esc(name)}</b><small>× ${q} sold · ${rs(flavRev[name])}</small><span class="fbar"><i style="width:${Math.round(q/flavMax*100)}%"></i></span></span>
+   <span class="fpct">${pct}%<small>of pizzas</small></span></div>`}).join("")
+  :`<p class="lede">No pizza sales in this range yet.</p>`;
  $("topFoods").innerHTML=Object.entries(foodQty).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([name,q],i)=>{
   const pct=itemTotal?Math.round(q/itemTotal*100):0;
-  return `<div class="topRow"><span>${i+1}. ${esc(name)} <small style="color:var(--muted)">× ${q}</small></span><span class="pct">${pct}% of food orders</span></div>`}).join("")
+  return `<div class="flavRow"><span class="rank">${i+1}</span>
+   <span><b>${esc(name)}</b><small>× ${q} · ${rs(foodRev[name]||0)}</small></span>
+   <span class="fpct">${pct}%<small>of food orders</small></span></div>`}).join("")
   ||`<p class="lede">No food data yet.</p>`;
+ /* slow sellers across the whole menu (incl. zero sales) */
+ const allItems=MENU.flatMap(c=>c.items.map(it=>it[0]));
+ $("slowFoods").innerHTML=allItems.map(name=>[name,foodQty[name]||0,foodRev[name]||0])
+  .sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[0].localeCompare(b[0])).slice(0,6).map(([name,q,rev])=>
+  `<div class="flavRow"><span class="rank">↓</span>
+   <span><b>${esc(name)}</b><small>${q?("× "+q+" · "+rs(rev)):"0 sold "+rangeLabel+" — promote or review"}</small></span>
+   <span class="fpct">${itemTotal?Math.round(q/itemTotal*100):0}%</span></div>`).join("");
  $("recentBody").innerHTML=list.slice(0,10).map(o=>`<tr>
   <td><b>#${o.no}</b><br><small style="color:var(--muted)">Table ${esc(o.table)}${o.seed?" · demo":""}</small></td>
   <td>${esc(o.name||"Guest")}</td>
@@ -1649,5 +1812,38 @@ function renderOwner(){
   <td>${esc(o.time||"")}</td></tr>`).join("");
 }
 
+/* ---------- Dashboard sidebar + hidden access routes ---------- */
+function dashNav(section,btn){
+ document.querySelectorAll("#dashNav button").forEach(b=>b.classList.toggle("on",b===btn));
+ if(section==="menu"){go("menu");return}
+ if(section==="homepage"){go("hub");return}
+ if(section==="team"){go("staff");return}
+ if(!ownerOK){toast("Unlock owner dashboard first");$("ownerPin").focus();return}
+ const target={overview:"view-owner",orders:"recentCard",categories:"catCard",customers:"recentCard",settings:"accessCard"}[section];
+ const el=target&&$(target);
+ if(el)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+ if(section==="customers")toast("Customers: see names in Recent Orders (live: Supabase customer list)");
+}
+function accessURL(kind){return location.origin+location.pathname+"?"+kind+"=1"}
+function copyAccessLink(kind){
+ const url=accessURL(kind);
+ const done=()=>toast((kind==="owner"?"Owner dashboard":"Kitchen / cashier")+" link copied: "+url);
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>toast(url));
+ else toast(url);
+}
+function applyAccessRoute(){
+ const hash=(location.hash||"").replace("#","").toLowerCase();
+ const wantOwner=params.has("owner")||hash==="owner"||hash==="dashboard";
+ const wantStaff=params.has("staff")||params.has("kitchen")||params.has("cashier")||["staff","kitchen","cashier"].includes(hash);
+ if(wantOwner){showView("owner");setTimeout(()=>{const i=$("ownerPin");if(i&&!ownerOK)i.focus()},350);return true}
+ if(wantStaff){showView("staff");setTimeout(()=>{const i=$("pin");if(i&&!staffOK)i.focus()},350);return true}
+ return false;
+}
+addEventListener("hashchange",applyAccessRoute);
+const _su=$("staffUrl"),_ou=$("ownerUrl");
+if(_su)_su.textContent=accessURL("staff");
+if(_ou)_ou.textContent=accessURL("owner");
+
 syncGpsRadiusUI();renderPopular();renderMenu();renderStamps();updateCartBar();renderProfile();
+applyAccessRoute();
 </script></body></html>
