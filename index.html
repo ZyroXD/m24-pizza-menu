@@ -585,6 +585,53 @@ nav.tabs button{min-height:44px}
 .dashTools button{background:rgba(222,153,78,.16);border:1.5px solid rgba(222,153,78,.5);color:var(--cream);font-weight:900;padding:11px 16px;border-radius:99px;min-height:44px}
 .dashTools small{color:var(--muted);font-weight:700}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ===== v8 transitions: button-to-progress, search expand, tap pill glide ===== */
+/* --- button to progress --- */
+button.is-progress,button.is-success{pointer-events:none}
+button.is-progress .bpLabel,button.is-success .bpLabel{animation:bpIn .3s var(--ease) both}
+@keyframes bpIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bpSpin{width:19px;height:19px;flex:0 0 19px;border-radius:50%;border:3px solid rgba(60,21,24,.25);border-top-color:currentColor;animation:bpSpin .65s linear infinite}
+@keyframes bpSpin{to{transform:rotate(360deg)}}
+.bpBar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(60,21,24,.18);overflow:hidden}
+.bpBar i{display:block;height:100%;width:0;border-radius:0 99px 99px 0;background:linear-gradient(90deg,var(--red),var(--gold));animation:bpFill 1.4s var(--ease) forwards}
+@keyframes bpFill{0%{width:4%}55%{width:68%}100%{width:88%}}
+button.is-success .bpBar i{animation:none;width:100%;transition:width .3s var(--ease)}
+.bpCheck{display:inline-grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:#2e7d32;color:#fff;font-size:15px;font-weight:900;animation:bpPop .45s var(--ease) both}
+@keyframes bpPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.addBtn.is-progress,.addBtn.is-success{display:inline-grid;place-items:center}
+.addBtn .bpSpin{width:17px;height:17px;flex-basis:17px}
+.addBtn .bpCheck{width:22px;height:22px;flex-basis:22px;font-size:13px}
+/* --- search expand --- */
+.search{position:relative;z-index:40;width:94%;margin-inline:auto;transition:width .5s var(--ease),border-color .25s,box-shadow .35s,background .35s}
+.search.expanded,.search:focus-within{width:100%;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.search .goBtn{max-width:0;padding-inline:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .5s var(--ease),padding .5s var(--ease),opacity .3s ease,transform .2s var(--ease)}
+.search.expanded .goBtn,.search:focus-within .goBtn{max-width:120px;padding-inline:18px;opacity:1}
+.searchClear{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(242,215,173,.14);color:var(--cream);font-weight:900;display:none;place-items:center}
+.search.hasValue .searchClear{display:grid}
+.searchSuggest{position:absolute;left:0;right:0;top:calc(100% + 10px);background:linear-gradient(165deg,#38161a,#241013);border:1.5px solid rgba(222,153,78,.4);border-radius:22px;padding:14px;box-shadow:0 28px 56px rgba(0,0,0,.6);opacity:0;transform:translate3d(0,-8px,0) scale(.98);transform-origin:top center;pointer-events:none;transition:opacity .32s ease,transform .42s var(--ease)}
+.search.expanded .searchSuggest{opacity:1;transform:none;pointer-events:auto}
+.searchSuggest h5{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:2px 4px 10px}
+.sugChips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.sugChips button{background:rgba(222,153,78,.16);border:1px solid rgba(222,153,78,.45);color:var(--cream);font-weight:800;font-size:13px;padding:8px 13px;border-radius:99px}
+.sugItem{display:flex;width:100%;align-items:center;gap:11px;text-align:left;padding:11px 10px;border-radius:14px;font-weight:800;font-size:14.5px;color:var(--cream);animation:sugIn .4s var(--ease) both}
+.sugItem:hover{background:rgba(242,215,173,.09)}
+.sugItem small{margin-left:auto;color:var(--gold);font-weight:900;white-space:nowrap}
+.sugItem .sic2{flex:0 0 auto;color:var(--muted)}
+@keyframes sugIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* --- tap pill glide --- */
+.glideHost{position:relative}
+.glidePill{position:absolute;left:0;top:0;border-radius:99px;background:var(--gold);box-shadow:0 8px 20px rgba(222,153,78,.35);opacity:0;pointer-events:none;z-index:0;will-change:transform,width,height}
+.glidePill.ready{transition:transform .5s var(--ease),width .5s var(--ease),height .5s var(--ease),opacity .25s ease}
+.glideHost>button{position:relative;z-index:1;transition:color .3s ease,border-color .3s ease,transform .2s var(--ease)}
+.glideHost>button.on{background:transparent!important;transform:none!important}
+nav.tabs .glidePill{border-radius:99px}
+.sizes .glidePill,.drinkBrands .glidePill{border-radius:99px}
+#ownerRange .glidePill{background:linear-gradient(135deg,var(--red),#8f1616);border-radius:14px;box-shadow:0 10px 24px rgba(216,48,48,.4)}
+#ownerRange.glideHost>button.on{color:#fff;border-color:transparent}
+.payRow .glidePill{background:var(--green);border-radius:15px;box-shadow:0 10px 22px rgba(50,56,50,.4)}
+.payRow.glideHost>button.on{color:var(--cream);border-color:transparent}
+@media(prefers-reduced-motion:reduce){.search,.search .goBtn,.searchSuggest,.glidePill.ready{transition-duration:.001s!important}}
 </style></head><body>
 <div class="wrap">
 
@@ -1254,7 +1301,7 @@ function scrollCat(id){
  const el=$("cat-"+id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
  clearTimeout(scrollCat._t);scrollCat._t=setTimeout(()=>document.querySelectorAll("section.cat").forEach(sec=>sec.classList.remove("dim")),2600);
 }
-function searchGo(){const q=$("hubSearch").value;$("menuSearch").value=q;onSearch(q);go("menu")}
+function searchGo(){const q=$("hubSearch").value;saveRecentSearch(q);collapseSearches();$("menuSearch").value=q;onSearch(q);go("menu")}
 $("hubSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchGo()});
 let searchT;
 function onSearch(v){query=v.trim().toLowerCase();clearTimeout(searchT);
@@ -1338,14 +1385,18 @@ function setQty(name,q,btn){
 }
 function addItem(name,btn){
  if(baseName(name).startsWith("Cold Drink")){openDetail("Cold Drink");return}
- cart[name]=(cart[name]||0)+1;store.set("m24_cart",cart);
- syncBuy(name);renderCart();flyToCart(btn);
- toast(name+" added 🛒");
+ if(btn&&btn.dataset.busy)return;
+ const doAdd=()=>{const r=btn?btn.getBoundingClientRect():null;
+  cart[name]=(cart[name]||0)+1;store.set("m24_cart",cart);
+  syncBuy(name);renderCart();flyToCart(btn,r);toast(name+" added 🛒")};
+ if(btn&&!reduced){btn.dataset.busy="1";btnProgress(btn,"");
+  setTimeout(()=>{btnSuccess(btn,"");setTimeout(doAdd,300)},340)}
+ else doAdd();
 }
-function flyToCart(fromEl){
+function flyToCart(fromEl,fromRect){
  if(reduced||!fromEl||!document.body.animate){updateCartBar(true);return}
  const bar=$("cartBar");updateCartBar();
- const a=fromEl.getBoundingClientRect(),b=bar.getBoundingClientRect();
+ const a=fromRect||fromEl.getBoundingClientRect(),b=bar.getBoundingClientRect();
  const dot=document.createElement("div");dot.className="fly";dot.textContent="+1";
  dot.style.left=(a.left+a.width/2-22)+"px";dot.style.top=(a.top+a.height/2-22)+"px";
  document.body.appendChild(dot);
@@ -1393,14 +1444,13 @@ function placeOrder(){
  if(!navigator.geolocation){
   gpsBlock("📍 Location unavailable",
    "Your phone could not share location. No problem — place the order and our waiter will confirm you are at the table (Guest is here). Or order delivery on WhatsApp.",true);return}
- const btn=$("placeOrderBtn");if(btn){btn.disabled=true;btn.textContent="📍 Checking you are at M24…"}
- const done=()=>{if(btn){btn.disabled=false;btn.textContent="Place table order → Kitchen"}};
+ const btn=$("placeOrderBtn");btnProgress(btn,"Checking you are at M24…");
+ const done=()=>btnRestore(btn);
  navigator.geolocation.getCurrentPosition(pos=>{
-  done();
   const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
   const acc=Math.round(pos.coords.accuracy||0);
   if(d-acc<=radius){placeOrderConfirmed({verified:true,distanceM:d,accuracyM:acc})}
-  else{gpsBlock("📍 You seem far from M24 Pizza",
+  else{done();gpsBlock("📍 You seem far from M24 Pizza",
    "You are about "+fmtDist(d)+" away — table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery on WhatsApp instead 🍕",false)}
  },err=>{
   done();
@@ -1416,7 +1466,17 @@ function gpsDemoBypass(){
  placeOrderConfirmed({verified:false,distanceM:null,demoBypass:true,reason:"staff-demo"});
  toast("Demo bypass used — order flagged as demo");
 }
+let _placing=false;
 function placeOrderConfirmed(geo){
+ if(!cartCount()){toast("Cart is empty");return}
+ if(_placing)return;_placing=true;
+ const btn=$("placeOrderBtn");
+ if(btn&&!reduced){btnProgress(btn,"Placing order…");
+  setTimeout(()=>{btnSuccess(btn,"Order placed");
+   setTimeout(()=>{_placing=false;btnRestore(btn);doPlaceOrderConfirmed(geo)},520)},620)}
+ else{_placing=false;doPlaceOrderConfirmed(geo)}
+}
+function doPlaceOrderConfirmed(geo){
  if(!cartCount()){toast("Cart is empty");return}
  const no=store.get("m24_next_no",25);
  const prof=store.get("m24_profile",{});
@@ -1502,7 +1562,7 @@ function renderStaff(force){
  const waiting=all.filter(o=>o.status==="waiting");
  $("waitCnt").textContent=waiting.length;
  $("waitList").innerHTML=waiting.length
-  ?waiting.map(o=>orderCard(o,`<button class="btn pressable" onclick="setStatus(${o.no},'new')">Guest is here → Kitchen</button>`)).join("")
+  ?waiting.map(o=>orderCard(o,`<button class="btn pressable" onclick="setStatus(${o.no},'new',this)">Guest is here → Kitchen</button>`)).join("")
   :`<div class="empty" style="padding:26px">No guests waiting. New QR orders appear here first.</div>`;
  const cols=[["new","🆕 New","preparing","Start preparing"],
              ["preparing","👨‍🍳 Preparing","ready","Mark ready"],
@@ -1510,7 +1570,7 @@ function renderStaff(force){
  $("kcols").innerHTML=cols.map(([st,label,next,btn])=>{
   const list=all.filter(o=>o.status===st);
   return `<div class="kcol"><h3>${label} <span class="cnt">${list.length}</span></h3>`+
-   (list.length?list.map(o=>orderCard(o,`<button class="btn ${st==="ready"?"gold":"green"} pressable" onclick="setStatus(${o.no},'${next}')">${btn}</button>`)).join("")
+   (list.length?list.map(o=>orderCard(o,`<button class="btn ${st==="ready"?"gold":"green"} pressable" onclick="setStatus(${o.no},'${next}',this)">${btn}</button>`)).join("")
                :`<div class="emptyCol">Nothing here yet</div>`)+"</div>"}).join("");
  renderCashier();
 }
@@ -1530,8 +1590,8 @@ function renderCashier(){
    <div class="toggleRow"><span>GST 5% ${tax?"· "+rs(tax):""}</span><button class="switch ${taxOn?"on":""}" aria-label="Toggle GST" onclick="toggleBill('${esc(t)}','tax')"></button></div>
    <div class="toggleRow"><span>Service 5% ${svc?"· "+rs(svc):""}</span><button class="switch ${svcOn?"on":""}" aria-label="Toggle service" onclick="toggleBill('${esc(t)}','svc')"></button></div>
    <div class="ttotal"><span>Total bill</span><span>${rs(total)}</span></div>
-   <div class="payRow">${["Cash","Card","Online"].map(m=>`<button class="${method===m?"on":""}" onclick="setPay('${esc(t)}','${m}')">${m==="Cash"?"💵":m==="Card"?"💳":"📱"} ${m}</button>`).join("")}</div>
-   <button class="btn green pressable" onclick="markPaid('${esc(t)}')">✓ Mark paid · Clear table</button>
+   <div class="payRow">${["Cash","Card","Online"].map(m=>`<button class="${method===m?"on":""}" onclick="setPay('${esc(t)}','${m}',this)">${m==="Cash"?"💵":m==="Card"?"💳":"📱"} ${m}</button>`).join("")}</div>
+   <button class="btn green pressable" onclick="markPaid('${esc(t)}',this)">✓ Mark paid · Clear table</button>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
     <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="shareBill('${esc(t)}')">WhatsApp bill</button>
     <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="printBill('${esc(t)}')">🖨️ Print bill</button>
@@ -1542,16 +1602,29 @@ function billCalc(t){const list=orders().filter(o=>o.table===t&&!o.paid);const s
  const tax=store.get("m24_tax_"+t,false)?Math.round(sub*.05):0,svc=store.get("m24_svc_"+t,false)?Math.round(sub*.05):0;
  return{list,sub,tax,svc,total:sub+tax+svc,method:store.get("m24_pay_"+t,"Cash")}}
 function toggleBill(t,k){store.set("m24_"+k+"_"+t,!store.get("m24_"+k+"_"+t,false));_staffSig="";renderCashier()}
-function setPay(t,m){store.set("m24_pay_"+t,m);_staffSig="";renderCashier()}
-function markPaid(t){const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);all.filter(o=>o.table===t&&o.paid).forEach(o=>DB.updateStatus(o.no,o.status,{paid:true,payMethod:b.method,paidTotal:b.total}).catch(()=>{}));renderStaff(true);toast("Table "+t+" paid "+rs(b.total)+" via "+b.method+" ✓")}
+function setPay(t,m,btn){store.set("m24_pay_"+t,m);
+ if(btn){btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===btn));refreshGlides()}
+ clearTimeout(setPay._t);setPay._t=setTimeout(()=>{_staffSig="";renderCashier()},reduced?0:420)}
+function markPaid(t,btn){
+ if(btn&&btn.dataset.busy)return;
+ const finish=()=>{const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);all.filter(o=>o.table===t&&o.paid).forEach(o=>DB.updateStatus(o.no,o.status,{paid:true,payMethod:b.method,paidTotal:b.total}).catch(()=>{}));_staffSig="";renderStaff(true);toast("Table "+t+" paid "+rs(b.total)+" · "+b.method+" ✓")};
+ if(btn&&!reduced){btn.dataset.busy="1";btnProgress(btn,"Marking paid…");
+  setTimeout(()=>{btnSuccess(btn,"Paid · table cleared");setTimeout(finish,520)},560)}
+ else finish();
+}
 function billText(t){const b=billCalc(t);return "M24 Pizza — Bill\nTable "+t+"\n"+b.list.map(o=>"Order #"+o.no+"\n"+o.items.map(i=>i.name+" x"+i.q+" — "+rs(i.price*i.q)).join("\n")).join("\n")+"\nSubtotal: "+rs(b.sub)+(b.tax?"\nGST 5%: "+rs(b.tax):"")+(b.svc?"\nService 5%: "+rs(b.svc):"")+"\nTOTAL: "+rs(b.total)+"\nPayment: "+b.method+"\nThank you!"}
 function shareBill(t){open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(billText(t)),"_blank")}
 function printBill(t){$("printBill").innerHTML="<pre>"+esc(billText(t))+"</pre>";print()}
-function setStatus(no,status){
- const all=orders();const o=all.find(x=>x.no===no);if(!o)return;
- o.status=status;saveOrders(all);DB.updateStatus(no,status).catch(()=>{});renderStaff(true);refreshTicket();
- toast({new:"Order #"+no+" sent to kitchen 👨‍🍳",preparing:"Order #"+no+" preparing 🔥",
-        ready:"Order #"+no+" ready ✅",served:"Order #"+no+" served 🎉"}[status]||"Updated");
+function setStatus(no,status,btn){
+ if(btn&&btn.dataset.busy)return;
+ const finish=()=>{const all=orders();const o=all.find(x=>x.no===no);if(!o)return;
+  o.status=status;saveOrders(all);DB.updateStatus(no,status).catch(()=>{});renderStaff(true);refreshTicket();
+  toast({new:"Order #"+no+" sent to kitchen 👨‍🍳",preparing:"Order #"+no+" preparing 🔥",
+         ready:"Order #"+no+" ready ✅",served:"Order #"+no+" served 🎉"}[status]||"Updated")};
+ if(btn&&!reduced){btn.dataset.busy="1";
+  btnProgress(btn,status==="new"?"Confirming guest…":"Updating…");
+  setTimeout(()=>{btnSuccess(btn,status==="new"?"Guest confirmed":"Done");setTimeout(finish,480)},540)}
+ else finish();
 }
 function clearServed(){
  saveOrders(orders().filter(o=>!(o.status==="served"&&o.paid)));renderStaff(true);toast("Served orders cleared");
@@ -1756,19 +1829,23 @@ function detailSetSize(name,label,btn){
  setSize(name,label);
  btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===btn));
  const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);
- if(it)$("detailAdd").textContent="Add to cart · "+rs(varPrice(it)*detailQty)}
+ if(it&&!$("detailAdd").dataset.busy)$("detailAdd").textContent="Add to cart · "+rs(varPrice(it)*detailQty)}
 function detailStep(d){detailQty=Math.max(1,Math.min(20,detailQty+d));$("detailQtyN").textContent=detailQty;
  const it=MENU.flatMap(c=>c.items).find(x=>x[0]===detailName);
- if(it)$("detailAdd").textContent="Add to cart · "+rs(varPrice(it)*detailQty)}
+ if(it&&!$("detailAdd").dataset.busy)$("detailAdd").textContent="Add to cart · "+rs(varPrice(it)*detailQty)}
 function addDetail(btn){
  const it=MENU.flatMap(c=>c.items).find(x=>x[0]===detailName);if(!it)return;
  const notes=[];
  if(CATOF[detailName]==="deals"||detailName==="Cold Drink")notes.push("Brand: "+dealDrink);
  const custom=$("detailNote").value.trim();if(custom)notes.push(custom);
  const key=varName(it)+(notes.length?" · Note: "+notes.join(" · "):"");
- cart[key]=(cart[key]||0)+detailQty;store.set("m24_cart",cart);
- syncBuy(varName(it));renderCart();closeSheet("detailSheet");flyToCart(btn);
- toast(it[0]+" added to cart");
+ const finish=()=>{const r=btn?btn.getBoundingClientRect():null;
+  cart[key]=(cart[key]||0)+detailQty;store.set("m24_cart",cart);
+  syncBuy(varName(it));renderCart();closeSheet("detailSheet");flyToCart(btn,r);
+  toast(it[0]+" added to cart")};
+ if(btn&&!reduced&&!btn.dataset.busy){btn.dataset.busy="1";btnProgress(btn,"Adding…");
+  setTimeout(()=>{btnSuccess(btn,"Added to cart");setTimeout(finish,480)},520)}
+ else finish();
 }
 
 
@@ -1963,5 +2040,85 @@ if(_su)_su.textContent=accessURL("staff");
 if(_ou)_ou.textContent=accessURL("owner");
 
 syncGpsRadiusUI();renderPopular();renderMenu();renderStamps();updateCartBar();renderProfile();
+
+/* ---------- v8 transitions: button progress / search expand / pill glide ---------- */
+function btnProgress(btn,label){if(!btn)return;
+ if(btn.dataset.orig==null)btn.dataset.orig=btn.innerHTML;
+ btn.disabled=true;btn.setAttribute("aria-busy","true");
+ btn.classList.add("is-progress");btn.classList.remove("is-success");
+ btn.innerHTML='<span class="bpSpin" aria-hidden="true"></span>'+(label?'<span class="bpLabel">'+label+'</span><span class="bpBar" aria-hidden="true"><i></i></span>':"")}
+function btnSuccess(btn,label){if(!btn)return;
+ btn.classList.remove("is-progress");btn.classList.add("is-success");
+ btn.innerHTML='<span class="bpCheck" aria-hidden="true">✓</span>'+(label?'<span class="bpLabel">'+label+'</span><span class="bpBar" aria-hidden="true"><i></i></span>':"")}
+function btnRestore(btn){if(!btn)return;
+ if(btn.dataset.orig!=null){btn.innerHTML=btn.dataset.orig;delete btn.dataset.orig}
+ delete btn.dataset.busy;btn.disabled=false;btn.removeAttribute("aria-busy");
+ btn.classList.remove("is-progress","is-success")}
+
+/* tap pill glide */
+const GLIDE_HOSTS="nav.tabs,.sizes,.drinkBrands,#ownerRange,.payRow";
+function refreshGlides(){
+ document.querySelectorAll(GLIDE_HOSTS).forEach(host=>{
+  let pill=host.querySelector(":scope>.glidePill");
+  if(!pill){pill=document.createElement("span");pill.className="glidePill";pill.setAttribute("aria-hidden","true");
+   if(!host.classList.contains("glideHost"))host.classList.add("glideHost");host.prepend(pill)}
+  const act=host.querySelector(":scope>button.on");
+  if(!act||!act.offsetWidth){pill.style.opacity="0";return}
+  pill.style.width=act.offsetWidth+"px";pill.style.height=act.offsetHeight+"px";
+  pill.style.transform="translate3d("+act.offsetLeft+"px,"+act.offsetTop+"px,0)";
+  pill.style.opacity="1";
+  if(!pill.classList.contains("ready"))requestAnimationFrame(()=>pill.classList.add("ready"));
+ });
+}
+let _glideQueued=false;
+function queueGlides(){if(_glideQueued)return;_glideQueued=true;
+ requestAnimationFrame(()=>{_glideQueued=false;refreshGlides()})}
+document.addEventListener("click",()=>setTimeout(queueGlides,0));
+addEventListener("resize",queueGlides);
+new MutationObserver(queueGlides).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+
+/* search expand + suggestions/recent */
+function recentSearches(){return store.get("m24_recent_searches",[])}
+function saveRecentSearch(q){q=(q||"").trim();if(q.length<2)return;
+ const list=[q,...recentSearches().filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,5);
+ store.set("m24_recent_searches",list)}
+function collapseSearches(){document.querySelectorAll(".search.expanded").forEach(el=>el.classList.remove("expanded"))}
+function initSearch(inputId,isHub){
+ const input=$(inputId);if(!input)return;
+ const box=input.closest(".search");if(!box||box.dataset.searchInit)return;box.dataset.searchInit="1";
+ const clear=document.createElement("button");clear.type="button";clear.className="searchClear";
+ clear.textContent="×";clear.setAttribute("aria-label","Clear search");
+ input.after(clear);
+ const panel=document.createElement("div");panel.className="searchSuggest";box.appendChild(panel);
+ const allItems=MENU.flatMap(c=>c.items.map(it=>({name:it[0],cat:c.title,price:it[2]})));
+ function pick(name){input.value=name;saveRecentSearch(name);box.classList.add("hasValue");
+  collapseSearches();input.blur();
+  if(isHub){$("menuSearch").value=name;onSearch(name);go("menu")}else onSearch(name)}
+ function render(){
+  const q=input.value.trim().toLowerCase();
+  box.classList.toggle("hasValue",!!q);
+  const recent=recentSearches();
+  const matches=(q?allItems.filter(x=>x.name.toLowerCase().includes(q)):allItems.filter(x=>POPULAR.includes(x.name))).slice(0,6);
+  panel.innerHTML=
+   (!q&&recent.length?'<h5>Recent searches</h5><div class="sugChips">'+
+     recent.map(r=>'<button type="button" data-sug="'+esc(r)+'">↺ '+esc(r)+'</button>').join("")+"</div>":"")+
+   "<h5>"+(q?"Matches":"Popular right now")+"</h5>"+
+   (matches.length?matches.map((x,i)=>'<button type="button" class="sugItem" style="animation-delay:'+(i*.05)+'s" data-sug="'+esc(x.name)+'"><span class="sic2">⌕</span>'+esc(x.name)+"<small>"+rs(x.price)+"</small></button>").join("")
+     :'<p style="color:var(--muted);font-weight:700;padding:6px 10px">No match — try pizza, zinger or deal</p>');
+  panel.querySelectorAll("[data-sug]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();pick(b.dataset.sug)}));
+ }
+ input.addEventListener("focus",()=>{box.classList.add("expanded");render()});
+ input.addEventListener("input",render);
+ input.addEventListener("blur",()=>setTimeout(()=>box.classList.remove("expanded"),160));
+ input.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){collapseSearches();input.blur()}
+  if(e.key==="Enter")saveRecentSearch(input.value)});
+ clear.addEventListener("pointerdown",e=>{e.preventDefault();input.value="";box.classList.remove("hasValue");
+  if(!isHub)onSearch("");render();input.focus()});
+ render();
+}
+initSearch("hubSearch",true);initSearch("menuSearch",false);
+refreshGlides();setTimeout(refreshGlides,350);
+
 applyAccessRoute();
 </script></body></html>
