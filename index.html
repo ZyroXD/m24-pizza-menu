@@ -399,6 +399,48 @@ nav.tabs button{transition:all .45s var(--ease2)}
 
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
+
+/* ===== v4 smoothness / overlap / toast / detail ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+.view.on{animation:viewIn .38s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.rise{animation-duration:.55s}
+.item,.popCard,.row,.socialCard,.catTile,.slide .art img,.photo{transform:translateZ(0);backface-visibility:hidden}
+.photo{will-change:auto}
+.pressable{transition:transform .22s var(--ease),box-shadow .25s ease,background .25s ease}
+.topbar{gap:10px}.logoBtn{min-width:0;flex:1 1 auto;overflow:hidden}
+.topbar .brand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topIcons{flex:0 0 auto}.openPill{white-space:nowrap}
+.avatarBtn{flex:0 0 46px;width:46px;height:46px}
+.catTile svg{display:block;margin:0 auto 7px}
+.popCard .heart{z-index:3;flex:0 0 auto}
+.addBtn{flex:0 0 38px}.qty{flex-wrap:nowrap;white-space:nowrap}
+.item{align-items:flex-start}.item .buy{flex:0 0 auto;text-align:right}
+.item .thumb{cursor:pointer}.popCard .pic{cursor:pointer}
+.socialCard .sic{pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.row .ic svg{width:26px;height:26px;display:block}
+.toast{top:calc(12px + env(safe-area-inset-top));bottom:auto;max-width:min(88vw,420px);padding:11px 16px;
+ font-size:14px;line-height:1.35;border-radius:99px;pointer-events:none;z-index:90;
+ transform:translate(-50%,-14px);transition:opacity .28s ease,transform .38s var(--ease)}
+.toast.on{transform:translate(-50%,0)}
+.routeBadges{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.routeBadges span{font-size:12px;font-weight:900;padding:7px 11px;border-radius:99px;background:rgba(50,56,50,.12);color:var(--green)}
+.order .routeBadges span{background:rgba(222,153,78,.16);color:var(--gold)}
+.detailSheet{max-height:88vh;overflow:auto}
+.detailPhoto{height:210px;border-radius:24px;overflow:hidden;position:relative;margin-bottom:16px}
+.detailPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.spice{display:flex;align-items:center;gap:8px;margin:12px 0;font-weight:900;font-size:14px}
+.spice .flames{letter-spacing:2px;font-size:17px}
+.spice .bar{flex:1;height:8px;border-radius:99px;background:rgba(242,215,173,.16);overflow:hidden}
+.spice .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .6s var(--ease)}
+.ingChips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.ingChips span{font-size:12.5px;font-weight:800;padding:7px 11px;border-radius:99px;background:rgba(242,215,173,.09);border:1px solid var(--line)}
+.detailQty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+textarea.noteBox{width:100%;min-height:74px;resize:vertical;border-radius:16px;border:1.5px solid var(--line);
+ background:rgba(242,215,173,.07);color:var(--cream);padding:13px 15px;font:inherit}
+.drinkBrands{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:430px){.topbar .brand{font-size:30px}.avatarBtn{flex-basis:42px;width:42px;height:42px}}
 </style></head><body>
 <div class="wrap">
 
@@ -504,7 +546,7 @@ nav.tabs button{transition:all .45s var(--ease2)}
   <span class="unlock" id="unlock">Free small pizza unlocked</span>
  </div>
  <div style="height:18px"></div>
- <button class="btn gold pressable" onclick="downloadStampCard()">⬇️ Save stamp card to photos</button><div style="height:10px"></div><button class="btn ghost pressable" id="stampBtn" onclick="addStamp()">Add stamp (staff demo)</button>
+ <button class="btn gold pressable" onclick="downloadStampCard()">⬇️ Save stamp card to photos</button><p style="color:var(--muted);font-size:12.5px;margin-top:8px;text-align:center">Only this stamp-card image saves to your phone. The M24 logo/profile picture is just shown in the app — it is not saved.</p><div style="height:10px"></div><button class="btn ghost pressable" id="stampBtn" onclick="addStamp()">Add stamp (staff demo)</button>
  <div style="height:10px"></div>
  <button class="btn pressable" id="redeemBtn" style="display:none" onclick="redeem()">Redeem free small pizza</button>
  <div style="height:10px"></div>
@@ -528,7 +570,7 @@ nav.tabs button{transition:all .45s var(--ease2)}
   <button class="btn pressable" onclick="sendFeedback()">Send privately to owner</button>
   <div id="googlePrompt" style="display:none;margin-top:18px">
    <p style="color:var(--muted);line-height:1.6;margin-bottom:12px">Glad you loved it. A Google review helps us a lot — we are new there.</p>
-   <a class="btn gold pressable" href="https://share.google/h2i1801yMFuZq6rVh" target="_blank" rel="noopener">⭐ Review us on Google</a>
+   <a class="btn gold pressable" href="https://www.google.com/maps/search/?api=1&query=M24+Pizza%2C+Shop+%233+Mehboob+Plaza%2C+Sector+2+Market%2C+Gulshanabad%2C+Rawalpindi" target="_blank" rel="noopener">⭐ Review us on Google</a>
   </div>
  </div>
 </div>
@@ -555,7 +597,7 @@ nav.tabs button{transition:all .45s var(--ease2)}
  <div class="card"><b style="font-size:17px">🧾 My current bill</b><div id="myBill" style="margin-top:10px"></div></div>
  <div class="card"><b style="font-size:17px">🎟️ Loyalty stamps</b>
   <p class="lede" style="margin:8px 0 14px" id="profStampText"></p>
-  <button class="btn gold pressable" onclick="downloadStampCard()">⬇️ Save stamp card to photos</button>
+  <button class="btn gold pressable" onclick="downloadStampCard()">⬇️ Save stamp card to photos</button><p style="color:var(--muted);font-size:12.5px;margin-top:8px;text-align:center">Only this stamp-card image saves to your phone. The M24 logo/profile picture is just shown in the app — it is not saved.</p>
   <div style="height:10px"></div><button class="btn ghost pressable" onclick="go('loyalty')">Open loyalty card</button>
  </div>
  <div class="card"><b style="font-size:17px">♥ Favourites</b><div class="favRow" id="favRow" style="margin-top:12px"></div></div>
@@ -594,7 +636,10 @@ nav.tabs button{transition:all .45s var(--ease2)}
 
 <div class="cartbar" id="cartBar"><button class="pressable" onclick="openSheet('cartSheet')">
  <span>🛒 View order<span class="badge" id="cartBadge">0</span></span><span id="cartBarTotal"></span></button></div>
-<div class="toast" id="toast"></div>
+<div class="modal" id="detailSheet" onclick="if(event.target===this)closeSheet('detailSheet')"><div class="sheet detailSheet">
+<div class="grab"></div><div id="detailBox"></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal" id="reviewSheet" onclick="if(event.target===this)closeSheet('reviewSheet')">
  <div class="sheet" style="text-align:center"><div class="grab"></div>
@@ -602,7 +647,7 @@ nav.tabs button{transition:all .45s var(--ease2)}
   <h3>How was your order?</h3>
   <p>Your Google review helps M24 Pizza grow — we are new there and every star counts.</p>
   <div style="height:18px"></div>
-  <a class="btn gold pressable" href="https://share.google/h2i1801yMFuZq6rVh" target="_blank" rel="noopener" onclick="closeSheet('reviewSheet')">⭐ Review on Google</a>
+  <a class="btn gold pressable" href="https://www.google.com/maps/search/?api=1&query=M24+Pizza%2C+Shop+%233+Mehboob+Plaza%2C+Sector+2+Market%2C+Gulshanabad%2C+Rawalpindi" target="_blank" rel="noopener" onclick="closeSheet('reviewSheet')">⭐ Review on Google</a>
   <div style="height:10px"></div>
   <button class="btn ghost pressable" onclick="closeSheet('reviewSheet')">Maybe later</button>
  </div></div>
@@ -647,6 +692,8 @@ const CALL_NUMBER="+923152582709";
 const WIFI_NAME="M24Pizza-Guest";          // TODO: restaurant Wi-Fi name
 const WIFI_PASSWORD="M24Pizza123";         // TODO: restaurant Wi-Fi password (placeholder)
 const STAFF_PIN="1234";
+/* TODO owner: add Google Place ID for exact writereview link: https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID — until then review buttons open the exact Maps listing. */
+const GOOGLE_REVIEW_URL="https://www.google.com/maps/search/?api=1&query=M24+Pizza%2C+Shop+%233+Mehboob+Plaza%2C+Sector+2+Market%2C+Gulshanabad%2C+Rawalpindi";
 const FREE_ITEM="Free small pizza";
 /* ====================== */
 const params=new URLSearchParams(location.search);
@@ -670,8 +717,11 @@ document.addEventListener("pointerdown",e=>{
  s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
  b.appendChild(s);setTimeout(()=>s.remove(),600);
 });
-let toastT;
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
+let toastQ=[],toastBusy=false;
+function toast(msg){if(toastQ[toastQ.length-1]!==msg)toastQ.push(msg);pumpToast()}
+function pumpToast(){if(toastBusy||!toastQ.length)return;toastBusy=true;const t=$("toast");
+ t.textContent=toastQ.shift();t.classList.add("on");
+ setTimeout(()=>{t.classList.remove("on");setTimeout(()=>{toastBusy=false;pumpToast()},300)},1900)}
 function go(view){
  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
  $("view-"+view).classList.add("on");window.scrollTo({top:0});
@@ -799,10 +849,14 @@ const MENU=[
  ["Fried Chicken","Crispy fried chicken pieces",599,0,"fried",[["3 Piece",599],["5 Piece",999]]],
  ["Fries","Golden crispy fries",250,0,"fries",[["Medium",250],["Large",350]]],
  ["Loaded Fries","Loaded with cheese & toppings",350,1,"loaded",[["Small",350],["Large",650]]]]},
-{id:"drinks",title:"Drinks",sub:"Water, juice & soft drinks",items:[
+{id:"drinks",title:"Drinks",sub:"Pepsi · Coca-Cola · 7Up · Sprite · Mirinda · Water · Juice",items:[
  ["Mineral Water (Small Bottle)","Chilled small bottle",80,0,"water"],
  ["Juice","Chilled juice",80,0,"juice"],
- ["Soft Drink","Chilled soft drink",80,1,"cola",[["Regular",80],["500ml",99],["1 Litre",180],["1.5 Litre",199]]]]}];
+ ["Pepsi","Chilled Pepsi — pick your size",80,1,"cola",[["Regular",80],["500ml",99],["1 Litre",180],["1.5 Litre",199]]],
+ ["Coca-Cola","Chilled Coca-Cola — pick your size",80,0,"cola",[["Regular",80],["500ml",99],["1 Litre",180],["1.5 Litre",199]]],
+ ["7Up","Chilled 7Up — pick your size",80,0,"juice",[["Regular",80],["500ml",99],["1 Litre",180],["1.5 Litre",199]]],
+ ["Sprite","Chilled Sprite — pick your size",80,0,"juice",[["Regular",80],["500ml",99],["1 Litre",180],["1.5 Litre",199]]],
+ ["Mirinda","Chilled Mirinda — pick your size",80,0,"juice",[["Regular",80],["500ml",99],["1 Litre",180],["1.5 Litre",199]]]]}];
 const FLAT={},CATOF={},IMGOF={};
 MENU.forEach(c=>c.items.forEach(it=>{FLAT[it[0]]=it[2];CATOF[it[0]]=c.id;IMGOF[it[0]]=it[4];
  (it[5]||[]).forEach(([l,p])=>FLAT[it[0]+" ("+l+")"]=p)}));
@@ -811,11 +865,13 @@ const selSize=it=>sizeSel[it[0]]||(it[5]?it[5][Math.min(1,it[5].length-1)][0]:nu
 const varName=it=>it[5]?it[0]+" ("+selSize(it)+")":it[0];
 const varPrice=it=>it[5]?(it[5].find(s=>s[0]===selSize(it))||it[5][0])[1]:it[2];
 function setSize(name,label){sizeSel[name]=label;renderMenu()}
-let cart=store.get("m24_cart",{});Object.keys(cart).forEach(n=>{if(!(n in FLAT))delete cart[n]});
+const baseName=n=>n.split(" · Note: ")[0];
+const priceOf=n=>FLAT[baseName(n)]||0;
+let cart=store.get("m24_cart",{});Object.keys(cart).forEach(n=>{if(!(baseName(n) in FLAT))delete cart[n]});
 let loved=new Set(store.get("m24_loved",[]));
 let query="";
 const cartCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
-const cartTotal=()=>Object.entries(cart).reduce((a,[n,q])=>a+(FLAT[n]||0)*q,0);
+const cartTotal=()=>Object.entries(cart).reduce((a,[n,q])=>a+priceOf(n)*q,0);
 
 /* category tiles + tabs */
 const TILES=[["deals","Deals"],["pizza","Pizza"],["burgers","Burgers"],["pasta","Pasta"],["sides","Sides"],["drinks","Drinks"]];
@@ -842,8 +898,8 @@ function renderPopular(){
  $("popRow").innerHTML=POPULAR.map((name,i)=>{
   const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);
   return `<article class="popCard" style="animation-delay:${i*.07}s">
-   <div class="pic">${photo(IMGOF[name],name)||art(CATOF[name])}
-    <button class="heart ${loved.has(name)?"loved":""}" aria-label="Love ${esc(name)}" onclick="toggleLove('${esc(name)}',this)">${loved.has(name)?"♥":"♡"}</button></div>
+   <div class="pic" onclick="openDetail('${esc(name)}')">${photo(IMGOF[name],name)||art(CATOF[name])}
+    <button class="heart ${loved.has(name)?"loved":""}" aria-label="Love ${esc(name)}" onclick="event.stopPropagation();toggleLove('${esc(name)}',this)">${loved.has(name)?"♥":"♡"}</button></div>
    <div class="body"><h4>${esc(name)}</h4>
    <div class="priceRow"><span class="price">${it[5]?"from "+rs(Math.min(...it[5].map(s=>s[1]))):rs(it[2])}</span>
    <button class="addBtn" aria-label="Add ${esc(name)}" onclick="addItem('${esc(varName(it))}',this)">+</button></div></div></article>`}).join("");
@@ -868,8 +924,8 @@ function renderMenu(){
   if(!items.length)return;
   html+=`<section class="cat" id="cat-${c.id}"><h3>${c.title}</h3><p class="sub">${c.sub}</p>`+
    items.map((it,i)=>{shown++;const vn=varName(it);return `<article class="item" style="animation-delay:${Math.min(i,6)*.06}s">
-    <div class="thumb">${photo(it[4],it[0])||art(c.id)}</div>
-    <div style="flex:1;min-width:0"><h4>${esc(it[0])}${it[3]?'<span class="hot">POPULAR</span>':""}</h4><p>${esc(it[1])}</p>
+    <div class="thumb" role="button" aria-label="Details ${esc(it[0])}" onclick="openDetail('${esc(it[0])}')">${photo(it[4],it[0])||art(c.id)}</div>
+    <div style="flex:1;min-width:0;cursor:pointer" onclick="openDetail('${esc(it[0])}')"><h4>${esc(it[0])}${it[3]?'<span class="hot">POPULAR</span>':""}</h4><p>${esc(it[1])}</p>
     ${it[5]?`<div class="sizes">${it[5].map(([l,p])=>`<button class="${selSize(it)===l?"on":""}" onclick="setSize('${esc(it[0])}','${esc(l)}')">${esc(l)} · ${p.toLocaleString("en-PK")}</button>`).join("")}</div>`:""}</div>
     <div class="buy"><b>${rs(varPrice(it))}</b><br><span data-buy="${esc(vn)}">${qtyHTML(vn)}</span></div></article>`}).join("")+"</section>";
  });
@@ -881,7 +937,7 @@ function renderCart(){
  $("cartLines").innerHTML=n?Object.entries(cart).map(([name,q])=>
   `<div class="tline"><span>${esc(name)}</span>
    <span class="qty" style="margin:0"><button aria-label="Remove one" onclick="setQty('${esc(name)}',${q-1},this)">−</button><span class="n">${q}</span><button aria-label="Add one" onclick="setQty('${esc(name)}',${q+1},this)">+</button></span>
-   <span>${rs(FLAT[name]*q)}</span></div>`).join("")
+   <span>${rs(priceOf(name)*q)}</span></div>`).join("")
   :`<p style="color:var(--muted);padding:14px 0">Your cart is empty — add something tasty 🍕</p>`;
  $("cartTotal").textContent=rs(cartTotal());
  updateCartBar();
@@ -941,15 +997,17 @@ function placeOrder(){
  const no=store.get("m24_next_no",25);
  const prof=store.get("m24_profile",{});
  const order={no,table:TABLE||"—",name:$("custName").value.trim()||prof.name||"",phone:prof.phone||"",note:$("custNote").value.trim(),paid:false,payMethod:"",
-  items:Object.entries(cart).map(([name,q])=>({name,q,price:FLAT[name]})),
+  items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",
   time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
  const all=orders();all.unshift(order);saveOrders(all);store.set("m24_next_no",no+1);
  myOrderNo=no;store.set("m24_my_order",no);
- cart={};store.set("m24_cart",cart);renderMenu();renderPopular();
- closeSheet("cartSheet");go("ticket");
+ cart={};store.set("m24_cart",cart);
+ closeSheet("cartSheet");_ticketSig="";go("ticket");
+ renderStaff(true); /* order + bill appear in Kitchen AND Cashier instantly */
+ setTimeout(()=>{renderMenu();renderPopular()},60);
  const before=stamps();const after=Math.min(8,before+1);store.set("m24_stamps",after);renderStamps(after-1);
- toast(after>before?"Order #"+no+" placed · Stamp added "+after+"/8 🎟️":"Order #"+no+" placed 🎉");
+ toast("Order #"+no+" → Kitchen + Cashier"+(after>before?" · Stamp "+after+"/8":""));
  scheduleReviewPrompt(no);
 }
 function trackerHTML(o){
@@ -966,10 +1024,14 @@ function ticketHTML(o){
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
+   <div class="routeBadges"><span>👨‍🍳 Sent to Kitchen</span><span>🧾 Bill sent to Cashier${o.paid?" · Paid":""}</span></div>
    ${trackerHTML(o)}</div>`;
 }
+let _ticketSig="";
 function refreshTicket(){
  const o=orders().find(x=>x.no===myOrderNo)||orders()[0];
+ const sig=o?JSON.stringify([o.no,o.status,o.paid,o.total,o.items]):"none";
+ if(sig===_ticketSig)return;_ticketSig=sig;
  $("ticketBox").innerHTML=o?ticketHTML(o):`<div class="empty">No order yet.<br>Place one from the menu 🍕</div>`;
 }
 setInterval(()=>{if($("view-ticket").classList.contains("on"))refreshTicket();
@@ -977,7 +1039,7 @@ setInterval(()=>{if($("view-ticket").classList.contains("on"))refreshTicket();
 addEventListener("storage",e=>{if(e.key==="m24_orders"){refreshTicket();if(staffOK)renderStaff()}});
 function orderWhatsApp(){
  if(!cartCount()){toast("Cart is empty");return}
- const lines=Object.entries(cart).map(([n,q])=>`• ${n} × ${q} — ${rs(FLAT[n]*q)}`).join("\n");
+ const lines=Object.entries(cart).map(([n,q])=>`• ${n} × ${q} — ${rs(priceOf(n)*q)}`).join("\n");
  const msg=`Assalam o Alaikum M24 Pizza! I want to order${TABLE?" (Table "+TABLE+")":""}:\n${lines}\nTotal: ${rs(cartTotal())}`;
  open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -993,11 +1055,15 @@ function orderCard(o,btnHTML){
   <div class="meta">Table ${esc(o.table)} · QR<br>${o.time}${o.name?" · "+esc(o.name):""}</div></div>
   <div style="margin:10px 0">${o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q}</span></div>`).join("")}</div>
   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${esc(o.note)}</p>`:""}
-  <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>${btnHTML}</div>`;
+  <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>
+  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span></div>${btnHTML}</div>`;
 }
-function renderStaff(){
+let _staffSig="";
+function renderStaff(force){
  if(!staffOK)return;
  const all=orders();
+ const sig=JSON.stringify(all.map(o=>[o.no,o.status,o.paid,o.total]));
+ if(!force&&sig===_staffSig)return;_staffSig=sig;
  const waiting=all.filter(o=>o.status==="waiting");
  $("waitCnt").textContent=waiting.length;
  $("waitList").innerHTML=waiting.length
@@ -1040,20 +1106,20 @@ function renderCashier(){
 function billCalc(t){const list=orders().filter(o=>o.table===t&&!o.paid);const sub=list.reduce((a,o)=>a+o.total,0);
  const tax=store.get("m24_tax_"+t,false)?Math.round(sub*.05):0,svc=store.get("m24_svc_"+t,false)?Math.round(sub*.05):0;
  return{list,sub,tax,svc,total:sub+tax+svc,method:store.get("m24_pay_"+t,"Cash")}}
-function toggleBill(t,k){store.set("m24_"+k+"_"+t,!store.get("m24_"+k+"_"+t,false));renderCashier()}
-function setPay(t,m){store.set("m24_pay_"+t,m);renderCashier()}
-function markPaid(t){const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);renderStaff();toast("Table "+t+" paid "+rs(b.total)+" via "+b.method+" ✓")}
+function toggleBill(t,k){store.set("m24_"+k+"_"+t,!store.get("m24_"+k+"_"+t,false));_staffSig="";renderCashier()}
+function setPay(t,m){store.set("m24_pay_"+t,m);_staffSig="";renderCashier()}
+function markPaid(t){const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);renderStaff(true);toast("Table "+t+" paid "+rs(b.total)+" via "+b.method+" ✓")}
 function billText(t){const b=billCalc(t);return "M24 Pizza — Bill\nTable "+t+"\n"+b.list.map(o=>"Order #"+o.no+"\n"+o.items.map(i=>i.name+" x"+i.q+" — "+rs(i.price*i.q)).join("\n")).join("\n")+"\nSubtotal: "+rs(b.sub)+(b.tax?"\nGST 5%: "+rs(b.tax):"")+(b.svc?"\nService 5%: "+rs(b.svc):"")+"\nTOTAL: "+rs(b.total)+"\nPayment: "+b.method+"\nThank you!"}
 function shareBill(t){open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(billText(t)),"_blank")}
 function printBill(t){$("printBill").innerHTML="<pre>"+esc(billText(t))+"</pre>";print()}
 function setStatus(no,status){
  const all=orders();const o=all.find(x=>x.no===no);if(!o)return;
- o.status=status;saveOrders(all);renderStaff();refreshTicket();
+ o.status=status;saveOrders(all);renderStaff(true);refreshTicket();
  toast({new:"Order #"+no+" sent to kitchen 👨‍🍳",preparing:"Order #"+no+" preparing 🔥",
         ready:"Order #"+no+" ready ✅",served:"Order #"+no+" served 🎉"}[status]||"Updated");
 }
 function clearServed(){
- saveOrders(orders().filter(o=>!(o.status==="served"&&o.paid)));renderStaff();toast("Served orders cleared");
+ saveOrders(orders().filter(o=>!(o.status==="served"&&o.paid)));renderStaff(true);toast("Served orders cleared");
 }
 
 /* ---------- Loyalty ---------- */
@@ -1131,7 +1197,7 @@ const SOC_ICON={
  tt:'<svg class="sic" viewBox="0 0 24 24" fill="#fff"><path d="M16 3c.4 2.3 1.9 3.8 4.2 4v3c-1.6 0-3-.5-4.2-1.3V15a5.5 5.5 0 1 1-5.5-5.5c.3 0 .7 0 1 .1v3.2a2.4 2.4 0 1 0 1.6 2.2V3H16z"/></svg>',
  g:'<svg class="sic" viewBox="0 0 24 24"><path fill="#4285F4" d="M12 11v3.6h5A5 5 0 0 1 12 19a7 7 0 1 1 0-14c1.9 0 3.6.7 4.9 1.9l-2.5 2.5A3.8 3.8 0 1 0 12 15.8V11z"/></svg>'};
 $("socialGrid").innerHTML=[
- ["sc-g","https://share.google/h2i1801yMFuZq6rVh",SOC_ICON.g,"Google Review","★★★★★ Rate your visit"],
+ ["sc-g","https://www.google.com/maps/search/?api=1&query=M24+Pizza%2C+Shop+%233+Mehboob+Plaza%2C+Sector+2+Market%2C+Gulshanabad%2C+Rawalpindi",SOC_ICON.g,"Google Review","★★★★★ Rate your visit"],
  ["sc-ig","https://www.instagram.com/m24pizza",SOC_ICON.ig,"Instagram","/M24Pizza · daily deals"],
  ["sc-fb","https://www.facebook.com/M24Pizza",SOC_ICON.fb,"Facebook","/M24Pizza · follow us"],
  ["sc-tt","https://www.tiktok.com/@m24pizzaofficial",SOC_ICON.tt,"TikTok","/M24Pizza Official"]]
@@ -1190,8 +1256,16 @@ function downloadStampCard(){
  x.fillStyle="rgba(242,215,173,.75)";x.font="700 28px Arial";
  x.fillText("M24 Pizza · Shop #3 Mehboob Plaza, Gulshanabad · 0315-2582709",540,585);
  x.fillText("zyroxd.github.io/m24-pizza-menu",540,628);
- const a=document.createElement("a");a.download="M24-Pizza-Stamp-Card.png";a.href=c.toDataURL("image/png");a.click();
- toast("Stamp card image saved — check Downloads / Photos 📸");
+ c.toBlob(async blob=>{
+  const file=new File([blob],"M24-Pizza-Stamp-Card.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:"M24 Pizza Stamp Card"});toast("Choose Save Image / Photos 📸");return}catch(e){if(e.name==="AbortError")return}
+  }
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.download="M24-Pizza-Stamp-Card.png";a.href=url;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  toast("Stamp card saved — check Downloads / Photos 📸");
+ },"image/png");
 }
 
 /* ---------- Hidden 5s Google review prompt ---------- */
@@ -1200,6 +1274,62 @@ function scheduleReviewPrompt(no){
  if(s.review===false)return;
  if(store.get("m24_review_asked_"+no,false))return;
  setTimeout(()=>{store.set("m24_review_asked_"+no,true);openSheet("reviewSheet")},5000);
+}
+
+/* ---------- Food detail half-sheet ---------- */
+let detailName=null,detailQty=1;
+function spiceOf(name,desc){
+ const t=(name+" "+desc).toLowerCase();
+ if(/hot & spicy|jalape/.test(t))return[5,"Extra hot"];
+ if(/tikka|fajita|kabab|hot wings|zinger/.test(t))return[3,"Medium spicy"];
+ if(/deal|platter|shawarma|roll|fried chicken|loaded/.test(t))return[2,"Mild spicy"];
+ if(/malai|cheese|veggie|hawaiian|alfredo|pasta|calzone|sandwich/.test(t))return[1,"Very mild"];
+ return[0,"Not spicy"];
+}
+function openDetail(name){
+ const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);if(!it)return;
+ detailName=name;detailQty=1;
+ const[sp,spLabel]=spiceOf(it[0],it[1]);
+ const ings=it[1].split(/,|\+/).map(x=>x.trim()).filter(x=>x.length>2).slice(0,8);
+ const isDeal=CATOF[name]==="deals";
+ $("detailBox").innerHTML=`
+  <div class="detailPhoto">${photo(it[4],it[0],true)||art(CATOF[name])}</div>
+  <h3>${esc(it[0])}${it[3]?'<span class="hot">POPULAR</span>':""}</h3>
+  <p>${esc(it[1])}</p>
+  <div class="spice"><span class="flames">${"🌶️".repeat(sp)}${sp?"":"—"}</span>
+   <span class="bar"><i style="width:${sp*20}%"></i></span><span>${spLabel} · ${sp}/5</span></div>
+  ${ings.length?`<b>What's inside</b><div class="ingChips">${ings.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
+  ${it[5]?`<b>Choose size</b><div class="sizes" id="detailSizes">${it[5].map(([l,p])=>
+    `<button class="${selSize(it)===l?"on":""}" onclick="setSize('${esc(it[0])}','${esc(l)}');openDetail('${esc(it[0])}')">${esc(l)} · ${p.toLocaleString("en-PK")}</button>`).join("")}</div>`:""}
+  ${isDeal?`<b>Drink choice</b><div class="drinkBrands" id="dealDrink">${["Pepsi","Coca-Cola","7Up","Sprite","Mirinda"].map((d,i)=>
+    `<button class="chip ${i===0?"on":""}" style="${i===0?"background:var(--gold);color:var(--maroon)":""}" onclick="pickDealDrink(this,'${d}')">${d}</button>`).join("")}</div>`:""}
+  <div class="detailQty"><b>Quantity</b>
+   <span class="qty" style="margin:0"><button aria-label="Less" onclick="detailStep(-1)">−</button>
+   <span class="n" id="detailQtyN">1</span><button aria-label="More" onclick="detailStep(1)">+</button></span></div>
+  <b>Custom instructions</b>
+  <textarea class="noteBox" id="detailNote" placeholder="e.g. Less spicy, extra cheese, no onion, well baked…"></textarea>
+  <div style="height:14px"></div>
+  <button class="btn gold pressable" id="detailAdd" onclick="addDetail(this)">Add to cart · ${rs(varPrice(it))}</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost pressable" onclick="closeSheet('detailSheet')">Close</button>`;
+ openSheet("detailSheet");
+}
+let dealDrink="Pepsi";
+function pickDealDrink(btn,d){dealDrink=d;
+ btn.parentElement.querySelectorAll("button").forEach(b=>{b.style.background="";b.style.color=""});
+ btn.style.background="var(--gold)";btn.style.color="var(--maroon)"}
+function detailStep(d){detailQty=Math.max(1,Math.min(20,detailQty+d));$("detailQtyN").textContent=detailQty;
+ const it=MENU.flatMap(c=>c.items).find(x=>x[0]===detailName);
+ if(it)$("detailAdd").textContent="Add to cart · "+rs(varPrice(it)*detailQty)}
+function addDetail(btn){
+ const it=MENU.flatMap(c=>c.items).find(x=>x[0]===detailName);if(!it)return;
+ const notes=[];
+ if(CATOF[detailName]==="deals")notes.push("Drink: "+dealDrink);
+ const custom=$("detailNote").value.trim();if(custom)notes.push(custom);
+ const key=varName(it)+(notes.length?" · Note: "+notes.join(" · "):"");
+ cart[key]=(cart[key]||0)+detailQty;store.set("m24_cart",cart);
+ syncBuy(varName(it));renderCart();closeSheet("detailSheet");flyToCart(btn);
+ toast(it[0]+" added to cart");
 }
 
 renderPopular();renderMenu();renderStamps();updateCartBar();renderProfile();
