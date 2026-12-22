@@ -144,6 +144,11 @@ h2.title{font-size:34px;font-weight:900;font-style:italic;letter-spacing:-.01em;
 .btn.green{background:linear-gradient(120deg,#4a554a,var(--green));color:var(--cream);box-shadow:0 16px 32px rgba(0,0,0,.4)}
 .btn.ghost{background:rgba(242,215,173,.07);color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
 .btn[disabled]{opacity:.45;pointer-events:none}
+.holdClear{position:relative;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.holdClear .holdFill{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(216,48,48,.55),rgba(222,153,78,.75));transform:scaleX(0);transform-origin:left center;pointer-events:none}
+.holdClear .holdLabel{position:relative;z-index:1;pointer-events:none}
+.holdClear.holding{border-color:var(--gold);box-shadow:0 0 0 4px rgba(222,153,78,.18)}
+.holdClear:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 input,textarea{width:100%;font:inherit;font-size:16px;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;
  background:rgba(242,215,173,.07);color:var(--cream);outline:none;transition:border-color .2s,box-shadow .2s}
 input::placeholder,textarea::placeholder{color:var(--muted)}
@@ -973,7 +978,7 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
   <div style="height:16px"></div>
   <div class="secHead"><h2>🧾 Cashier · Table bills</h2></div>
   <div id="cashierArea"></div>
-  <button class="btn ghost pressable" onclick="clearServed()">Clear served orders</button>
+  <button class="btn ghost holdClear" id="clearServedBtn" type="button" aria-label="Hold to clear served orders"><span class="holdFill" aria-hidden="true"></span><span class="holdLabel">Hold to clear served orders</span></button>
  </div>
 </div>
 
@@ -1709,8 +1714,36 @@ function setStatus(no,status,btn){
  else finish();
 }
 function clearServed(){
- saveOrders(orders().filter(o=>!(o.status==="served"&&o.paid)));renderStaff(true);toast("Served orders cleared");
+ const before=orders(),after=before.filter(o=>!(o.status==="served"&&o.paid));
+ if(after.length===before.length){toast("No paid served orders to clear");return}
+ saveOrders(after);_staffSig="";renderStaff(true);toast("Served orders cleared");
 }
+/* Hold-to-clear: deliberate press prevents accidental taps. Release/leave cancels. */
+(function(){
+ const btn=$("clearServedBtn");if(!btn)return;
+ const fill=btn.querySelector(".holdFill"),label=btn.querySelector(".holdLabel");
+ const HOLD_MS=1200;let raf=0,start=0,holding=false,done=false;
+ const setProgress=v=>{fill.style.transform="scaleX("+Math.max(0,Math.min(1,v))+")"};
+ const reset=(msg)=>{holding=false;done=false;cancelAnimationFrame(raf);btn.classList.remove("holding");setProgress(0);label.textContent=msg||"Hold to clear served orders"};
+ const cancel=()=>{if(holding&&!done)reset()};
+ const tick=now=>{if(!holding)return;const p=(now-start)/HOLD_MS;setProgress(p);
+  if(p>=1){done=true;holding=false;btn.classList.remove("holding");label.textContent="Cleared \u2713";
+   if(navigator.vibrate)navigator.vibrate([35,40,70]);clearServed();
+   setTimeout(()=>reset(),900);return}
+  raf=requestAnimationFrame(tick)};
+ const begin=e=>{if(holding||done)return;if(e.pointerType==="mouse"&&e.button!==0)return;
+  e.preventDefault();holding=true;start=performance.now();btn.classList.add("holding");
+  label.textContent="Keep holding\u2026";if(navigator.vibrate)navigator.vibrate(15);
+  try{btn.setPointerCapture(e.pointerId)}catch(_){ }
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
+ btn.addEventListener("pointerdown",begin);
+ ["pointerup","pointercancel","lostpointercapture","pointerleave","blur"].forEach(ev=>btn.addEventListener(ev,cancel));
+ btn.addEventListener("contextmenu",e=>e.preventDefault());
+ /* Keyboard safety: holding Enter/Space also works, keyup cancels. */
+ btn.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat){e.preventDefault();begin({pointerType:"keyboard",button:0,preventDefault(){}})}});
+ btn.addEventListener("keyup",e=>{if(e.key==="Enter"||e.key===" ")cancel()});
+ btn.addEventListener("click",e=>e.preventDefault());
+})();
 
 /* ---------- Loyalty ---------- */
 function stamps(){return Math.min(8,store.get("m24_stamps",0))}
