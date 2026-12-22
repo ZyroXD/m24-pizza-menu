@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>M24 Pizza — Menu | Scan, Order, Enjoy</title>
+<meta name="description" content="M24 Pizza menu — pizzas, deals, burgers, sides and drinks. Order on WhatsApp.">
+<meta name="theme-color" content="#16100d">
+<!-- M24 PIZZA QR MENU (DEMO). TO GO LIVE CHANGE: WHATSAPP_NUMBER + CALL_NUMBER in script, MENU items/prices, address/hours/review/Instagram links (search TODO). -->
+<style>
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+:root{--bg:#16100d;--card:#221812;--card2:#2b1d14;--red:#e6392b;--orange:#f57c1f;--yellow:#ffc21c;--cream:#fff6ea;--muted:#cdb9a6;--line:#3d2a1c}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--cream);padding-bottom:96px}
+a{color:inherit;text-decoration:none}
+.hero{overflow:hidden;padding:44px 20px 30px;text-align:center;background:radial-gradient(600px 320px at 50% -80px,#7a2410,transparent),linear-gradient(180deg,#241109,#16100d)}
+.pizza{width:150px;height:150px;margin:0 auto 14px;animation:spin 40s linear infinite;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{display:inline-block;background:var(--yellow);color:#241109;font-weight:800;font-size:12px;letter-spacing:.14em;padding:6px 12px;border-radius:99px}
+h1{font-size:52px;line-height:1;font-weight:900;margin:12px 0 4px}h1 span{color:var(--orange)}
+.tag{color:var(--muted);font-size:16px}
+.demo-note{margin:16px auto 0;max-width:420px;background:#3a2408;border:1px dashed var(--yellow);color:#ffd97a;font-size:13px;padding:9px 12px;border-radius:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:20px auto 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.btn.wa{background:#1faa55;border-color:#1faa55;color:#fff;grid-column:1/-1;font-size:17px;padding:16px}
+nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 14px;background:rgba(22,16,13,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;font-weight:800;font-size:14px;padding:10px 16px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+nav.tabs a.on{background:linear-gradient(90deg,var(--red),var(--orange));border-color:transparent;color:#fff}
+main{max-width:640px;margin:0 auto;padding:8px 16px 20px}
+section{padding-top:28px;scroll-margin-top:70px}
+h2{font-size:28px;font-weight:900;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--orange),transparent)}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.item{display:flex;gap:14px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.thumb{flex:0 0 64px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:32px;background:radial-gradient(circle at 35% 30%,#ffb347,#c1440e)}
+.item h3{font-size:17px}.item p{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:3px}
+.price{margin-left:auto;text-align:right;flex:0 0 auto}.price b{color:var(--yellow);font-size:17px;white-space:nowrap}
+.price small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.hot{color:#fff;background:var(--red);font-size:10.5px;font-weight:900;padding:3px 7px;border-radius:99px;vertical-align:2px;margin-left:6px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:30px;line-height:1.7;font-size:15px}
+.info b{color:var(--yellow)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 16px 8px;line-height:1.7}
+.orderbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:616px;margin:auto}
+.orderbar a{display:flex;justify-content:center;background:#1faa55;color:#fff;font-weight:900;font-size:17px;padding:17px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+</style></head><body>
+<header class="hero">
+<svg class="pizza" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#e8a34c"/><circle cx="100" cy="100" r="84" fill="#f7c948"/><g fill="#c0271b"><circle cx="70" cy="62" r="17"/><circle cx="132" cy="56" r="17"/><circle cx="58" cy="122" r="17"/><circle cx="140" cy="128" r="17"/><circle cx="100" cy="98" r="17"/></g><g fill="#2e7d32"><rect x="88" y="34" width="22" height="9" rx="4" transform="rotate(30 99 38)"/><rect x="36" y="88" width="22" height="9" rx="4" transform="rotate(-20 47 92)"/><rect x="142" y="90" width="22" height="9" rx="4" transform="rotate(50 153 94)"/><rect x="84" y="150" width="22" height="9" rx="4"/></g></svg>
+<div class="badge">SCAN • ORDER • ENJOY</div>
+<h1>M24 <span>PIZZA</span></h1>
+<p class="tag">Hot, cheesy &amp; loaded — straight from the oven.</p>
+<p class="demo-note">Fastest free delivery within 3 km • Minimum order Rs 800</p>
+<div class="actions">
+<a class="btn wa" id="waTop" href="#">💬 Order on WhatsApp</a>
+<a class="btn" id="callBtn" href="#">📞 Call Us</a>
+<a class="btn" href="https://share.google/h2i1801yMFuZq6rVh" target="_blank" rel="noopener">⭐ Google Review</a>
+<a class="btn" href="https://www.google.com/maps/search/?api=1&query=M+24+Pizza+Gulshanabad+Sector+2+Mehboob+Plaza+Near+Farooq-e-Azam+Masjid+Gulshanabad+Rawalpindi" target="_blank" rel="noopener">📍 Get Directions</a>
+<a class="btn" href="#info">🕐 Hours &amp; Location</a>
+</div></header>
+<nav class="tabs" id="tabs"></nav>
+<main id="menu"></main>
+<div style="max-width:640px;margin:auto;padding:0 16px"><div class="info" id="info">
+<p>🕐 <b>Opening hours:</b> Daily 12:00 PM – 2:00 AM</p>
+<p>📍 <b>Location:</b> M 24 Pizza Gulshanabad, Sector 2, Mehboob Plaza, Near Farooq-e-Azam Masjid, Gulshanabad, Rawalpindi</p>
+<p>📞 <b>Call / WhatsApp:</b> 0315-2582709 &nbsp;•&nbsp; 0320-4483345</p>
+<p>🛵 <b>Free delivery</b> within 3 km • Minimum order <b>Rs 800</b></p>
+<p>⭐ No reviews yet — be the first to review us on Google!</p>
+</div></div>
+<footer>M24 Pizza • Fresh dough, real cheese, loaded toppings.<br>Follow us: /M24Pizza • Prices may change.</footer>
+<div class="orderbar"><a id="waBar" href="#">💬 Order on WhatsApp</a></div>
+<script>
+const WHATSAPP_NUMBER="923152582709"; // TODO restaurant WhatsApp e.g. 923001234567
+const CALL_NUMBER="+923152582709"; // TODO restaurant phone
+const MENU=[
+{id:"pizza",icon:"🍕",title:"Pizza",sub:"Small / Medium / Large — PKR (demo prices — confirm with restaurant)",items:[
+["Chicken Tikka Pizza","Smoky tikka chunks, onions, capsicum, mozzarella","Rs 549","S 549 · M 949 · L 1,449",1],
+["Chicken Fajita Pizza","Fajita chicken, jalapeños, olives, mozzarella","Rs 599","S 599 · M 1,049 · L 1,549",1],
+["Pepperoni Pizza","Loaded beef pepperoni, mozzarella, oregano","Rs 699","S 699 · M 1,199 · L 1,749",0],
+["Cheese Lover Pizza","Extra mozzarella, cheddar, creamy cheese sauce","Rs 549","S 549 · M 949 · L 1,449",0],
+["BBQ Chicken Pizza","BBQ chicken, onions, smoky BBQ drizzle","Rs 599","S 599 · M 1,049 · L 1,549",0],
+["Veggie Supreme Pizza","Capsicum, onions, mushrooms, olives, sweet corn","Rs 499","S 499 · M 849 · L 1,299",0]]},
+{id:"deals",icon:"🔥",title:"Deals",sub:"Real M24 deals — PKR",items:[
+["3 Zinger Deal","3 Zinger burgers + fries / drink","Rs 1,299","",1],
+["6 Zinger Deal","6 Zinger burgers + large fries + 1.5L drink","Rs 2,399","",0],
+["Student Deal 1","Zinger burger + fries + drink","Rs 599","Student",1],
+["Student Deal 3","Small pasta + 4 wings + drink","Rs 599","Student",0],
+["Student Deal 4","Small pizza + fries + 345ml drink","Rs 599","Student",0],
+["Friends Deal 5","Medium pizza + large fries + 1L drink","Rs 1,299","",1],
+["Deal 6","Large pizza + 6 nuggets + 1.5L drink","Rs 1,599","",0],
+["Deal 7","4 Zinger burgers + 10 wings + 1.5L drink","Rs 1,699","",0],
+["Family Deal 1","2 large pizzas + large loaded fries + 1.5L drink","Rs 2,399","Family",1],
+["Family Deal 2","2 XL pizzas + loaded fries + 2 × 1.5L drinks","Rs 3,999","Family",0]]}];
+const wa="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Assalam o Alaikum M24 Pizza! I want to order:\n");
+waTop.href=wa;waBar.href=wa;callBtn.href="tel:"+CALL_NUMBER;
+tabs.innerHTML=MENU.map((c,i)=>`<a href="#${c.id}" class="${i?'':'on'}">${c.icon} ${c.title}</a>`).join("");
+menu.innerHTML=MENU.map(c=>`<section id="${c.id}"><h2>${c.icon} ${c.title}</h2><p class="sub">${c.sub}</p>`+c.items.map(it=>`<article class="item"><div class="thumb">${c.icon}</div><div><h3>${it[0]}${it[4]?'<span class="hot">POPULAR</span>':''}</h3><p>${it[1]}</p></div><div class="price"><b>${it[2]}</b>${it[3]?`<small>${it[3]}</small>`:''}</div></article>`).join("")+"</section>").join("");
+const links=[...document.querySelectorAll("nav.tabs a")];
+addEventListener("scroll",()=>{let cur=0;MENU.forEach((c,i)=>{if(document.getElementById(c.id).getBoundingClientRect().top<140)cur=i});links.forEach((a,i)=>a.classList.toggle("on",i===cur))},{passive:true});
+</script></body></html>
