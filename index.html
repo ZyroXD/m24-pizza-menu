@@ -555,6 +555,36 @@ body[data-view="staff"] .wrap{max-width:1040px}
 }
 
 @media(max-width:430px){.topbar .brand{font-size:30px}.avatarBtn{flex-basis:42px;width:42px;height:42px}}
+
+/* ===== v7 refinements: Foodpanda/Domino's/QR-system patterns ===== */
+.trustStrip{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}
+.trustStrip::-webkit-scrollbar{display:none}
+.trustStrip span{flex:0 0 auto;background:rgba(222,153,78,.14);border:1.5px solid rgba(222,153,78,.4);color:var(--cream);font-weight:800;font-size:13px;padding:10px 14px;border-radius:99px}
+.trustStrip b{color:var(--gold)}
+nav.tabs{box-shadow:0 14px 28px rgba(0,0,0,.35);border-radius:0 0 18px 18px;backdrop-filter:blur(8px)}
+nav.tabs button{min-height:44px}
+.item .metaBadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.metaBadges i{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.03em;padding:4px 9px;border-radius:99px;background:rgba(242,215,173,.1);color:var(--muted);border:1px solid var(--line)}
+.metaBadges i.spicy{color:#ffb199;border-color:rgba(216,48,48,.55)}
+.metaBadges i.veg{color:#b7d8a8;border-color:rgba(120,180,100,.5)}
+.cartbar>button{min-height:64px}
+.cartbar small{display:block;font-size:12px;font-weight:800;opacity:.75;text-align:left}
+.steps{display:flex;align-items:center;gap:6px;margin:6px 0 16px}
+.steps span{flex:1;text-align:center;font-size:12px;font-weight:900;color:var(--muted);padding:9px 4px;border-radius:99px;background:rgba(242,215,173,.07);border:1.5px solid var(--line)}
+.steps span.on{background:var(--gold);color:var(--maroon);border-color:var(--gold)}
+.billBox{background:rgba(242,215,173,.06);border:1.5px dashed var(--line);border-radius:16px;padding:6px 16px;margin-top:14px}
+.upsell{margin-top:16px}.upsell h4{font-size:15px;margin-bottom:10px}
+.upsellRow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.upsellRow button{flex:0 0 auto;background:var(--card);border:1.5px solid rgba(222,153,78,.45);color:var(--cream);font-weight:800;font-size:13.5px;padding:12px 16px;border-radius:16px;min-height:48px}
+.upsellRow b{color:var(--gold)}
+.etaLine{margin-top:14px;background:rgba(60,21,24,.08);border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px;color:var(--maroon)}
+.ticketActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ticketActions button{min-height:52px;border-radius:16px;font-weight:900;font-size:15px;background:var(--maroon);color:var(--cream)}
+.ticketActions button:last-child{background:var(--gold);color:var(--maroon)}
+.dashTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.dashTools button{background:rgba(222,153,78,.16);border:1.5px solid rgba(222,153,78,.5);color:var(--cream);font-weight:900;padding:11px 16px;border-radius:99px;min-height:44px}
+.dashTools small{color:var(--muted);font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style></head><body>
 <div class="wrap">
 
@@ -572,6 +602,7 @@ body[data-view="staff"] .wrap{max-width:1040px}
  <div class="dots" id="dots"></div><div class="progress" id="slideProg"></div>
 </header>
 
+ <div class="trustStrip" aria-label="M24 offers and info"><span>🕑 Open till <b>2 AM</b></span><span>🎁 Winter Deals from <b>Rs 599</b></span><span>🛵 Free delivery <b>3 km</b> · min Rs 800</span><span>🎟️ 8 stamps = <b>free small pizza</b></span><span>📍 Gulshanabad · Scheme 3</span></div>
  <div class="cats" id="catTiles"></div>
 
  <div class="secHead"><h2><span class="flame">🔥</span>Popular Right Now</h2><button class="pressable" onclick="go('menu')">See All →</button></div>
@@ -763,6 +794,7 @@ body[data-view="staff"] .wrap{max-width:1040px}
     <p class="lede" style="margin:12px 0 0;font-size:13px">Demo owner PIN: 9999 · Bookmark this page as <b>?owner=1</b> on the owner phone only.</p>
    </div>
    <div id="ownerArea" style="display:none">
+    <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()">⬇ Export orders CSV</button><button class="pressable" onclick="renderOwner();toast('Dashboard refreshed')">↻ Refresh</button><small id="dashUpdated"></small></div>
     <div class="kpiGrid" id="ownerKpis"></div>
     <div class="dashMid">
      <div class="dashCard revCard"><h3>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
@@ -826,7 +858,7 @@ body[data-view="staff"] .wrap{max-width:1040px}
 </div><!-- /wrap -->
 
 <div class="cartbar" id="cartBar"><button class="pressable" onclick="openSheet('cartSheet')">
- <span>🛒 View order<span class="badge" id="cartBadge">0</span></span><span id="cartBarTotal"></span></button></div>
+ <span>🛒 View cart<span class="badge" id="cartBadge">0</span><small>Review → details → place order</small></span><span id="cartBarTotal"></span></button></div>
 <div class="modal" id="detailSheet" onclick="if(event.target===this)closeSheet('detailSheet')"><div class="sheet detailSheet">
 <div class="grab"></div><div id="detailBox"></div>
 </div></div>
@@ -865,8 +897,11 @@ body[data-view="staff"] .wrap{max-width:1040px}
  <div class="sheet">
   <div class="grab"></div>
   <h3>Your order <span id="cartTable" style="color:var(--gold)"></span></h3>
+  <div class="steps" aria-label="Checkout steps"><span class="on">1 · Review</span><span>2 · Your details</span><span>3 · Place order</span></div>
   <div id="cartLines" style="margin:10px 0"></div>
-  <div class="ttotal"><span>Total</span><span id="cartTotal"></span></div>
+  <div class="upsell" id="upsellBox"></div>
+  <div class="billBox"><div class="tline"><span>Item total</span><span id="billSub"></span></div><div class="tline"><span>Table service</span><span>FREE</span></div><div class="tline"><span>Pay</span><span>At counter / cashier</span></div></div>
+  <div class="ttotal"><span>Total to pay</span><span id="cartTotal"></span></div>
   <label class="fl" for="custName">Your name</label>
   <input id="custName" placeholder="e.g. Ahmed" autocomplete="name">
   <label class="fl" for="custNote">Note for kitchen (optional)</label>
@@ -1258,7 +1293,7 @@ function renderMenu(){
   html+=`<section class="cat" id="cat-${c.id}"><h3>${c.title}</h3><p class="sub">${c.sub}</p>`+
    items.map((it,i)=>{shown++;const vn=varName(it);return `<article class="item" data-item="${esc(it[0])}" style="animation-delay:${Math.min(i,6)*.06}s">
     <div class="thumb" role="button" aria-label="Details ${esc(it[0])}" onclick="openDetail('${esc(it[0])}')">${photo(it[4],it[0])||art(c.id)}</div>
-    <div style="flex:1;min-width:0;cursor:pointer" onclick="openDetail('${esc(it[0])}')"><h4>${esc(it[0])}${it[3]?'<span class="hot">POPULAR</span>':""}</h4><p>${esc(it[1])}</p>
+    <div style="flex:1;min-width:0;cursor:pointer" onclick="openDetail('${esc(it[0])}')"><h4>${esc(it[0])}${it[3]?'<span class="hot">POPULAR</span>':""}</h4><p>${esc(it[1])}</p><div class="metaBadges">${it[3]?'<i>★ BESTSELLER</i>':''}${/spicy|tikka|fajita|hot/i.test(it[0])?'<i class="spicy">🌶 SPICY</i>':''}${/veggie|cheese lover|fries|drink|water|juice/i.test(it[0])?'<i class="veg">● VEG</i>':''}<i>⏱ Fresh to order</i></div>
     ${it[0]==="Cold Drink"?`<div class="brandChips">${["Pepsi","Coca-Cola","7Up","Sprite","Mirinda"].map(b=>`<span>${b}</span>`).join("")}</div>`:""}
     ${it[5]?`<div class="sizes">${it[5].map(([l,p])=>`<button class="${selSize(it)===l?"on":""}" onclick="setSize('${esc(it[0])}','${esc(l)}')">${esc(l)} · ${p.toLocaleString("en-PK")}</button>`).join("")}</div>`:""}</div>
     <div class="buy"><b>${rs(varPrice(it))}</b><br><span data-buy="${esc(vn)}">${qtyHTML(vn)}</span></div></article>`}).join("")+"</section>";
@@ -1274,6 +1309,13 @@ function renderCart(){
    <span>${rs(priceOf(name)*q)}</span></div>`).join("")
   :`<p style="color:var(--muted);padding:14px 0">Your cart is empty — add something tasty 🍕</p>`;
  $("cartTotal").textContent=rs(cartTotal());
+ const bs=$("billSub");if(bs)bs.textContent=rs(cartTotal());
+ const up=$("upsellBox");
+ if(up){const names=Object.keys(cart).join(" ").toLowerCase();
+  const sug=[["Cold Drink","🥤 Add a drink","from Rs 80",!names.includes("drink")&&!names.includes("pepsi")],
+             ["Fries (Medium)","🍟 Add fries","Rs 250",!names.includes("fries")],
+             ["Fried Hot Wings (6 Pcs)","🍗 Add wings","Rs 400",!names.includes("wings")]].filter(x=>x[3]);
+  up.innerHTML=(n&&sug.length)?`<h4>Complete your meal</h4><div class="upsellRow">${sug.map(x=>`<button class="pressable" onclick="upsellAdd('${x[0]}',this)">${x[1]} · <b>${x[2]}</b></button>`).join("")}</div>`:"";}
  updateCartBar();
 }
 function updateCartBar(pop){
@@ -1408,7 +1450,9 @@ function ticketHTML(o){
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
    <div class="routeBadges"><span>👨‍🍳 Sent to Kitchen</span><span>🧾 Bill sent to Cashier${o.paid?" · Paid":""}</span>${o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
-   ${trackerHTML(o)}</div>`;
+   ${trackerHTML(o)}
+   <div class="etaLine">${o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
+   <div class="ticketActions"><button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button><button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
 }
 let _ticketSig="";
 function refreshTicket(){
@@ -1427,7 +1471,15 @@ function orderWhatsApp(){
  open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
 }
 
-/* ---------- Staff / Kitchen board ---------- */
+function upsellAdd(name,btn){if(name==="Cold Drink"){closeSheet('cartSheet');openDetail('Cold Drink');return}addItem(name,btn)}
+function callWaiter(no){toast("Waiter called for order #"+no+" 🙋");const o=orders().find(x=>x.no===no);if(o){o.waiterCalled=true;saveOrders(orders().map(x=>x.no===no?o:x))}}
+function requestBill(no){go('profile');toast("Bill ready in your profile — pay at counter 🧾")}
+function exportOwnerCSV(){
+ const rows=[["order","table","customer","items","total","status","paid","time"]];
+ (typeof ownerOrders==="function"?ownerOrders():orders()).forEach(o=>rows.push([o.no,o.table,o.name||"",o.items.map(i=>i.name+" x"+i.q).join("; "),o.total,o.status,o.paid?"yes":"no",o.time||""]));
+ const csv=rows.map(r=>r.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="m24-orders.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Orders CSV downloaded")}
+ /* ---------- Staff / Kitchen board ---------- */
 let staffOK=false;
 function unlockStaff(){
  if($("pin").value.trim()===STAFF_PIN){staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";renderStaff();toast("Kitchen unlocked 👨‍🍳")}
@@ -1783,6 +1835,7 @@ function deltaTxt(cur,prev,label){
 }
 function renderOwner(){
  if(!ownerOK)return;
+ const du=$("dashUpdated");if(du)du.textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  const list=ownerOrders();
  const revenue=list.reduce((a,o)=>a+(o.paidTotal||o.total),0);
  const avg=list.length?Math.round(revenue/list.length):0;
