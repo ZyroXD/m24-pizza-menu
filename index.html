@@ -144,6 +144,8 @@ h2.title{font-size:34px;font-weight:900;font-style:italic;letter-spacing:-.01em;
 .btn.green{background:linear-gradient(120deg,#4a554a,var(--green));color:var(--cream);box-shadow:0 16px 32px rgba(0,0,0,.4)}
 .btn.ghost{background:rgba(242,215,173,.07);color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
 .btn[disabled]{opacity:.45;pointer-events:none}
+.priceEditRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed var(--line)}.priceName{flex:1 1 170px;font-weight:800}.priceVars{display:flex;gap:8px;flex-wrap:wrap}.priceVar{font-size:12px;color:var(--muted);font-weight:800}.priceVar input{width:86px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--cream);font-weight:900}.priceSave{padding:9px 16px;border-radius:99px;border:0;background:var(--gold);color:#291C0E;font-weight:900;cursor:pointer}.priceSave:disabled{opacity:.45}
+.staffNav{display:flex;gap:8px;margin:10px 0 14px}.staffNav button{flex:1;padding:12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);font-weight:900;cursor:pointer}.staffNav button.on{background:var(--gold);color:#291C0E;border-color:var(--gold)}
 .holdClear{position:relative;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .holdClear .holdFill{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(216,48,48,.55),rgba(222,153,78,.75));transform:scaleX(0);transform-origin:left center;pointer-events:none}
 .holdClear .holdLabel{position:relative;z-index:1;pointer-events:none}
@@ -898,7 +900,7 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
     <button data-nav="team" onclick="dashNav('team',this)"><span class="nic">👨‍🍳</span>Team</button>
     <button data-nav="settings" onclick="dashNav('settings',this)"><span class="nic">⚙</span>Settings</button>
    </nav>
-   <div class="sideAccess"><b>Hidden access</b><br>Owner: <code>?owner=1</code><br>Kitchen/Cashier: <code>?staff=1</code><br>Bookmark these on owner / kitchen devices only. Customers never see them on the QR menu.</div>
+   <div class="sideAccess"><b>Hidden access</b><br>Owner: <code>?owner=1</code><br>Kitchen: <code>?staff=1</code> · Cashier: <code>?cashier=1</code><br>Bookmark these on owner / kitchen devices only. Customers never see them on the QR menu.</div>
   </aside>
   <main class="dashMain">
    <div class="dashHead">
@@ -945,13 +947,16 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
     <div class="dashCard" id="recentCard"><h3>Recent Orders</h3><p class="sub2">Latest orders first</p>
      <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
      <tbody id="recentBody"></tbody></table></div></div>
+    <div class="dashCard" id="priceCard"><h3>💰 Menu prices (database)</h3>
+     <p class="sub2">Prices are saved in Supabase — customers only read them, they cannot change them. Edit here with the owner login; new prices apply to the menu and every new order total is recomputed from the database.</p>
+     <div id="priceEditor"></div></div>
     <div class="accessCard" id="accessCard">
      <h3>🔑 How access works after full setup</h3>
      <p><b>Kitchen tablet / cashier:</b> open <code id="staffUrl">?staff=1</code> once, bookmark it / Add to Home Screen, unlock with staff PIN. Customers scanning the table QR only see the menu — no kitchen or dashboard links.</p>
      <p style="margin-top:8px"><b>Owner phone:</b> open <code id="ownerUrl">?owner=1</code>, bookmark it, unlock with owner PIN. Demo PINs: staff 1234 · owner 9999.</p>
      <p style="margin-top:8px"><b>Live version (Supabase):</b> PINs are replaced by real logins — owner account sees revenue/dashboard, staff accounts only kitchen + cashier billing, customers no login. Database rules enforce it, so even if a customer guesses the link, they cannot see revenue.</p>
      <div class="accessBtns">
-      <button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen / cashier link</button>
+      <button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button>
       <button class="pressable" onclick="copyAccessLink('owner')">Copy owner dashboard link</button>
      </div>
     </div>
@@ -965,7 +970,8 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
 <!-- ================= STAFF / KITCHEN ================= -->
 <div class="view" id="view-staff">
  <button class="back pressable" onclick="go('hub')">← M24 Pizza</button>
- <h2 class="title">Kitchen &amp; Cashier</h2>
+ <h2 class="title">Kitchen</h2>
+ <div class="staffNav"><button class="on" onclick="go('staff')">👨‍🍳 Kitchen</button><button onclick="go('cashier')">🧾 Cashier</button></div>
  <p class="lede">Waiter confirms the guest is here — only then does the order reach the kitchen. Kitchen moves it New → Preparing → Ready, and the guest sees it live on their ticket.</p>
  <div class="card" id="pinBox">
   <b style="font-size:17px">Live kitchen login</b>
@@ -984,17 +990,45 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
   <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234 (local orders only, no remote sync) · Direct link: <b>?staff=1</b> — bookmark on kitchen/cashier devices only.</p>
  </div>
  <div id="staffArea" style="display:none">
-  <div class="accessCard"><h3>🔑 Kitchen / cashier access</h3>
-   <p>Bookmark this page as <code>?staff=1</code> (or <code>#kitchen</code>) on the kitchen tablet and cashier phone, then Add to Home Screen. Customers scanning the table QR never see this link. Owner dashboard is separate: <code>?owner=1</code> with the owner PIN — staff PIN cannot open revenue. Live version: Supabase staff login replaces the demo PIN.</p>
-   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen / cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
+  <div class="accessCard"><h3>🔑 Kitchen access</h3>
+   <p>Bookmark this page as <code>?staff=1</code> (or <code>#kitchen</code>) on the kitchen tablet. Cashier is separate: <code>?cashier=1</code>, then Add to Home Screen. Customers scanning the table QR never see this link. Owner dashboard is separate: <code>?owner=1</code> with the owner PIN — staff PIN cannot open revenue. Live version: Supabase staff login replaces the demo PIN.</p>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">500</span>m</b>
    <input type="range" id="gpsRadius" min="200" max="500" step="50" value="500" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
    <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m). Location denied = waiter confirms guest, flagged unverified.</p></div>
   <div class="waitHead">⏳ Waiting for guest <span class="cnt" id="waitCnt" style="background:var(--red);color:var(--cream);border-radius:99px;padding:2px 11px;font-size:13px">0</span></div>
   <div id="waitList"></div>
   <div class="kcols" id="kcols"></div>
-  <div style="height:16px"></div>
-  <div class="secHead"><h2>🧾 Cashier · Table bills</h2></div>
+ </div>
+</div>
+
+<!-- ================= CASHIER (separate) ================= -->
+<div class="view" id="view-cashier">
+ <button class="back pressable" onclick="go('hub')">← M24 Pizza</button>
+ <h2 class="title">Cashier</h2>
+ <div class="staffNav"><button onclick="go('staff')">👨‍🍳 Kitchen</button><button class="on" onclick="go('cashier')">🧾 Cashier</button></div>
+ <p class="lede">Table bills only — subtotal, GST/service, Cash/Card/Online, mark paid and clear the table. Kitchen board is separate at <b>?staff=1</b>.</p>
+ <div class="card" id="cashierPinBox">
+  <b style="font-size:17px">Live cashier login</b>
+  <p class="lede" style="font-size:13px;margin:6px 0 0">Sign in with the staff Supabase account to see bills from customer phones. <span id="cashierAuthState"></span></p>
+  <label class="fl" for="cashierEmail">Staff email</label>
+  <input id="cashierEmail" type="email" autocomplete="username" placeholder="staff@m24.local">
+  <label class="fl" for="cashierPass">Password</label>
+  <input id="cashierPass" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')authUnlock('cashier')">
+  <div style="height:12px"></div>
+  <button class="btn gold pressable" onclick="authUnlock('cashier')">Sign in — live sync</button>
+  <div style="height:18px"></div>
+  <label class="fl" for="cashierPin" style="margin-top:0">Or demo PIN (this device only)</label>
+  <input id="cashierPin" inputmode="numeric" type="password" placeholder="PIN" onkeydown="if(event.key==='Enter')unlockCashier()">
+  <div style="height:14px"></div>
+  <button class="btn pressable" onclick="unlockCashier()">Unlock cashier</button>
+  <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234 (local orders only) · Direct link: <b>?cashier=1</b> — bookmark on the cashier device only.</p>
+ </div>
+ <div id="cashierStaffArea" style="display:none">
+  <div class="accessCard"><h3>🔑 Cashier access</h3>
+   <p>Bookmark <code>?cashier=1</code> on the cashier phone/tablet, Add to Home Screen. Kitchen is <code>?staff=1</code>, owner dashboard <code>?owner=1</code>. Customers never see these links.</p>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
+  <div class="secHead"><h2>🧾 Table bills</h2></div>
   <div id="cashierArea"></div>
   <button class="btn ghost holdClear" id="clearServedBtn" type="button" aria-label="Hold to clear served orders"><span class="holdFill" aria-hidden="true"></span><span class="holdLabel">Hold to clear served orders</span></button>
  </div>
@@ -1162,9 +1196,29 @@ const DB={
     paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,
     geo:order.geo||{verified:false,distanceM:null}})},
   parseNotes(txt){try{const m=JSON.parse(txt||"");return m&&m.m24?m:{note:txt||""}}catch(e){return{note:txt||""}}},
+  /* Prices live in Supabase menu_items/deals (seed: supabase/prices-seed.sql).
+     Public read, owner-only update (RLS). Local MENU prices are fallback only. */
+  async fetchPrices(){
+    if(!DB.live)return null;
+    const c=CONFIG.supabase;
+    const [items,deals]=await Promise.all([
+      DB.rest("menu_items?restaurant_id=eq."+c.restaurantId+"&select=id,name,price,variants,item_key,is_available"),
+      DB.rest("deals?restaurant_id=eq."+c.restaurantId+"&select=id,title,price,variants,item_key,is_active")]);
+    return {items:items||[],deals:deals||[]};
+  },
+  async updatePrice(table,id,patch){
+    /* RLS: only owner@m24.local authenticated may update prices */
+    await DB.refreshSession().catch(()=>null);
+    return DB.rest(table+"?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(patch)});
+  },
   async createOrder(order){
     if(!DB.live)return{ok:true,mode:"local",order};
     const c=CONFIG.supabase;
+    /* Anti-tamper: recompute every price/total from DB right before insert.
+       Client-sent prices are ignored; DB trigger also recomputes server-side. */
+    try{const fresh=await DB.fetchPrices();if(fresh)applyDbPrices(fresh)}catch(e){}
+    order.items=(order.items||[]).map(i=>Object.assign({},i,{price:priceOf(i.name)}));
+    order.total=order.items.reduce((a,i)=>a+i.price*(i.q||1),0);
     /* Live schema (verified 2026-12-23): orders has total + items(jsonb) + notes;
        table/gps/client_ref are packed into notes JSON. No order_items table. */
     const row={restaurant_id:c.restaurantId,
@@ -1230,7 +1284,7 @@ $("wifiName").textContent=WIFI_NAME;
 $("callChip").href="tel:"+CALL_NUMBER;
 $("cartTable").textContent=TABLE?"· Table "+TABLE:"";
 
-DB.subscribeOrders(()=>{renderStaff(true);refreshTicket();if(ownerOK)renderOwner()}); /* demo no-op; live Realtime */
+DB.subscribeOrders(()=>{renderStaff(true);if(staffOK)renderCashier();refreshTicket();if(ownerOK)renderOwner()}); /* demo no-op; live Realtime */
 /* ripple on every button/chip */
 document.addEventListener("pointerdown",e=>{
  const b=e.target.closest("button,.chip,.cta");if(!b||reduced)return;
@@ -1254,6 +1308,7 @@ function showView(view){
  window.scrollTo({top:0});updateCartBar();
  if(view==="menu"&&!menuRendered){renderMenu();setTimeout(()=>{if(typeof refreshGlides==="function")refreshGlides()},60)}
  if(view==="staff")renderStaff();
+ if(view==="cashier"){if(staffOK){$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";renderCashier()}}
  if(view==="loyalty")renderStamps();
  if(view==="ticket")refreshTicket();
  if(view==="profile")renderProfile();
@@ -1430,9 +1485,37 @@ const MENU=[
  ["Mineral Water (Small Bottle)","Chilled small bottle",80,0,"water"],
  ["Juice","Chilled juice",80,0,"juice"],
  ["Cold Drink","Pepsi · Coca-Cola · 7Up · Sprite · Mirinda — tap to choose brand & size",80,1,"cola",[["Regular",80],["500ml",99],["1 Litre",180],["1.5 Litre",199]]]]}];
-const FLAT={},CATOF={},IMGOF={};
-MENU.forEach(c=>c.items.forEach(it=>{FLAT[it[0]]=it[2];CATOF[it[0]]=c.id;IMGOF[it[0]]=it[4];
- (it[5]||[]).forEach(([l,p])=>FLAT[it[0]+" ("+l+")"]=p)}));
+let FLAT={};const CATOF={},IMGOF={};
+function rebuildFlat(){FLAT={};MENU.forEach(c=>c.items.forEach(it=>{FLAT[it[0]]=it[2];
+ (it[5]||[]).forEach(([l,p])=>FLAT[it[0]+" ("+l+")"]=p)}))}
+MENU.forEach(c=>c.items.forEach(it=>{CATOF[it[0]]=c.id;IMGOF[it[0]]=it[4]}));
+rebuildFlat();
+/* DB price override: name -> {table,id} for owner editor */
+let PRICE_ROWS={},pricesFromDb=false;
+function applyDbPrices(data){
+  if(!data)return 0;let n=0;PRICE_ROWS={};
+  const rows=[...(data.items||[]).map(r=>({table:"menu_items",id:r.id,name:r.name,price:r.price,variants:r.variants,active:r.is_available!==false})),
+              ...(data.deals||[]).map(r=>({table:"deals",id:r.id,name:r.title,price:r.price,variants:r.variants,active:r.is_active!==false}))];
+  const byName={};rows.forEach(r=>{if(r.active)byName[r.name]=r});
+  MENU.forEach(c=>c.items.forEach(it=>{const r=byName[it[0]];if(!r)return;
+    PRICE_ROWS[it[0]]={table:r.table,id:r.id};
+    if(r.price!=null&&isFinite(+r.price)){it[2]=Math.round(+r.price);n++}
+    if(Array.isArray(r.variants)&&r.variants.length)
+      it[5]=r.variants.map(v=>[String(v.label),Math.round(+v.price)]).filter(v=>isFinite(v[1]));
+  }));
+  if(n){rebuildFlat();pricesFromDb=true;
+    try{localStorage.setItem("m24_prices_cache",JSON.stringify({ts:Date.now(),data}))}catch(e){}}
+  return n;
+}
+async function refreshPrices(){
+  /* cached DB prices first (fast), then fresh fetch; offline = local fallback */
+  try{const cache=JSON.parse(localStorage.getItem("m24_prices_cache")||"null");
+      if(cache&&cache.data)applyDbPrices(cache.data)}catch(e){}
+  try{const fresh=await DB.fetchPrices();
+      if(fresh&&applyDbPrices(fresh)){renderPopular();if(menuRendered)renderMenu();renderCart();updateCartBar();
+        if(typeof renderPriceEditor==="function"&&ownerOK)renderPriceEditor()}
+  }catch(e){/* offline / seed not run yet: keep fallback prices */}
+}
 const sizeSel={};
 const selSize=it=>sizeSel[it[0]]||(it[5]?it[5][Math.min(1,it[5].length-1)][0]:null);
 const varName=it=>it[5]?it[0]+" ("+selSize(it)+")":it[0];
@@ -1646,8 +1729,9 @@ function placeOrderConfirmed(geo){
    setTimeout(()=>{_placing=false;btnRestore(btn);doPlaceOrderConfirmed(geo)},520)},620)}
  else{_placing=false;doPlaceOrderConfirmed(geo)}
 }
-function doPlaceOrderConfirmed(geo){
+async function doPlaceOrderConfirmed(geo){
  if(!cartCount()){toast("Cart is empty");return}
+ await refreshPrices(); /* DB prices win over any tampered local price */
  const no=store.get("m24_next_no",25);
  const prof=store.get("m24_profile",{});
  const order={no,table:TABLE||"—",name:$("custName").value.trim()||prof.name||"",phone:prof.phone||"",note:$("custNote").value.trim(),paid:false,payMethod:"",
@@ -1692,7 +1776,8 @@ function refreshTicket(){
  $("ticketBox").innerHTML=o?ticketHTML(o):`<div class="empty">No order yet.<br>Place one from the menu 🍕</div>`;
 }
 setInterval(()=>{if($("view-ticket").classList.contains("on"))refreshTicket();
- if($("view-staff").classList.contains("on")&&staffOK)renderStaff()},4000);
+ if($("view-staff").classList.contains("on")&&staffOK)renderStaff();
+ if($("view-cashier").classList.contains("on")&&staffOK)renderCashier()},4000);
 addEventListener("storage",e=>{if(e.key==="m24_orders"){refreshTicket();if(staffOK)renderStaff()}});
 function orderWhatsApp(){
  if(!cartCount()){toast("Cart is empty");return}
@@ -1712,31 +1797,37 @@ function exportOwnerCSV(){
  /* ---------- Staff / Kitchen board ---------- */
 let staffOK=false;
 function authStateText(){const x=DB.session();return x&&x.access_token?("Signed in as "+x.email+"."):"Not signed in."}
-function paintAuthState(){const a=$("staffAuthState"),b=$("ownerAuthState");
- if(a)a.textContent=authStateText();if(b)b.textContent=authStateText()}
+function paintAuthState(){const a=$("staffAuthState"),b=$("ownerAuthState"),c=$("cashierAuthState");
+ if(a)a.textContent=authStateText();if(b)b.textContent=authStateText();if(c)c.textContent=authStateText()}
 async function authUnlock(kind){
- const email=$(kind==="owner"?"ownerEmail":"staffEmail").value.trim();
- const pass=$(kind==="owner"?"ownerPass":"staffPass").value;
+ const email=$(kind==="owner"?"ownerEmail":kind==="cashier"?"cashierEmail":"staffEmail").value.trim();
+ const pass=$(kind==="owner"?"ownerPass":kind==="cashier"?"cashierPass":"staffPass").value;
  if(!email||!pass){toast("Enter email and password");return}
  try{
   await DB.signIn(email,pass);
-  $(kind==="owner"?"ownerPass":"staffPass").value="";
+  $(kind==="owner"?"ownerPass":kind==="cashier"?"cashierPass":"staffPass").value="";
   paintAuthState();
   if(kind==="owner"){ownerOK=true;$("ownerPinBox").style.display="none";$("ownerArea").style.display="block";renderOwner()}
-  else{staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";renderStaff(true)}
+  else{staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";
+   $("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";
+   if(kind==="cashier")renderCashier();else renderStaff(true)}
   toast("Signed in — live sync on");
   try{const remote=await DB.fetchOrders();
    const local=orders();const byServer={};local.forEach(o=>{if(o.serverId)byServer[o.serverId]=o});
    const merged=remote.map(o=>Object.assign({},byServer[o.serverId]||{},o));
    local.filter(o=>!o.serverId&&!remote.some(r=>r.no===o.no&&Math.abs(r.ts-o.ts)<120000)).forEach(o=>merged.push(o));
    merged.sort((a,b)=>b.ts-a.ts);saveOrders(merged);
-   if(staffOK)renderStaff(true);if(ownerOK)renderOwner();
+   if(staffOK){renderStaff(true);renderCashier()}if(ownerOK)renderOwner();
   }catch(e){toast("Signed in, but orders fetch failed: "+e.message)}
  }catch(e){toast(e.message||"Sign-in failed")}
 }
 function authSignOut(){DB.signOut();paintAuthState();toast("Signed out of live sync")}
+function unlockCashier(){
+ if($("cashierPin").value.trim()===STAFF_PIN){staffOK=true;$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";$("pinBox").style.display="none";$("staffArea").style.display="block";renderCashier();toast("Cashier unlocked 🧾")}
+ else{toast("Wrong PIN");const el=$("cashierPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
+}
 function unlockStaff(){
- if($("pin").value.trim()===STAFF_PIN){staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";renderStaff();toast("Kitchen unlocked 👨‍🍳")}
+ if($("pin").value.trim()===STAFF_PIN){staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";renderStaff();toast("Kitchen unlocked 👨‍🍳")}
  else{toast("Wrong PIN");$("pin").animate&&$("pin").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
 function orderCard(o,btnHTML){
@@ -1766,7 +1857,6 @@ function renderStaff(force){
   return `<div class="kcol"><h3>${label} <span class="cnt">${list.length}</span></h3>`+
    (list.length?list.map(o=>orderCard(o,`<button class="btn ${st==="ready"?"gold":"green"} pressable" onclick="setStatus(${o.no},'${next}',this)">${btn}</button>`)).join("")
                :`<div class="emptyCol">Nothing here yet</div>`)+"</div>"}).join("");
- renderCashier();
 }
 function renderCashier(){
  const all=orders().filter(o=>!o.paid);
@@ -1801,7 +1891,7 @@ function setPay(t,m,btn){store.set("m24_pay_"+t,m);
  clearTimeout(setPay._t);setPay._t=setTimeout(()=>{_staffSig="";renderCashier()},reduced?0:420)}
 function markPaid(t,btn){
  if(btn&&btn.dataset.busy)return;
- const finish=()=>{const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);all.filter(o=>o.table===t&&o.paid).forEach(o=>DB.updateStatus(o.no,o.status,{paid:true,payMethod:b.method,paidTotal:b.total}).catch(()=>{}));_staffSig="";renderStaff(true);toast("Table "+t+" paid "+rs(b.total)+" · "+b.method+" ✓")};
+ const finish=()=>{const b=billCalc(t);const all=orders();all.forEach(o=>{if(o.table===t&&!o.paid){o.paid=true;o.payMethod=b.method;o.paidTotal=b.total}});saveOrders(all);all.filter(o=>o.table===t&&o.paid).forEach(o=>DB.updateStatus(o.no,o.status,{paid:true,payMethod:b.method,paidTotal:b.total}).catch(()=>{}));_staffSig="";renderStaff(true);renderCashier();toast("Table "+t+" paid "+rs(b.total)+" · "+b.method+" ✓")};
  if(btn&&!reduced){btn.dataset.busy="1";btnProgress(btn,"Marking paid…");
   setTimeout(()=>{btnSuccess(btn,"Paid · table cleared");setTimeout(finish,520)},560)}
  else finish();
@@ -1823,7 +1913,7 @@ function setStatus(no,status,btn){
 function clearServed(){
  const before=orders(),after=before.filter(o=>!(o.status==="served"&&o.paid));
  if(after.length===before.length){toast("No paid served orders to clear");return}
- saveOrders(after);_staffSig="";renderStaff(true);toast("Served orders cleared");
+ saveOrders(after);_staffSig="";renderStaff(true);renderCashier();toast("Served orders cleared");
 }
 /* Hold-to-clear: deliberate press prevents accidental taps. Release/leave cancels. */
 (function(){
@@ -2080,6 +2170,34 @@ function unlockOwner(){
  else{toast("Wrong owner PIN");
   const el=$("ownerPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
+function renderPriceEditor(){
+ const box=$("priceEditor");if(!box)return;
+ const sess=DB.session();const isOwner=!!(sess&&sess.access_token&&sess.email==="owner@m24.local");
+ if(!pricesFromDb){box.innerHTML='<p class="sub2">Database prices not loaded yet — run supabase/prices-seed.sql in Supabase, then Refresh. Showing built-in fallback prices on the menu.</p>';return}
+ box.innerHTML=(isOwner?"":'<p class="sub2">⚠️ Sign in above with owner@m24.local to save price changes (demo PIN cannot edit database prices).</p>')+
+  MENU.map(c=>'<h4 style="margin:16px 0 8px">'+esc(c.title)+'</h4>'+c.items.map(it=>{
+   const row=PRICE_ROWS[it[0]];
+   const vars=(it[5]||[]).map((v,vi)=>'<label class="priceVar">'+esc(v[0])+' <input type="number" min="0" step="1" value="'+v[1]+'" data-price-var="'+esc(it[0])+'" data-vi="'+vi+'" '+(isOwner&&row?"":"disabled")+'></label>').join("");
+   return '<div class="priceEditRow"><span class="priceName">'+esc(it[0])+(row?"":" <small>(not in DB)</small>")+'</span>'+
+    '<span class="priceVars">'+(it[5]?vars:'<label class="priceVar">Rs <input type="number" min="0" step="1" value="'+it[2]+'" data-price-base="'+esc(it[0])+'" '+(isOwner&&row?"":"disabled")+'></label>')+'</span>'+
+    (row?'<button class="pressable priceSave" '+(isOwner?"":"disabled")+' onclick="savePrice(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Save</button>':"")+'</div>'}).join("")).join("");
+}
+async function savePrice(name,btn){
+ const row=PRICE_ROWS[name];if(!row){toast("Item not in database yet");return}
+ const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);if(!it)return;
+ const patch={};
+ if(it[5]){const vars=it[5].map((v,vi)=>{const inp=document.querySelector('[data-price-var="'+CSS.escape(name)+'"][data-vi="'+vi+'"]');
+    return{label:v[0],price:Math.max(0,Math.round(+inp.value||0))}});
+   patch.variants=vars;patch.price=vars[Math.min(1,vars.length-1)].price}
+ else{const inp=document.querySelector('[data-price-base="'+CSS.escape(name)+'"]');
+   patch.price=Math.max(0,Math.round(+inp.value||0))}
+ try{if(btn)btnProgress(btn,"Saving…");
+  await DB.updatePrice(row.table,row.id,patch);
+  await refreshPrices();
+  if(btn)btnSuccess(btn,"Saved ✓");setTimeout(()=>btn&&btnRestore(btn),900);
+  toast(name+" price saved to database ✓");
+ }catch(e){if(btn)btnRestore(btn);toast("Save failed: "+e.message+" (owner login required)")}
+}
 function lockOwner(){ownerOK=false;$("ownerPin").value="";
  $("ownerArea").style.display="none";$("ownerPinBox").style.display="block";toast("Dashboard locked")}
 function setOwnerRange(r){ownerRange=r;
@@ -2133,6 +2251,7 @@ function deltaTxt(cur,prev,label){
  return (pct>=0?"▲ +":"▼ ")+pct+"% vs "+label;
 }
 function renderOwner(){
+ renderPriceEditor();
  if(!ownerOK)return;
  const du=$("dashUpdated");if(du)du.textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  const list=ownerOrders();
@@ -2278,15 +2397,17 @@ function dashNav(section,btn){
 function accessURL(kind){return location.origin+location.pathname+"?"+kind+"=1"}
 function copyAccessLink(kind){
  const url=accessURL(kind);
- const done=()=>toast((kind==="owner"?"Owner dashboard":"Kitchen / cashier")+" link copied: "+url);
+ const done=()=>toast((kind==="owner"?"Owner dashboard":kind==="cashier"?"Cashier":"Kitchen")+" link copied: "+url);
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>toast(url));
  else toast(url);
 }
 function applyAccessRoute(){
  const hash=(location.hash||"").replace("#","").toLowerCase();
  const wantOwner=params.has("owner")||hash==="owner"||hash==="dashboard";
- const wantStaff=params.has("staff")||params.has("kitchen")||params.has("cashier")||["staff","kitchen","cashier"].includes(hash);
+ const wantCashier=params.has("cashier")||hash==="cashier";
+ const wantStaff=params.has("staff")||params.has("kitchen")||["staff","kitchen"].includes(hash);
  if(wantOwner){showView("owner");setTimeout(()=>{const i=$("ownerPin");if(i&&!ownerOK)i.focus()},350);return true}
+ if(wantCashier){showView("cashier");setTimeout(()=>{const i=$("cashierPin");if(i&&!staffOK)i.focus()},350);return true}
  if(wantStaff){showView("staff");setTimeout(()=>{const i=$("pin");if(i&&!staffOK)i.focus()},350);return true}
  return false;
 }
@@ -2295,7 +2416,7 @@ const _su=$("staffUrl"),_ou=$("ownerUrl");
 if(_su)_su.textContent=accessURL("staff");
 if(_ou)_ou.textContent=accessURL("owner");
 
-paintAuthState();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();
+paintAuthState();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();
 
 /* ---------- v8 transitions: button progress / search expand / pill glide ---------- */
 function btnProgress(btn,label){if(!btn)return;
