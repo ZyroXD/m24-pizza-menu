@@ -933,6 +933,7 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
      <div class="dashCard"><h3>Top foods</h3><p class="sub2">All categories · % of food orders</p><div id="topFoods"></div></div>
      <div class="dashCard"><h3>Slow sellers</h3><p class="sub2">Promote, discount or review these</p><div id="slowFoods"></div></div>
     </div>
+    <div class="dashCard" id="customersCard"><h3>👥 Customers — new vs returning</h3><p class="sub2" id="custSub">By phone (or name) · demo sample + real orders</p><div id="custWidget"></div></div>
     <div class="dashCard" id="recentCard"><h3>Recent Orders</h3><p class="sub2">Latest orders first</p>
      <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
      <tbody id="recentBody"></tbody></table></div></div>
@@ -1071,7 +1072,7 @@ const RESTAURANT_LAT=33.5330183,RESTAURANT_LNG=73.0568808;
 const GPS_RADIUS_DEFAULT=500; /* configurable 200-500m in Staff view */
 const FREE_ITEM="Free small pizza";
 /* ============================================================
-   DATABASE CONFIG — TODO (morning): paste Supabase values here.
+   DATABASE CONFIG — Supabase connected (publishable key, RLS).
    Leave empty = demo mode (localStorage on ONE device only).
    Fill all three + load supabase-js to go live multi-device.
    NEVER paste the service_role key here — anon key only, with RLS on.
@@ -1079,8 +1080,8 @@ const FREE_ITEM="Free small pizza";
 const CONFIG={
   supabase:{
     url:"https://ytjcbkyaodtbgalqbthp.supabase.co",
-    anonKey:"",        /* TODO morning: anon/public key only */
-    restaurantId:""    /* TODO morning: uuid of the M24 row in restaurants */
+    anonKey:"sb_publishable_kRYDkolU9W7anZF_0pSayQ_kjnLAy4W", /* publishable key only, RLS enforced */
+    restaurantId:"b339d890-7be6-4b2d-970e-f91b15cbc42b"
   }
 };
 /* ====================== */
@@ -1112,21 +1113,23 @@ const DB={
     return data;
   },
   clientRef(order){return "m24-"+order.ts+"-"+order.no+"-"+order.table},
+  metaNotes(order){return JSON.stringify({m24:1,table:order.table,note:order.note||"",client_ref:DB.clientRef(order),
+    paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,
+    geo:order.geo||{verified:false,distanceM:null}})},
+  parseNotes(txt){try{const m=JSON.parse(txt||"");return m&&m.m24?m:{note:txt||""}}catch(e){return{note:txt||""}}},
   async createOrder(order){
     if(!DB.live)return{ok:true,mode:"local",order};
     const c=CONFIG.supabase;
-    const row={restaurant_id:c.restaurantId,table_no:parseInt(order.table)||null,
-      customer_name:order.name||null,customer_phone:order.phone||null,note:order.note||null,
-      status:"waiting",total_pkr:order.total,paid:false,
-      gps_verified:!!(order.geo&&order.geo.verified),
-      gps_distance_m:order.geo&&order.geo.distanceM!=null?Math.round(order.geo.distanceM):null,
-      demo_bypass:!!(order.geo&&order.geo.demoBypass),client_ref:DB.clientRef(order)};
+    /* Live schema (verified 2026-12-23): orders has total + items(jsonb) + notes;
+       table/gps/client_ref are packed into notes JSON. No order_items table. */
+    const row={restaurant_id:c.restaurantId,
+      customer_name:order.name||null,customer_phone:order.phone||null,
+      status:"waiting",total:order.total,
+      items:(order.items||[]).map(i=>({name:i.name,qty:i.q,price:i.price,variant:i.variant||null,brand:i.brand||null,note:i.note||null})),
+      notes:DB.metaNotes(order)};
     const inserted=await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify(row)});
     const server=Array.isArray(inserted)?inserted[0]:inserted;
-    if(server&&server.id&&order.items&&order.items.length){
-      await DB.rest("order_items",{method:"POST",headers:{"Prefer":"return=minimal"},
-        body:JSON.stringify(order.items.map(i=>({order_id:server.id,restaurant_id:c.restaurantId,
-          item_name:i.name,qty:i.q,unit_price_pkr:i.price,note:i.note||null,variant:i.variant||null,brand:i.brand||null})))});
+    if(server&&server.id){
       order.serverId=server.id;
       const all=orders().map(o=>o.no===order.no&&o.ts===order.ts?Object.assign({},o,{serverId:server.id}):o);
       saveOrders(all);
@@ -1136,13 +1139,14 @@ const DB={
   async fetchOrders(){
     if(!DB.live)return orders();
     const c=CONFIG.supabase;
-    const rows=await DB.rest("orders?restaurant_id=eq."+c.restaurantId+"&order=created_at.desc&limit=100&select=*,order_items(*)");
-    return (rows||[]).map(r=>({no:parseInt((r.client_ref||"").split("-")[2])||0,serverId:r.id,
-      table:r.table_no!=null?String(r.table_no):"—",name:r.customer_name||"",phone:r.customer_phone||"",
-      note:r.note||"",paid:!!r.paid,payMethod:r.pay_method||"",paidTotal:r.paid_total_pkr||null,
-      items:(r.order_items||[]).map(i=>({name:i.item_name,q:i.qty,price:i.unit_price_pkr})),
-      total:r.total_pkr,status:r.status,geo:{verified:!!r.gps_verified,distanceM:r.gps_distance_m,demoBypass:!!r.demo_bypass},
-      ts:new Date(r.created_at).getTime(),time:new Date(r.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}));
+    const rows=await DB.rest("orders?restaurant_id=eq."+c.restaurantId+"&order=created_at.desc&limit=100&select=*");
+    return (rows||[]).map(r=>{const m=DB.parseNotes(r.notes);
+      return{no:parseInt(((m.client_ref||"").split("-")[2]))||0,serverId:r.id,
+      table:m.table!=null?String(m.table):"—",name:r.customer_name||"",phone:r.customer_phone||"",
+      note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,
+      items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:i.name,q:i.qty||i.q||1,price:i.price,variant:i.variant,brand:i.brand,note:i.note})),
+      total:r.total,status:r.status,geo:m.geo||{verified:false,distanceM:null},
+      ts:new Date(r.created_at).getTime(),time:new Date(r.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}});
   },
   subscribeOrders(cb){
     if(!DB.live)return{mode:"local",unsubscribe(){}};
@@ -1166,10 +1170,8 @@ const DB={
     if(!DB.live)return{ok:true,mode:"local",no,status};
     const local=orders().find(o=>o.no===no);
     if(!local||!local.serverId)return{ok:false,mode:"supabase-no-server-id",no,status};
-    const patch={status};
-    if(extra){ if(extra.paid!=null)patch.paid=extra.paid;
-      if(extra.payMethod)patch.pay_method=extra.payMethod;
-      if(extra.paidTotal!=null){patch.paid_total_pkr=extra.paidTotal;patch.paid_at=new Date().toISOString()} }
+    const merged=Object.assign({},local,extra||{});
+    const patch={status,notes:DB.metaNotes(merged)};
     await DB.rest("orders?id=eq."+local.serverId,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(patch)});
     return{ok:true,mode:"supabase",no,status};
   },
@@ -2035,7 +2037,7 @@ function seedOrders(){
     const [name,cat,price]=SEED_ITEMS[(i*3+j*5+d)%SEED_ITEMS.length];
     const q=1+((i+j)%2);items.push({name,cat,q,price});total+=price*q}
    const ts=now-d*864e5-((count-i)*47%11)*36e5-((i*13)%50)*6e4;
-   out.push({no:no++,table:String(1+(i%8)),name:names[(i+d)%names.length],items,total,
+   const ci=(i+d)%names.length;out.push({no:no++,table:String(1+(i%8)),name:names[ci],phone:"0300-00000"+String(10+ci),items,total,
      status:d===0?(i%5===0?"preparing":i%7===0?"ready":"served"):"served",
      paid:true,ts,time:new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),seed:true});
   }
@@ -2151,6 +2153,40 @@ function renderOwner(){
   `<div class="flavRow"><span class="rank">↓</span>
    <span><b>${esc(name)}</b><small>${q?("× "+q+" · "+rs(rev)):"0 sold "+rangeLabel+" — promote or review"}</small></span>
    <span class="fpct">${itemTotal?Math.round(q/itemTotal*100):0}%</span></div>`).join("");
+ /* customers: new join vs returning (identity = phone, else name) */
+ const custKey=o=>{const ph=String(o.phone||"").replace(/\D/g,"");return ph?"p:"+ph:(o.name?"n:"+o.name.trim().toLowerCase():null)};
+ const allCust=allOwnerOrders().filter(o=>custKey(o)).sort((a,b)=>a.ts-b.ts);
+ const firstSeen={};allCust.forEach(o=>{const k=custKey(o);if(firstSeen[k]==null)firstSeen[k]=o.ts});
+ const [winFrom]=ownerWindow(false);
+ const inWin=list.filter(o=>custKey(o));
+ const seenInWin={},custStats={};
+ inWin.slice().sort((a,b)=>a.ts-b.ts).forEach(o=>{const k=custKey(o);
+   if(!custStats[k])custStats[k]={name:o.name||"Guest",phone:o.phone||"",orders:0,spent:0,first:firstSeen[k],isNew:firstSeen[k]>=winFrom,returning:false};
+   custStats[k].orders++;custStats[k].spent+=(o.paidTotal||o.total);
+   if(firstSeen[k]<winFrom||seenInWin[k])custStats[k].returning=true;
+   seenInWin[k]=true});
+ const custList=Object.values(custStats);
+ const newCust=custList.filter(c=>c.isNew).length;
+ const retCust=custList.filter(c=>c.returning).length;
+ const repeatCust=custList.filter(c=>c.orders>1||c.returning).length;
+ const pctRet=custList.length?Math.round(retCust/custList.length*100):0;
+ const repeatRate=custList.length?Math.round(repeatCust/custList.length*100):0;
+ $("custSub").textContent="By phone (or name) · "+rangeLabel+" · demo sample + real orders on this device / Supabase";
+ $("custWidget").innerHTML=custList.length?`
+  <div class="kpiGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
+   <div class="kpi"><small>Customers</small><b>${custList.length}</b><span class="delta">${rangeLabel}</span></div>
+   <div class="kpi"><small>🆕 New join</small><b>${newCust}</b><span class="delta">first order ${rangeLabel}</span></div>
+   <div class="kpi"><small>↩ Returning</small><b>${retCust}</b><span class="delta">${pctRet}% of customers</span></div>
+   <div class="kpi"><small>Repeat rate</small><b>${repeatRate}%</b><span class="delta">${repeatCust} ordered again</span></div>
+  </div>
+  <div class="fbar" style="height:10px"><i style="width:${pctRet}%"></i></div>
+  <p class="catNote">${pctRet}% returning · ${100-pctRet}% new — ${retCust>=newCust?"loyal base is strong, reward them with stamps.":"many first-timers, stamps + review prompt turn them into regulars."}</p>
+  ${custList.sort((a,b)=>b.orders-a.orders||b.spent-a.spent).slice(0,6).map((c,i)=>`
+   <div class="flavRow"><span class="rank">${i+1}</span>
+    <span><b>${esc(c.name)} ${c.isNew&&!c.returning?'<small style="color:#7ee2a0">· NEW</small>':'<small style="color:var(--gold)">· RETURNING</small>'}</b>
+    <small>${esc(c.phone||"no phone")} · ${c.orders} order(s) ${rangeLabel} · spent ${rs(c.spent)}</small></span>
+    <span class="fpct">${c.orders}×<small>orders</small></span></div>`).join("")}`
+  :`<p class="lede">No named customers in this range yet. Orders with a name/phone in Profile will appear here.</p>`;
  $("recentBody").innerHTML=list.slice(0,10).map(o=>`<tr>
   <td><b>#${o.no}</b><br><small style="color:var(--muted)">Table ${esc(o.table)}${o.seed?" · demo":""}</small></td>
   <td>${esc(o.name||"Guest")}</td>
@@ -2167,10 +2203,10 @@ function dashNav(section,btn){
  if(section==="homepage"){go("hub");return}
  if(section==="team"){go("staff");return}
  if(!ownerOK){toast("Unlock owner dashboard first");$("ownerPin").focus();return}
- const target={overview:"view-owner",orders:"recentCard",categories:"catCard",customers:"recentCard",settings:"accessCard"}[section];
+ const target={overview:"view-owner",orders:"recentCard",categories:"catCard",customers:"customersCard",settings:"accessCard"}[section];
  const el=target&&$(target);
  if(el)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
- if(section==="customers")toast("Customers: see names in Recent Orders (live: Supabase customer list)");
+ if(section==="customers")toast("Customers: new join vs returning, by phone/name");
 }
 function accessURL(kind){return location.origin+location.pathname+"?"+kind+"=1"}
 function copyAccessLink(kind){
