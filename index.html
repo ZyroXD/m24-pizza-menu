@@ -914,14 +914,22 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
    <div class="card ownerLock" id="ownerPinBox">
     <b style="font-size:18px">🔐 Owner access</b>
     <p class="lede" style="font-size:13.5px;margin:8px 0 0">Revenue, orders and which flavours sell — only the owner can open this. Staff PIN does not work here.</p>
-    <label class="fl" for="ownerPin" style="text-align:left">Owner PIN</label>
+    <p class="lede" style="font-size:13px;margin:8px 0 0">Sign in with the owner Supabase account for live revenue/orders. <span id="ownerAuthState"></span></p>
+    <label class="fl" for="ownerEmail" style="text-align:left">Owner email</label>
+    <input id="ownerEmail" type="email" autocomplete="username" placeholder="owner@m24.local">
+    <label class="fl" for="ownerPass" style="text-align:left">Password</label>
+    <input id="ownerPass" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')authUnlock('owner')">
+    <div style="height:12px"></div>
+    <button class="btn gold pressable" onclick="authUnlock('owner')">Sign in — live dashboard</button>
+    <div style="height:18px"></div>
+    <label class="fl" for="ownerPin" style="text-align:left">Or demo PIN (sample data, this device)</label>
     <input id="ownerPin" inputmode="numeric" type="password" placeholder="Owner PIN" onkeydown="if(event.key==='Enter')unlockOwner()">
     <div style="height:14px"></div>
     <button class="btn pressable" onclick="unlockOwner()">Unlock dashboard</button>
-    <p class="lede" style="margin:12px 0 0;font-size:13px">Demo owner PIN: 9999 · Bookmark this page as <b>?owner=1</b> on the owner phone only.</p>
+    <p class="lede" style="margin:12px 0 0;font-size:13px">Demo owner PIN: 9999 (sample data only) · Bookmark this page as <b>?owner=1</b> on the owner phone only.</p>
    </div>
    <div id="ownerArea" style="display:none">
-    <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()">⬇ Export orders CSV</button><button class="pressable" onclick="renderOwner();toast('Dashboard refreshed')">↻ Refresh</button><small id="dashUpdated"></small></div>
+    <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()">⬇ Export orders CSV</button><button class="pressable" onclick="renderOwner();toast('Dashboard refreshed')">↻ Refresh</button><button class="pressable" onclick="authSignOut()">Sign out live</button><small id="dashUpdated"></small></div>
     <div class="kpiGrid" id="ownerKpis"></div>
     <div class="dashMid">
      <div class="dashCard revCard"><h3>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
@@ -960,16 +968,25 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
  <h2 class="title">Kitchen &amp; Cashier</h2>
  <p class="lede">Waiter confirms the guest is here — only then does the order reach the kitchen. Kitchen moves it New → Preparing → Ready, and the guest sees it live on their ticket.</p>
  <div class="card" id="pinBox">
-  <label class="fl" for="pin" style="margin-top:0">Staff PIN</label>
+  <b style="font-size:17px">Live kitchen login</b>
+  <p class="lede" style="font-size:13px;margin:6px 0 0">Sign in with the staff Supabase account to see orders from customer phones. <span id="staffAuthState"></span></p>
+  <label class="fl" for="staffEmail">Staff email</label>
+  <input id="staffEmail" type="email" autocomplete="username" placeholder="staff@m24.local">
+  <label class="fl" for="staffPass">Password</label>
+  <input id="staffPass" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')authUnlock('staff')">
+  <div style="height:12px"></div>
+  <button class="btn gold pressable" onclick="authUnlock('staff')">Sign in — live sync</button>
+  <div style="height:18px"></div>
+  <label class="fl" for="pin" style="margin-top:0">Or demo PIN (this device only)</label>
   <input id="pin" inputmode="numeric" type="password" placeholder="PIN">
   <div style="height:14px"></div>
   <button class="btn pressable" onclick="unlockStaff()">Unlock kitchen</button>
-  <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234 · Direct link: <b>?staff=1</b> — bookmark on kitchen/cashier devices only.</p>
+  <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234 (local orders only, no remote sync) · Direct link: <b>?staff=1</b> — bookmark on kitchen/cashier devices only.</p>
  </div>
  <div id="staffArea" style="display:none">
   <div class="accessCard"><h3>🔑 Kitchen / cashier access</h3>
    <p>Bookmark this page as <code>?staff=1</code> (or <code>#kitchen</code>) on the kitchen tablet and cashier phone, then Add to Home Screen. Customers scanning the table QR never see this link. Owner dashboard is separate: <code>?owner=1</code> with the owner PIN — staff PIN cannot open revenue. Live version: Supabase staff login replaces the demo PIN.</p>
-   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen / cashier link</button></div></div>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen / cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">500</span>m</b>
    <input type="range" id="gpsRadius" min="200" max="500" step="50" value="500" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
    <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m). Location denied = waiter confirms guest, flagged unverified.</p></div>
@@ -1104,7 +1121,35 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
    ============================================================ */
 const DB={
   get live(){const c=CONFIG.supabase;return !!(c.url&&c.anonKey&&c.restaurantId)},
-  headers(extra){const c=CONFIG.supabase;return Object.assign({"apikey":c.anonKey,"Authorization":"Bearer "+c.anonKey,"Content-Type":"application/json"},extra||{})},
+  session(){try{return JSON.parse(localStorage.getItem("m24_auth")||"null")}catch(e){return null}},
+  get authed(){const x=DB.session();return !!(x&&x.access_token)},
+  headers(extra){const c=CONFIG.supabase;const x=DB.session();
+    return Object.assign({"apikey":c.anonKey,"Authorization":"Bearer "+((x&&x.access_token)||c.anonKey),"Content-Type":"application/json"},extra||{})},
+  async signIn(email,password){
+    const c=CONFIG.supabase;
+    const r=await fetch(c.url+"/auth/v1/token?grant_type=password",{method:"POST",
+      headers:{"apikey":c.anonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({email,password})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error_description||d.msg||d.message||("Sign-in failed "+r.status));
+    const sess={access_token:d.access_token,refresh_token:d.refresh_token,
+      expires_at:Date.now()+((d.expires_in||3600)*1000),email:(d.user&&d.user.email)||email};
+    localStorage.setItem("m24_auth",JSON.stringify(sess));return sess;
+  },
+  async refreshSession(){
+    const x=DB.session();if(!x||!x.refresh_token)return null;
+    if(x.expires_at&&x.expires_at>Date.now()+60000)return x;
+    const c=CONFIG.supabase;
+    const r=await fetch(c.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",
+      headers:{"apikey":c.anonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({refresh_token:x.refresh_token})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){localStorage.removeItem("m24_auth");return null}
+    const sess={access_token:d.access_token,refresh_token:d.refresh_token||x.refresh_token,
+      expires_at:Date.now()+((d.expires_in||3600)*1000),email:(d.user&&d.user.email)||x.email};
+    localStorage.setItem("m24_auth",JSON.stringify(sess));return sess;
+  },
+  signOut(){localStorage.removeItem("m24_auth")},
   async rest(path,opts){
     const c=CONFIG.supabase;
     const r=await fetch(c.url+"/rest/v1/"+path,Object.assign({headers:DB.headers(opts&&opts.headers)},opts||{}));
@@ -1127,17 +1172,15 @@ const DB={
       status:"waiting",total:order.total,
       items:(order.items||[]).map(i=>({name:i.name,qty:i.q,price:i.price,variant:i.variant||null,brand:i.brand||null,note:i.note||null})),
       notes:DB.metaNotes(order)};
-    const inserted=await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify(row)});
-    const server=Array.isArray(inserted)?inserted[0]:inserted;
-    if(server&&server.id){
-      order.serverId=server.id;
-      const all=orders().map(o=>o.no===order.no&&o.ts===order.ts?Object.assign({},o,{serverId:server.id}):o);
-      saveOrders(all);
-    }
-    return{ok:true,mode:"supabase",order,server};
+    /* return=minimal: anon may INSERT but not SELECT, so asking for the
+       inserted row back violates RLS (verified 2026-12-23). Signed-in
+       staff/owner fetch the row (with id) by polling. */
+    await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify(row)});
+    return{ok:true,mode:"supabase",order};
   },
   async fetchOrders(){
     if(!DB.live)return orders();
+    await DB.refreshSession().catch(()=>null);
     const c=CONFIG.supabase;
     const rows=await DB.rest("orders?restaurant_id=eq."+c.restaurantId+"&order=created_at.desc&limit=100&select=*");
     return (rows||[]).map(r=>{const m=DB.parseNotes(r.notes);
@@ -1668,6 +1711,30 @@ function exportOwnerCSV(){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="m24-orders.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Orders CSV downloaded")}
  /* ---------- Staff / Kitchen board ---------- */
 let staffOK=false;
+function authStateText(){const x=DB.session();return x&&x.access_token?("Signed in as "+x.email+"."):"Not signed in."}
+function paintAuthState(){const a=$("staffAuthState"),b=$("ownerAuthState");
+ if(a)a.textContent=authStateText();if(b)b.textContent=authStateText()}
+async function authUnlock(kind){
+ const email=$(kind==="owner"?"ownerEmail":"staffEmail").value.trim();
+ const pass=$(kind==="owner"?"ownerPass":"staffPass").value;
+ if(!email||!pass){toast("Enter email and password");return}
+ try{
+  await DB.signIn(email,pass);
+  $(kind==="owner"?"ownerPass":"staffPass").value="";
+  paintAuthState();
+  if(kind==="owner"){ownerOK=true;$("ownerPinBox").style.display="none";$("ownerArea").style.display="block";renderOwner()}
+  else{staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";renderStaff(true)}
+  toast("Signed in — live sync on");
+  try{const remote=await DB.fetchOrders();
+   const local=orders();const byServer={};local.forEach(o=>{if(o.serverId)byServer[o.serverId]=o});
+   const merged=remote.map(o=>Object.assign({},byServer[o.serverId]||{},o));
+   local.filter(o=>!o.serverId&&!remote.some(r=>r.no===o.no&&Math.abs(r.ts-o.ts)<120000)).forEach(o=>merged.push(o));
+   merged.sort((a,b)=>b.ts-a.ts);saveOrders(merged);
+   if(staffOK)renderStaff(true);if(ownerOK)renderOwner();
+  }catch(e){toast("Signed in, but orders fetch failed: "+e.message)}
+ }catch(e){toast(e.message||"Sign-in failed")}
+}
+function authSignOut(){DB.signOut();paintAuthState();toast("Signed out of live sync")}
 function unlockStaff(){
  if($("pin").value.trim()===STAFF_PIN){staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";renderStaff();toast("Kitchen unlocked 👨‍🍳")}
  else{toast("Wrong PIN");$("pin").animate&&$("pin").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
@@ -2228,7 +2295,7 @@ const _su=$("staffUrl"),_ou=$("ownerUrl");
 if(_su)_su.textContent=accessURL("staff");
 if(_ou)_ou.textContent=accessURL("owner");
 
-syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();
+paintAuthState();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();
 
 /* ---------- v8 transitions: button progress / search expand / pill glide ---------- */
 function btnProgress(btn,label){if(!btn)return;
