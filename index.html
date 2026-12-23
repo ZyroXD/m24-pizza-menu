@@ -995,7 +995,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
     <p class="lede" style="margin:12px 0 0;font-size:13px">Demo owner PIN: 9999 (sample data only) · Bookmark this page as <b>?owner=1</b> on the owner phone only.</p>
    </div>
    <div id="ownerArea" style="display:none">
-    <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()">⬇ Export orders CSV</button><button class="pressable" onclick="renderOwner(true);toast('Dashboard refreshed')">↻ Refresh</button><button class="pressable" onclick="authSignOut()">Sign out live</button><small id="dashUpdated"></small></div>
+    <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()">⬇ Export orders CSV</button><button class="pressable" onclick="refreshOwner()">↻ Refresh</button><button class="pressable" onclick="authSignOut()">Sign out live</button><small id="dashUpdated"></small></div>
     <div class="kpiGrid" id="ownerKpis"></div>
     <div class="dashMid">
      <div class="dashCard revCard"><h3>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
@@ -1211,6 +1211,50 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ============================================================
+   RATE LIMITER (client layer)
+   Login/PIN: 5 fails -> lockout 30s, doubling each lockout
+   (30s,1m,2m,4m,8m, max 15m). Success clears the counter.
+   Orders: 15s gap + max 4 per 10 min per device/table.
+   Dashboard manual refresh: max 1 per 5s.
+   NOTE: client limits stop casual guessing/spam on this device;
+   real enforcement is server-side: Supabase Auth rate limits
+   (Dashboard > Auth > Rate Limits) + RLS + the order trigger
+   in supabase/rate-limits.sql. Clearing site data resets the
+   client counter, which is why the server layer matters.
+   ============================================================ */
+const RATE={
+ _all(){return store.get("m24_rate",{})},
+ _save(a){store.set("m24_rate",a)},
+ _e(a,k){return a[k]||(a[k]={fails:0,level:0,lockUntil:0,hits:[]})},
+ waitSec(k){const e=this._all()[k];if(!e||!e.lockUntil)return 0;
+   return Math.max(0,Math.ceil((e.lockUntil-Date.now())/1000))},
+ locked(k,label){const w=this.waitSec(k);if(!w)return false;
+   toast("Too many attempts — "+label+" locked. Try again in "+(w>=60?Math.ceil(w/60)+" min":w+" sec"));return true},
+ fail(k,label,retryAfterSec){const a=this._all(),e=this._e(a,k);e.fails=(e.fails||0)+1;
+   let msg="";
+   if(retryAfterSec>0){e.lockUntil=Date.now()+retryAfterSec*1000;e.fails=0;e.level=(e.level||0)+1;
+     msg="Server rate limit — wait "+retryAfterSec+" sec"}
+   else if(e.fails>=5){const secs=Math.min(900,30*Math.pow(2,e.level||0));
+     e.lockUntil=Date.now()+secs*1000;e.level=(e.level||0)+1;e.fails=0;
+     msg="Too many wrong attempts — "+label+" locked for "+(secs>=60?(secs/60)+" min":secs+" sec")}
+   else msg="Wrong "+label+" ("+e.fails+"/5 attempts)";
+   this._save(a);return msg},
+ success(k){const a=this._all();if(a[k]){delete a[k];this._save(a)}},
+ /* sliding-window hit limit; returns wait seconds or 0 */
+ hitWait(k,limit,windowMs,minGapMs){const a=this._all(),e=this._e(a,k),now=Date.now();
+   e.hits=(e.hits||[]).filter(t=>now-t<windowMs);
+   let wait=0;
+   if(minGapMs&&e.hits.length)wait=Math.max(wait,Math.ceil((e.hits[e.hits.length-1]+minGapMs-now)/1000));
+   if(e.hits.length>=limit)wait=Math.max(wait,Math.ceil((e.hits[0]+windowMs-now)/1000));
+   this._save(a);return Math.max(0,wait)},
+ record(k){const a=this._all(),e=this._e(a,k);e.hits=[...(e.hits||[]),Date.now()].slice(-20);this._save(a)}
+};
+function orderRateWait(){return Math.max(
+  RATE.hitWait("order:device",4,600000,15000),
+  RATE.hitWait("order:table:"+(TABLE||"none"),6,600000,0))}
+function orderRateBlocked(){const w=orderRateWait();if(!w)return false;
+  toast("Please wait "+(w>=60?Math.ceil(w/60)+" min":w+" sec")+" before placing another order");return true}
+/* ============================================================
    DB ADAPTER — single doorway for all order data.
    Demo (CONFIG.supabase empty): everything falls back to
    localStorage, exactly as before. Morning TODO: create tables
@@ -1232,7 +1276,8 @@ const DB={
       headers:{"apikey":c.anonKey,"Content-Type":"application/json"},
       body:JSON.stringify({email,password})});
     const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.error_description||d.msg||d.message||("Sign-in failed "+r.status));
+    if(!r.ok){const e=new Error(r.status===429?"Too many sign-in attempts — server rate limit":(d.error_description||d.msg||d.message||("Sign-in failed "+r.status)));
+      e.status=r.status;e.retryAfter=+r.headers.get("retry-after")||0;throw e}
     const sess={access_token:d.access_token,refresh_token:d.refresh_token,
       expires_at:Date.now()+((d.expires_in||3600)*1000),email:(d.user&&d.user.email)||email};
     localStorage.setItem("m24_auth",JSON.stringify(sess));return sess;
@@ -1255,7 +1300,8 @@ const DB={
     const c=CONFIG.supabase;
     const r=await fetch(c.url+"/rest/v1/"+path,Object.assign({headers:DB.headers(opts&&opts.headers)},opts||{}));
     const t=await r.text(); let data=null; try{data=t?JSON.parse(t):null}catch(e){data=t}
-    if(!r.ok) throw new Error("Supabase "+r.status+": "+(data&&data.message||t));
+    if(!r.ok){const e=new Error(r.status===429?"Rate limited by server — slowing down":("Supabase "+r.status+": "+(data&&data.message||t)));
+      e.status=r.status;e.retryAfter=+r.headers.get("retry-after")||0;throw e}
     return data;
   },
   clientRef(order){return "m24-"+order.ts+"-"+order.no+"-"+order.table},
@@ -1337,9 +1383,10 @@ const DB={
   },
   subscribeOrders(cb){
     if(!DB.live)return{mode:"local",unsubscribe(){}};
-    let stopped=false,lastSig="";
+    let stopped=false,lastSig="",delay=2500,fails=0;
     const tick=async()=>{ if(stopped)return;
-      try{ const remote=await DB.fetchOrders();
+      if(document.hidden){setTimeout(tick,10000);return}
+      try{ const remote=await DB.fetchOrders();fails=0;delay=DB.authed?2500:15000;
         const sig=JSON.stringify(remote.map(o=>[o.serverId,o.status,o.paid,o.total,o.payment,o.billReadyAt]));
         if(sig!==lastSig){ lastSig=sig;
           const local=orders(); const byServer={}; local.forEach(o=>{if(o.serverId)byServer[o.serverId]=o});
@@ -1347,8 +1394,9 @@ const DB={
           local.filter(o=>!o.serverId).forEach(o=>merged.push(o));
           merged.sort((a,b)=>b.ts-a.ts); saveOrders(merged); cb(merged);
         }
-      }catch(e){ /* anon RLS may block reads until staff Auth login; keep local */ }
-      if(!stopped) setTimeout(tick,2500);
+      }catch(e){ /* 429/5xx/network: exponential backoff 5s->60s, honour Retry-After */
+        fails++;delay=Math.min(60000,Math.max(e.retryAfter?e.retryAfter*1000:0,2500*Math.pow(2,fails))) }
+      if(!stopped) setTimeout(tick,delay);
     };
     tick();
     return{mode:"supabase-polling",unsubscribe(){stopped=true}};
@@ -1606,7 +1654,10 @@ function applyDbPrices(data){
     try{localStorage.setItem("m24_prices_cache",JSON.stringify({ts:Date.now(),data}))}catch(e){}}
   return n; /* 0 = DB prices already on screen: caller must not re-render (was flickering menu/photos) */
 }
-async function refreshPrices(){
+let _pricesAt=0;
+async function refreshPrices(force){
+  if(!force&&Date.now()-_pricesAt<20000)return; /* API throttle: max 1 price fetch / 20s */
+  _pricesAt=Date.now();
   /* cached DB prices first (fast), then fresh fetch; offline = local fallback.
      Re-render only when a price/row actually changed. */
   const paint=()=>{renderPopular();if(menuRendered)renderMenu();renderCart();updateCartBar();
@@ -1805,6 +1856,7 @@ function gpsBlock(title,msg,allowFallback){
  openSheet("gpsSheet")}
 function placeOrder(){
  if(!cartCount()){toast("Cart is empty");return}
+ if(orderRateBlocked())return;
  const radius=gpsRadius();
  if(!navigator.geolocation){
   gpsBlock("📍 Location unavailable",
@@ -1824,16 +1876,18 @@ function placeOrder(){
  },{enableHighAccuracy:true,timeout:9000,maximumAge:30000});
 }
 function gpsDemoBypass(){
+ if(RATE.locked("pin:gps","staff PIN"))return;
  const pin=($("gpsPin").value||"").trim();
- if(pin!==STAFF_PIN){toast("Wrong staff PIN");
+ if(pin!==STAFF_PIN){toast(RATE.fail("pin:gps","staff PIN"));
   const el=$("gpsPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320});return}
- $("gpsPin").value="";closeSheet("gpsSheet");
+ RATE.success("pin:gps");$("gpsPin").value="";closeSheet("gpsSheet");
  placeOrderConfirmed({verified:false,distanceM:null,demoBypass:true,reason:"staff-demo"});
  toast("Demo bypass used — order flagged as demo");
 }
 let _placing=false;
 function placeOrderConfirmed(geo){
  if(!cartCount()){toast("Cart is empty");return}
+ if(orderRateBlocked())return;
  if(_placing)return;_placing=true;
  const btn=$("placeOrderBtn");
  if(btn&&!reduced){btnProgress(btn,"Placing order…");
@@ -1850,6 +1904,7 @@ async function doPlaceOrderConfirmed(geo){
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
+ RATE.record("order:device");RATE.record("order:table:"+(TABLE||"none"));
  const all=orders();all.unshift(order);saveOrders(all);store.set("m24_next_no",no+1);
  DB.createOrder(order).catch(()=>{}); /* demo: local fallback; live: Supabase insert */
  myOrderNo=no;store.set("m24_my_order",no);
@@ -1928,8 +1983,10 @@ async function authUnlock(kind){
  const email=$(kind==="owner"?"ownerEmail":kind==="cashier"?"cashierEmail":"staffEmail").value.trim();
  const pass=$(kind==="owner"?"ownerPass":kind==="cashier"?"cashierPass":"staffPass").value;
  if(!email||!pass){toast("Enter email and password");return}
+ const rk="auth:"+kind+":"+email.toLowerCase();
+ if(RATE.locked(rk,"sign-in"))return;
  try{
-  await DB.signIn(email,pass);
+  await DB.signIn(email,pass);RATE.success(rk);
   $(kind==="owner"?"ownerPass":kind==="cashier"?"cashierPass":"staffPass").value="";
   paintAuthState();
   if(kind==="owner"){ownerOK=true;$("ownerPinBox").style.display="none";$("ownerArea").style.display="block";renderOwner()}
@@ -1944,16 +2001,18 @@ async function authUnlock(kind){
    merged.sort((a,b)=>b.ts-a.ts);saveOrders(merged);
    if(staffOK){renderStaff(true);renderCashier()}if(ownerOK)renderOwner();
   }catch(e){toast("Signed in, but orders fetch failed: "+e.message)}
- }catch(e){toast(e.message||"Sign-in failed")}
+ }catch(e){toast(RATE.fail(rk,"sign-in",e.retryAfter||0)+" — "+(e.message||"Sign-in failed"))}
 }
 function authSignOut(){DB.signOut();paintAuthState();toast("Signed out of live sync")}
 function unlockCashier(){
- if($("cashierPin").value.trim()===STAFF_PIN){staffOK=true;$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";$("pinBox").style.display="none";$("staffArea").style.display="block";renderCashier();toast("Cashier unlocked 🧾")}
- else{toast("Wrong PIN");const el=$("cashierPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
+ if(RATE.locked("pin:staff","staff PIN"))return;
+ if($("cashierPin").value.trim()===STAFF_PIN){RATE.success("pin:staff");staffOK=true;$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";$("pinBox").style.display="none";$("staffArea").style.display="block";renderCashier();toast("Cashier unlocked 🧾")}
+ else{toast(RATE.fail("pin:staff","staff PIN"));const el=$("cashierPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
 function unlockStaff(){
- if($("pin").value.trim()===STAFF_PIN){staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";renderStaff();toast("Kitchen unlocked 👨‍🍳")}
- else{toast("Wrong PIN");$("pin").animate&&$("pin").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
+ if(RATE.locked("pin:staff","staff PIN"))return;
+ if($("pin").value.trim()===STAFF_PIN){RATE.success("pin:staff");staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";renderStaff();toast("Kitchen unlocked 👨‍🍳")}
+ else{toast(RATE.fail("pin:staff","staff PIN"));$("pin").animate&&$("pin").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
 function orderCard(o,btnHTML){
  return `<div class="order"><div class="head"><div class="no">#${o.no}</div>
@@ -2669,10 +2728,11 @@ function addDetail(btn){
 /* ---------- Owner dashboard (demo; live = Supabase) ---------- */
 let ownerOK=false,ownerRange="today";
 function unlockOwner(){
- if($("ownerPin").value.trim()===OWNER_PIN){ownerOK=true;
+ if(RATE.locked("pin:owner","owner PIN"))return;
+ if($("ownerPin").value.trim()===OWNER_PIN){RATE.success("pin:owner");ownerOK=true;
   $("ownerPinBox").style.display="none";$("ownerArea").style.display="block";
   renderOwner();toast("Owner dashboard unlocked")}
- else{toast("Wrong owner PIN");
+ else{toast(RATE.fail("pin:owner","owner PIN"));
   const el=$("ownerPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
 let _priceEdSig="";
@@ -2704,11 +2764,15 @@ async function savePrice(name,btn){
    patch.price=Math.max(0,Math.round(+inp.value||0))}
  try{if(btn)btnProgress(btn,"Saving…");
   await DB.updatePrice(row.table,row.id,patch);
-  await refreshPrices();
+  await refreshPrices(true);
   if(btn)btnSuccess(btn,"Saved ✓");setTimeout(()=>btn&&btnRestore(btn),900);
   toast(name+" price saved to database ✓");
  }catch(e){if(btn)btnRestore(btn);toast("Save failed: "+e.message+" (owner login required)")}
 }
+let _dashRefreshAt=0;
+function refreshOwner(){const w=5-Math.floor((Date.now()-_dashRefreshAt)/1000);
+ if(Date.now()-_dashRefreshAt<5000){toast("Dashboard refresh limited — wait "+w+" sec");return}
+ _dashRefreshAt=Date.now();renderOwner(true);toast("Dashboard refreshed")}
 function lockOwner(){ownerOK=false;$("ownerPin").value="";
  $("ownerArea").style.display="none";$("ownerPinBox").style.display="block";toast("Dashboard locked")}
 function setOwnerRange(r){ownerRange=r;
