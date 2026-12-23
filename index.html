@@ -1044,6 +1044,30 @@ button .ico,h2 .ico,h3 .ico,b .ico{margin-right:.35em}
 .savedSession b{display:block;font-size:15px}.savedSession small{display:block;color:var(--muted);margin:3px 0 12px;word-break:break-all}
 .savedSession .row{display:flex;gap:10px;flex-wrap:wrap}.savedSession .btn{flex:1;min-width:140px}
 .staffNav img{width:34px;height:34px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px}
+
+/* final14 branches + New Year */
+.branchBar{display:flex;gap:8px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
+.branchBar .blab{font-weight:900;color:var(--gold);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.branchBar button{flex:1;min-width:140px;padding:12px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cream,#F2D7AD);font-weight:800;cursor:pointer}
+.branchBar button.on{background:var(--red,#D83030);color:#fff;border-color:transparent}
+.branchTag{display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(222,153,78,.18);border:1px solid rgba(222,153,78,.5);color:var(--gold);font-weight:900;font-size:12px}
+.nyBanner{margin:14px 0;padding:18px;border-radius:20px;background:linear-gradient(135deg,#3C1518,#7a1020 55%,#DE994E);border:1px solid rgba(222,153,78,.65);color:#fff;overflow:hidden;position:relative}
+.nyBanner h2{margin:4px 0 6px;font-size:clamp(24px,6vw,38px);line-height:1.05}
+.nyBanner p{margin:0;color:rgba(255,255,255,.88);font-weight:600}
+.nyCount{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.nyCount span{min-width:64px;text-align:center;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:9px 6px}
+.nyCount b{display:block;font-size:24px}.nyCount small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.nyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.nyCard{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:13px}
+.nyCard b{display:block}.nyCard small{color:rgba(255,255,255,.82);line-height:1.45;display:block;margin:5px 0}
+.nyCard .nyPrice{font-size:20px;font-weight:950;color:var(--gold)}
+.nyCard button{width:100%;margin-top:9px;padding:11px;border:0;border-radius:12px;background:#fff;color:#7a1020;font-weight:950;cursor:pointer}
+.ownerBranchRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ownerBranchRow button{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font-weight:900;cursor:pointer}
+.ownerBranchRow button.on{background:var(--red,#D83030);color:#fff}
+.branchLinks{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.branchLinks button{padding:12px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font-weight:850;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+@media(max-width:430px){.nyCount span{min-width:58px;flex:1}.branchBar button{min-width:120px}}
 </style></head><body>
 <div class="wrap">
 <div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
@@ -1063,7 +1087,8 @@ button .ico,h2 .ico,h3 .ico,b .ico{margin-right:.35em}
  <div class="dots" id="dots"></div><div class="progress" id="slideProg"></div>
 </header>
 
- <div class="trustStrip" aria-label="M24 offers and info"><span>🕑 Open till <b>2 AM</b></span><span>🎁 Winter Deals from <b>Rs 599</b></span><span>🛵 Free delivery <b>3 km</b> · min Rs 800</span><span>🎟️ 8 stamps = <b>free small pizza</b></span><span>📍 Gulshanabad · Scheme 3</span></div>
+ <div id="branchBar"></div><section class="nyBanner" id="nyBanner" aria-label="New Year deals"></section>
+  <div class="trustStrip" aria-label="M24 offers and info"><span>🕑 Open till <b>2 AM</b></span><span>🎁 Winter Deals from <b>Rs 599</b></span><span>🛵 Free delivery <b>3 km</b> · min Rs 800</span><span>🎟️ 8 stamps = <b>free small pizza</b></span><span>📍 Gulshanabad · Scheme 3</span></div>
  <div class="nearbyCard rise"><b>📍 Near M24? Get deal alerts</b><p id="nearbyStatus">Opt in once: while this page/app stays open, we watch for you returning within 500m of M24 and show new-deal alerts. Browsers cannot geofence reliably when the page is fully closed — that needs an installed app/push service.</p><button class="btn gold pressable" id="nearbyBtn" onclick="enableNearbyDeals()">Enable nearby deal alerts</button></div>
  <div class="cats" id="catTiles"></div>
 
@@ -1500,6 +1525,21 @@ const CONFIG={
 /* ====================== */
 const params=new URLSearchParams(location.search);
 const TABLE=(params.get("table")||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,6);
+/* final14: two branches, one system. branch=gulshanabad|scheme3 (aliases 1|2).
+   Orders carry branch in notes JSON; kitchen/cashier filter to their branch,
+   owner can view All / each branch. Same menu/prices database for demo. */
+const BRANCHES={
+ gulshanabad:{id:"gulshanabad",name:"Gulshanabad",label:"Branch 1 · Gulshanabad",addr:"Shop #3 Mehboob Plaza, Sector 2, Gulshanabad",phone:"0315-2582709",lat:33.538783,lng:73.065928},
+ scheme3:{id:"scheme3",name:"Scheme 3",label:"Branch 2 · Scheme 3",addr:"Street 26, Opposite Jan Shadi Hall, Nayyar Colony, Scheme 3",phone:"0327-9841073",lat:null,lng:null}};
+const _bp=(params.get("branch")||"").toLowerCase();
+const BRANCH=_bp==="scheme3"||_bp==="2"||_bp==="scheme-3"?"scheme3":"gulshanabad";
+const BR=BRANCHES[BRANCH];
+function branchName(id){return (BRANCHES[id]||BRANCHES.gulshanabad).name}
+function orderBranch(o){return o&&o.branch==="scheme3"?"scheme3":"gulshanabad"}
+function setBranch(id){const u=new URL(location.href);u.searchParams.set("branch",id);u.searchParams.set("v",APP_VERSION);location.href=u.toString()}
+function branchURL(kind,branch,table){const u=new URL(location.origin+location.pathname);
+ if(kind==="customer"){u.searchParams.set("table",table||TABLE||"1")}else{u.searchParams.set(kind,"1")}
+ u.searchParams.set("branch",branch||BRANCH);u.searchParams.set("v",APP_VERSION);return u.toString()}
 const $=id=>document.getElementById(id);
 const rs=n=>"Rs "+n.toLocaleString("en-PK");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1511,7 +1551,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final12";
+const APP_VERSION="final14";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -1892,7 +1932,7 @@ const DB={
     return data;
   },
   clientRef(order){return orderClientRef(order)||("m24-"+order.ts+"-"+order.no+"-"+order.table)},
-  metaNotes(order){return JSON.stringify({m24:1,table:order.table,note:order.note||"",client_ref:DB.clientRef(order),
+  metaNotes(order){return JSON.stringify({m24:1,branch:orderBranch(order),table:order.table,note:order.note||"",client_ref:DB.clientRef(order),
     paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,payment:order.payment||null,billReadyAt:order.billReadyAt||null,servedAt:order.servedAt||null,waiterCalledAt:order.waiterCalledAt||null,waiterAckAt:order.waiterAckAt||null,billRequestedAt:order.billRequestedAt||null,billAckAt:order.billAckAt||null,marketing:order.marketing||null,thankYou:order.thankYou||null,
     type:order.type||"table",address:order.address||"",landmark:order.landmark||"",geo:order.geo||{verified:false,distanceM:null}})},
   parseNotes(txt){try{const m=JSON.parse(txt||"");return m&&m.m24?m:{note:txt||""}}catch(e){return{note:txt||""}}},
@@ -2004,7 +2044,7 @@ const DB={
     const rows=await DB.rest("orders?restaurant_id=eq."+c.restaurantId+"&order=created_at.desc&limit=100&select=*");
     return (rows||[]).map(r=>{const m=DB.parseNotes(r.notes);
       return{no:parseInt(((m.client_ref||"").split("-")[2]))||0,serverId:r.id,clientRef:m.client_ref||"",
-      table:m.table!=null?String(m.table):"—",name:r.customer_name||"",phone:r.customer_phone||"",
+      table:m.table!=null?String(m.table):"—",branch:m.branch==="scheme3"?"scheme3":"gulshanabad",name:r.customer_name||"",phone:r.customer_phone||"",
       note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,payment:m.payment||null,billReadyAt:m.billReadyAt||null,servedAt:m.servedAt||null,waiterCalledAt:m.waiterCalledAt||null,waiterAckAt:m.waiterAckAt||null,billRequestedAt:m.billRequestedAt||null,billAckAt:m.billAckAt||null,marketing:m.marketing||null,thankYou:m.thankYou||null,
       type:m.type||"table",address:m.address||"",landmark:m.landmark||"",items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:i.name,q:i.qty||i.q||1,price:i.price,variant:i.variant,brand:i.brand,note:i.note})),
       total:r.total,status:r.status,geo:m.geo||{verified:false,distanceM:null},
@@ -2219,6 +2259,11 @@ async function copyWifi(){
 const PIZZA_SIZES=[["Small 7\"",0],["Medium 10\"",1],["Large 13\"",2],["XL 15\"",3]];
 const pz=(name,desc,prices,hot,imgk)=>[name,desc,prices[1],hot||0,imgk||"pizza",PIZZA_SIZES.map(([l,i])=>[l,prices[i]])];
 const MENU=[
+{id:"newyear",title:"New Year Deals",sub:"Time-limited · placeholder prices, owner can edit in dashboard",items:[
+ ["New Year Deal 1 · Couple","1 Medium Pizza + 2 Zinger Burgers + 500ml Drink",1499,1,"deal"],
+ ["New Year Deal 2 · Family Night","1 Large Pizza + 1 Alfredo Pasta + 6 Wings + 1.5L Drink",2499,1,"platter"],
+ ["New Year Deal 3 · Party Pack","2 Large Pizza + 2 Large Fries + 2 x 1.5L Drinks",2999,1,"supreme"],
+ ["New Year Deal 4 · Student Night","1 Zinger + Loaded Fries (Small) + Regular Drink",699,0,"burger"]]},
 {id:"deals",title:"Winter Deals",sub:"Current deals · Hot & fresh",items:[
  ["Special Deal of the Day","1 Large Pizza + 2 Zinger Burgers + 1.5L drink",1999,1,"deal"],
  ["Deal 101 · Student","Loaded Fries (Small) + 4 Pc Wings + Regular Drink",599,1,"loaded"],
@@ -2280,6 +2325,7 @@ function rebuildFlat(){FLAT={};MENU.forEach(c=>c.items.forEach(it=>{FLAT[it[0]]=
  (it[5]||[]).forEach(([l,p])=>FLAT[it[0]+" ("+l+")"]=p)}))}
 MENU.forEach(c=>c.items.forEach(it=>{CATOF[it[0]]=c.id;IMGOF[it[0]]=it[4]}));
 rebuildFlat();
+try{const _ny=store.get("m24_ny_prices",{});MENU[0].items.forEach(it=>{if(_ny[it[0]]>0)it[2]=_ny[it[0]]});rebuildFlat()}catch(e){}
 /* DB price override: name -> {table,id} for owner editor */
 let PRICE_ROWS={},pricesFromDb=false;
 function applyDbPrices(data){
@@ -2856,7 +2902,7 @@ async function doPlaceOrderConfirmed(geo,opts){
   table:isDelivery?("Delivery #"+no):(TABLE||"—"),
   name:opts.name||$("custName").value.trim()||prof.name||"",
   phone:opts.phone||prof.phone||"",address:opts.address||"",landmark:opts.landmark||"",
-  note:$("custNote").value.trim(),paid:false,payMethod:"",payment:{state:"unpaid"},billReadyAt:null,servedAt:null,
+  branch:BRANCH,note:$("custNote").value.trim(),paid:false,payMethod:"",payment:{state:"unpaid"},billReadyAt:null,servedAt:null,
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
@@ -2907,7 +2953,7 @@ function trackerHTML(o){
 function ticketHTML(o){
  const ok=o.status!=="waiting";
  return `<div class="ticket"><div class="head"><div class="no">#${o.no}</div>
-  <div class="meta">${o.type==="delivery"?"🛵 Delivery order":"Table "+esc(o.table)+" · QR order"}${o.name?"<br>"+esc(o.name):""}${o.type==="delivery"&&o.address?"<br>"+esc(o.address)+(o.landmark?" · "+esc(o.landmark):"")+"<br>"+esc(o.phone||""):""}<br>${o.time}</div></div>`+
+  <div class="meta"><span class="branchTag">${esc(branchName(orderBranch(o)))}</span> ${o.type==="delivery"?"🛵 Delivery order":"Table "+esc(o.table)+" · QR order"}${o.name?"<br>"+esc(o.name):""}${o.type==="delivery"&&o.address?"<br>"+esc(o.address)+(o.landmark?" · "+esc(o.landmark):"")+"<br>"+esc(o.phone||""):""}<br>${o.time}</div></div>`+
   o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q} · ${rs(i.price*i.q)}</span></div>`).join("")+
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
@@ -3097,7 +3143,7 @@ function orderCard(o,btnHTML){
 let _staffSig="";
 function renderStaff(force){
  if(!staffOK)return;
- const all=orders();
+ const all=orders().filter(o=>orderBranch(o)===BRANCH);
  const sig=JSON.stringify(all.map(o=>[o.serverId,o.clientRef,o.no,o.table,o.type,o.address,o.phone,o.name,o.status,o.paid,o.total,o.time,o.note,o.items,o.geo,o.payment,o.billReadyAt,o.waiterCalledAt,o.waiterAckAt,o.billRequestedAt,o.billAckAt]));
  if(!force&&sig===_staffSig)return;_staffSig=sig;
  const waiting=all.filter(o=>o.status==="waiting");
@@ -3118,7 +3164,7 @@ function renderStaff(force){
 const payDraft={};
 let _cashierPrimed=false;const _cashierSeenReady=new Set(),_cashierFlash=new Set();
 function billKey(t){return String(t)}
-function tableOrders(t){return orders().filter(o=>String(o.table)===String(t)&&!o.paid&&o.status!=="cancelled")}
+function tableOrders(t){return orders().filter(o=>orderBranch(o)===BRANCH&&String(o.table)===String(t)&&!o.paid&&o.status!=="cancelled")}
 function billReadyInfo(list){
  const served=list.filter(o=>o.status==="served");
  const readyAt=Math.max(0,...list.map(o=>o.billReadyAt||o.servedAt||0));
@@ -3343,7 +3389,7 @@ document.addEventListener("focusout",e=>{
   setTimeout(()=>{if(_cashierPending)renderCashier()},60)});
 function renderCashier(force){
  renderThankYouQueue();
- const all=orders().filter(o=>!o.paid);
+ const all=orders().filter(o=>!o.paid&&orderBranch(o)===BRANCH);
  const byTable={};all.forEach(o=>{(byTable[o.table]=byTable[o.table]||[]).push(o)});
  const tables=Object.keys(byTable).sort((a,b)=>{
    const ra=billReadyInfo(byTable[a]).ready?0:1,rb=billReadyInfo(byTable[b]).ready?0:1;
@@ -3631,7 +3677,7 @@ const SLIDES=[
 let slideIdx=0,slideTimer=null;
 $("slides").innerHTML=SLIDES.map((sl,i)=>`<div class="slide${i?"":" active"}">
  <p class="kick">${sl.kick}</p><h1>${sl.h}</h1><p class="sub">${sl.sub}</p>
- <p class="branch">Gulshanabad branch${TABLE?" · Table "+esc(TABLE):""} · Free delivery within 3 km · Min order Rs 800</p>
+ <p class="branch">${esc(BR.label)}${TABLE?" · Table "+esc(TABLE):""} · Free delivery within 3 km · Min order Rs 800</p>
  <button class="cta pressable" onclick="${sl.act}">${sl.cta} <span class="arr">→</span></button>
  <div class="art">${photo(sl.img,sl.kick,i===0)}</div></div>`).join("");
 $("dots").innerHTML=SLIDES.map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i?"":"on"}" onclick="showSlide(${i},true)"></button>`).join("");
@@ -3880,17 +3926,34 @@ function renderPriceEditor(){
    const vars=(it[5]||[]).map((v,vi)=>{const dk=it[0]+"|"+vi;return '<label class="priceVar">'+esc(v[0])+' <input type="number" min="0" step="1" inputmode="numeric" value="'+esc(_priceDrafts[dk]!=null?_priceDrafts[dk]:v[1])+'" data-price-var="'+esc(it[0])+'" data-vi="'+vi+'" oninput="priceDraft(\''+esc(dk).replace(/'/g,"\\'")+'\',this.value)" '+(isOwner&&row?"":"disabled")+'></label>'}).join("");
    return '<div class="priceEditRow" data-price-name="'+esc(it[0].toLowerCase())+'"><span class="priceName">'+esc(it[0])+(row?"":" <small>(not in DB)</small>")+'</span>'
     +'<span class="priceVars">'+(it[5]?vars:'<label class="priceVar">Rs <input type="number" min="0" step="1" inputmode="numeric" value="'+esc(_priceDrafts[it[0]+"|base"]!=null?_priceDrafts[it[0]+"|base"]:it[2])+'" data-price-base="'+esc(it[0])+'" oninput="priceDraft(\''+esc(it[0]).replace(/'/g,"\\'")+'|base\',this.value)" '+(isOwner&&row?"":"disabled")+'></label>')+'</span>'
-    +(row?'<button class="pressable priceSave" '+(isOwner?"":"disabled title=\"Sign in as owner to save\"")+' onclick="savePrice(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Save</button>':"")+'</div>'}).join("")).join("");
+    +((row||c.id==="newyear")?'<button class="pressable priceSave" '+(isOwner?"":"disabled title=\"Sign in as owner to save\"")+' onclick="savePrice(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Save</button>':"")+'</div>'}).join("")).join("");
  if(_priceSearch)filterPriceRows(_priceSearch);
 }
 async function savePrice(name,btn){
  if(btn)btnProgress(btn,"Saving…");
+ if(name.startsWith("New Year Deal")&&!PRICE_ROWS[name]){
+   const inp=document.querySelector('[data-price-base="'+CSS.escape(name)+'"]');
+   const price=Math.max(0,Math.round(+(inp&&inp.value)||0));
+   if(price<=0){if(btn)btnRestore(btn);toastError("Enter a price above Rs 0");return}
+   const ny=store.get("m24_ny_prices",{});ny[name]=price;store.set("m24_ny_prices",ny);
+   const it2=MENU[0].items.find(x=>x[0]===name);if(it2)it2[2]=price;rebuildFlat();if(typeof renderNY==="function")renderNY();
+   if(btn)btnSuccess(btn,"Saved ✓");setTimeout(()=>btn&&btnRestore(btn),900);
+   toast(name+" price saved (demo) ✓");return}
  await DB.refreshSession().catch(()=>null);
  const sess=DB.session();
  if(!sess||!sess.access_token||(sess.expires_at&&sess.expires_at<=Date.now())||(sess.email||"").toLowerCase()!=="owner@m24.local"){
   if(btn)btnRestore(btn);
   toastError("Owner session expired / not signed in — sign in as owner@m24.local above, your typed price is kept");_priceEdSig="";renderPriceEditor();return}
- const row=PRICE_ROWS[name];if(!row){toast("Item not in database yet");return}
+ const row=PRICE_ROWS[name];
+ if(!row&&name.startsWith("New Year Deal")){
+   const inp=document.querySelector('[data-price-base="'+CSS.escape(name)+'"]');
+   const price=Math.max(0,Math.round(+inp.value||0));
+   if(price<=0){if(btn)btnRestore(btn);toastError("Enter a price above Rs 0");return}
+   const ny=store.get("m24_ny_prices",{});ny[name]=price;store.set("m24_ny_prices",ny);
+   const it2=MENU[0].items.find(x=>x[0]===name);if(it2)it2[2]=price;rebuildFlat();renderNY();renderMenu&&menuRendered&&renderMenu();
+   if(btn)btnSuccess(btn,"Saved ✓");setTimeout(()=>btn&&btnRestore(btn),900);
+   toast(name+" placeholder price saved on this device — run new-year seed SQL for database price");return}
+ if(!row){toast("Item not in database yet");return}
  const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);if(!it)return;
  const patch={};
  if(it[5]){const vars=it[5].map((v,vi)=>{const inp=document.querySelector('[data-price-var="'+CSS.escape(name)+'"][data-vi="'+vi+'"]');
@@ -3952,17 +4015,19 @@ function seedOrders(){
     const q=1+((i+j)%2);items.push({name,cat,q,price});total+=price*q}
    const d=new Date(base);d.setDate(1+(i*7)%27);d.setHours(13+(i%9),(i*11)%60,0,0);
    const ci=(i+m)%names.length;
-   out.push({no:no++,table:String(1+(i%4)),name:names[ci],phone:"0300-00000"+String(10+ci),items,total,
+   out.push({no:no++,branch:(i+m)%3===0?"scheme3":"gulshanabad",table:String(1+(i%4)),name:names[ci],phone:"0300-00000"+String(10+ci),items,total,
     status:"served",paid:true,ts:d.getTime(),
     time:d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),seed:true});
   }
  }
  return out;
 }
+let ownerBranch="all";
+function setOwnerBranch(b){ownerBranch=b;_ownerSig="";renderOwner(true)}
 function allOwnerOrders(){
  const local=orders().filter(o=>o.status!=="cancelled").map(o=>({...o,ts:o.ts||Date.now(),
   items:o.items.map(i=>({...i,cat:CATOF[baseName(i.name).replace(/ \([^)]*\)$/,"")]||"deals"}))}));
- return dedupeOrders([...local,...seedOrders()]);
+ return dedupeOrders([...local,...seedOrders()]).filter(o=>ownerBranch==="all"||orderBranch(o)===ownerBranch);
 }
 function ownerWindow(prev){
  const now=Date.now(),startToday=new Date();startToday.setHours(0,0,0,0);
@@ -4025,7 +4090,7 @@ document.addEventListener("focusout",e=>{
 function renderOwner(force){
  renderPriceEditor();
  if(!ownerOK)return;
- const sig=JSON.stringify([ownerRange,pricesFromDb,PRICE_ROWS,marketingList(),
+ const sig=JSON.stringify([ownerRange,ownerBranch,pricesFromDb,PRICE_ROWS,marketingList(),
    orders().map(o=>[o.no,o.table,o.name,o.phone,o.status,o.paid,o.paidTotal,o.total,o.ts,o.items,o.marketing])]);
  if(!force&&sig===_ownerSig)return; /* polling with no change must not rebuild the dashboard */
  const ae=document.activeElement;
@@ -4176,7 +4241,7 @@ function renderOwner(force){
    <span class="fpct">✓<small>consent</small></span></div>`).join("")
    :`<p class="lede">No consented numbers yet. Card/Online payment at cashier asks for mobile number + deals consent.</p>`}`;
  $("recentBody").innerHTML=list.slice(0,10).map(o=>`<tr>
-  <td><b>#${o.no}</b><br><small style="color:var(--muted)">Table ${esc(o.table)}${o.seed?" · demo":""}</small></td>
+  <td><b>#${o.no}</b><br><small style="color:var(--muted)">${esc(branchName(orderBranch(o)))} · Table ${esc(o.table)}${o.seed?" · demo":""}</small></td>
   <td>${esc(o.name||"Guest")}</td>
   <td>${o.items.map(i=>esc(i.name)+" ×"+i.q).join("<br>")}</td>
   <td><b>${rs(o.paidTotal||o.total)}</b></td>
@@ -4232,7 +4297,7 @@ function initDashMotion(){
   sections.forEach(el=>_dashSpy.observe(el));
  }
 }
-function accessURL(kind){return location.origin+location.pathname+"?"+kind+"=1&v="+APP_VERSION}
+function accessURL(kind,branch){return branchURL(kind,branch||BRANCH)}
 function copyAccessLink(kind){
  const url=accessURL(kind);
  const done=()=>toast((kind==="owner"?"Owner dashboard":kind==="cashier"?"Cashier":"Kitchen")+" link copied: "+url);
@@ -4429,5 +4494,50 @@ applyAccessRoute();
   .observe(document.body,{childList:true,subtree:true,characterData:true});
  run();
 })();
+/* ===== final14: branch selector, New Year countdown, owner branch filter/links ===== */
+function renderBranchBar(){
+ const el=$("branchBar");if(!el)return;
+ el.innerHTML='<div class="branchBar"><span class="blab">Branch</span>'
+  +Object.values(BRANCHES).map(b=>'<button type="button" class="'+(b.id===BRANCH?"on":"")+'" onclick="setBranch(\''+b.id+'\')">'+esc(b.label)+'<br><small>'+esc(b.addr)+'</small></button>').join("")
+  +'</div><p style="margin:6px 2px;color:var(--muted);font-size:13px">Ordering from <b>'+esc(BR.label)+'</b>'+(TABLE?' · Table '+esc(TABLE):'')+' · '+esc(BR.phone)+'</p>';
+ document.querySelectorAll(".staffNav,.dashBrand,.ownerBrand").forEach(x=>{if(!x.dataset.branchTagged){x.dataset.branchTagged="1";x.insertAdjacentHTML("beforeend",' <span class="branchTag">'+esc(BR.label)+'</span>')}});
+}
+function nyTarget(){const n=new Date();let t=new Date(n.getFullYear()+1,0,1,0,0,0);
+ /* Deals run through New Year night: countdown to Jan 1, then to Jan 2 end. */
+ if(n>=t)t=new Date(n.getFullYear(),0,2,0,0,0);return t}
+function renderNY(){
+ const el=$("nyBanner");if(!el)return;
+ const diff=Math.max(0,nyTarget()-Date.now());
+ const d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,sec=Math.floor(diff/1e3)%60;
+ const ny=MENU.find(c=>c.id==="newyear");
+ el.innerHTML='<span class="branchTag">Limited time · Both branches</span>'
+  +'<h2>New Year Deals</h2><p>Countdown to New Year — placeholder prices, owner can edit them in Menu prices.</p>'
+  +'<div class="nyCount"><span><b>'+d+'</b><small>Days</small></span><span><b>'+h+'</b><small>Hours</small></span><span><b>'+m+'</b><small>Minutes</small></span><span><b>'+sec+'</b><small>Seconds</small></span></div>'
+  +'<div class="nyGrid">'+ny.items.map(it=>'<div class="nyCard"><b>'+esc(it[0])+'</b><small>'+esc(it[1])+'</small><span class="nyPrice">'+rs(it[2])+'</span>'
+    +'<button type="button" onclick="addItem(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Add to cart</button></div>').join("")+'</div>'
+  +'<button class="cta pressable" style="margin-top:12px" onclick="goMenuCat(\'newyear\')">See all New Year deals →</button>';
+}
+function renderOwnerBranchUI(){
+ const range=$("ownerRange");if(!range||$("ownerBranchRow"))return;
+ const row=document.createElement("div");row.id="ownerBranchRow";row.className="ownerBranchRow";
+ row.innerHTML=[["all","All branches"],["gulshanabad","Gulshanabad"],["scheme3","Scheme 3"]]
+  .map(([v,l])=>'<button type="button" data-ob="'+v+'" onclick="setOwnerBranch(\''+v+'\');paintOwnerBranch()">'+l+'</button>').join("");
+ range.after(row);paintOwnerBranch();
+ const acc=$("accessCard");
+ if(acc&&!$("branchLinks")){
+  const d=document.createElement("div");d.id="branchLinks";d.className="branchLinks";
+  d.innerHTML='<h3>Branch links (private staff / owner)</h3>'
+   +Object.values(BRANCHES).map(b=>'<b>'+esc(b.label)+'</b>'
+     +[["customer","Customer Table 1"],["staff","Kitchen"],["cashier","Cashier"],["owner","Owner"]]
+       .map(([k,l])=>'<button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+branchURL(k,b.id,"1")+'\');toast(\'Copied: '+esc(b.name)+' '+l+'\')">'+l+' · '+esc(branchURL(k,b.id,"1"))+'</button>').join("")).join("");
+  acc.appendChild(d);
+ }
+}
+function paintOwnerBranch(){document.querySelectorAll("#ownerBranchRow button").forEach(b=>b.classList.toggle("on",b.dataset.ob===ownerBranch))}
+renderBranchBar();renderNY();setInterval(renderNY,1000);
+const _renderOwner14=renderOwner;
+renderOwner=function(force){renderOwnerBranchUI();paintOwnerBranch();return _renderOwner14(force)};
+setTimeout(renderOwnerBranchUI,800);
+
 </script>
 </body></html>
