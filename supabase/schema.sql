@@ -176,7 +176,7 @@ exception when duplicate_object then null; end $$;
 insert into public.restaurants (name, slug, whatsapp, phone, address, lat, lng, gps_radius_m)
 values ('M24 Pizza','m24-pizza','923152582709','+923152582709',
         'Shop #3, Mehboob Plaza, Sector 2 Market, Gulshanabad, Rawalpindi',
-        33.5330183, 73.0568808, 500)
+        33.538783, 73.065928, 500)
 on conflict (slug) do nothing;
 insert into public.restaurant_tables (restaurant_id, table_no)
 select id, t from public.restaurants, generate_series(1,4) t where slug='m24-pizza'

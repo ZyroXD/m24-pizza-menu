@@ -849,7 +849,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
  <div class="socialGrid" id="socialGrid"></div>
  <div class="chipRow">
   <a class="chip pressable" id="callChip" href="#">📞 Call 0315-2582709</a>
-  <a class="chip pressable" href="https://www.google.com/maps/search/?api=1&query=M+24+Pizza+Gulshanabad+Sector+2+Mehboob+Plaza+Near+Farooq-e-Azam+Masjid+Gulshanabad+Rawalpindi" target="_blank" rel="noopener">📍 Directions</a>
+  <a class="chip pressable" href="https://www.google.com/maps/dir/?api=1&destination=33.538783,73.065928" target="_blank" rel="noopener">📍 Directions</a>
   <button class="chip pressable" onclick="go('profile')">👤 My profile &amp; bill</button>
  </div>
 
@@ -1078,7 +1078,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
    <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">500</span>m</b>
    <input type="range" id="gpsRadius" min="200" max="500" step="50" value="500" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
-   <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m). Location denied = waiter confirms guest, flagged unverified.</p></div>
+   <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m) of the confirmed M24 pin. Phone GPS accuracy is shown as ± metres: a large accuracy circle is never hard-blocked — waiter confirms guest, flagged unverified.</p></div>
   <button class="btn ghost pressable" style="margin-bottom:12px" onclick="clearWaitingOrders(this)">🧹 Clear all waiting orders (test cleanup)</button>
   <div class="waitHead">⏳ Waiting for guest <span class="cnt" id="waitCnt" style="background:var(--red);color:var(--cream);border-radius:99px;padding:2px 11px;font-size:13px">0</span></div>
   <div id="waitList"></div>
@@ -1130,7 +1130,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 <div class="modal" id="gpsSheet" onclick="if(event.target===this)closeSheet('gpsSheet')"><div class="sheet">
 <div class="grab"></div><h3 id="gpsTitle">📍 Location check</h3><p id="gpsMsg"></p>
 <div style="height:16px"></div>
-<button class="btn gold pressable" id="gpsFallbackBtn" onclick="closeSheet('gpsSheet');placeOrderConfirmed({verified:false,distanceM:null,reason:'denied'})">I'm at the table — waiter will confirm</button>
+<button class="btn gold pressable" id="gpsFallbackBtn" onclick="gpsFallbackOrder()">I'm at the table — waiter will confirm</button>
 <div style="height:10px"></div>
 <button class="btn pressable" onclick="closeSheet('gpsSheet');setOrderType('delivery');openSheet('cartSheet')">🛵 Order delivery instead</button>
 <div style="height:10px"></div>
@@ -1219,8 +1219,12 @@ const STAFF_PIN="1234";
 const OWNER_PIN="9999"; /* demo only — live: Supabase Auth owner login */
 /* TODO owner: add Google Place ID for exact writereview link: https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID — until then review buttons open the exact Maps listing. */
 const GOOGLE_REVIEW_URL="https://www.google.com/maps/search/?api=1&query=M24+Pizza%2C+Shop+%233+Mehboob+Plaza%2C+Sector+2+Market%2C+Gulshanabad%2C+Rawalpindi";
-/* GPS guard — TODO owner confirm EXACT restaurant coords (approx Gulshanabad main road, OSM geocode) */
-const RESTAURANT_LAT=33.5330183,RESTAURANT_LNG=73.0568808;
+/* GPS guard — EXACT M24 coords confirmed by Mughees 2026-12-23.
+   The old approximate pin (33.5330183,73.0568808) was 1,055m away, which
+   is exactly why a customer outside the restaurant was told "1.0km". */
+const RESTAURANT_LAT=33.538783,RESTAURANT_LNG=73.065928;
+const RESTAURANT_PIN_UNCERTAINTY_M=30; /* shop-front tolerance */
+const GPS_LARGE_ACCURACY_M=200; /* cell/Wi-Fi fixes are often ±200m or worse */
 const GPS_RADIUS_DEFAULT=500; /* configurable 200-500m in Staff view */
 const FREE_ITEM="Free small pizza";
 /* ============================================================
@@ -1246,11 +1250,11 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== final1 fresh-start (2026-12-23) =====
    Route parser only reads table/staff/cashier/owner, so extra params
-   (v=, fresh=) never break routing. Opening a ?v=final2 link ONCE on a
+   (v=, fresh=) never break routing. Opening a ?v=final3 link ONCE on a
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final2";
+const APP_VERSION="final3";
 let FRESH_START=false;
 try{
  if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
@@ -1264,10 +1268,11 @@ try{
  }
  localStorage.setItem("m24_app_version",APP_VERSION);
 }catch(e){}
+let _lastGpsText="";
 function debugStatusText(o){
  let q=0,w=0;try{q=queuedOrders().length}catch(e){}try{w=orderRateWait()}catch(e){}
  return "v="+APP_VERSION+" · Table "+(TABLE||"—")+" · "+(navigator.onLine?"online":"OFFLINE")
-  +" · queue "+q+" · rate-wait "+w+"s"
+  +" · queue "+q+" · rate-wait "+w+"s"+(_lastGpsText?(" · GPS "+_lastGpsText):"")
   +(o?(" · order #"+o.no+" "+(o.queued?"QUEUED on phone":o.queueError?("FAILED: "+o.queueError):o.serverId?"in database ✓":"sent (waiting kitchen confirm)")):"")
   +(FRESH_START?" · fresh-start cleared queue+rate":"");
 }
@@ -2070,12 +2075,47 @@ function syncGpsRadiusUI(){const r=gpsRadius();
  const lb=$("gpsRadiusLabel");if(lb)lb.textContent=r;
  document.querySelectorAll(".gpsRadiusTxt").forEach(e=>e.textContent=r)}
 function haversineM(lat1,lng1,lat2,lng2){
+ /* Formula audited 2026-12-23: standard haversine, Earth radius in metres,
+    lat/lng order correct. The "wrong 1km" was the old pin sitting 1,055m
+    from the real shop, plus coarse/cached phone fixes shown as exact.
+    Clamp `a` so floating point can never NaN. */
  const R=6371000,toRad=d=>d*Math.PI/180;
  const dLat=toRad(lat2-lat1),dLng=toRad(lng2-lng1);
  const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
- return Math.round(2*R*Math.asin(Math.sqrt(a)))}
-function fmtDist(m){return m==null?"":m<1000?m+"m":(m/1000).toFixed(1)+"km"}
-function gpsBlock(title,msg,allowFallback){
+ return Math.round(2*R*Math.asin(Math.sqrt(Math.max(0,Math.min(1,a)))))}
+function fmtDist(m){
+ if(m==null||!isFinite(m))return "";
+ m=Math.max(0,m);
+ /* Approximate display: nearest 10m under 1km (987m stays 990m, never
+    rounded up into an exact-looking "1km"); 0.1km above that. */
+ return m<1000?(Math.round(m/10)*10)+"m":(m/1000).toFixed(1)+"km"}
+/* Accuracy-aware decision. Phone accuracy is a radius: the customer may be
+   anywhere inside it.
+   - verified:  whole accuracy circle inside the fence.
+   - uncertain: circle overlaps the fence, OR accuracy is large and the
+     nearest plausible point is within fence+pin tolerance. Never
+     hard-block these — waiter "Guest is here" is the real gate.
+   - far:       good accuracy and even the nearest plausible point is
+     outside the fence. Only then hard-block table ordering. */
+function gpsDecision(distanceM,accuracyM,radiusM){
+ const d=Math.max(0,+distanceM||0),acc=Math.max(0,+accuracyM||0),r=+radiusM||GPS_RADIUS_DEFAULT;
+ const nearestM=Math.max(0,d-acc),farthestM=d+acc;
+ const nearestPlausibleM=Math.max(0,d-acc-RESTAURANT_PIN_UNCERTAINTY_M);
+ let state="far";
+ if(farthestM<=r)state="verified";
+ else if(nearestM<=r||(acc>=GPS_LARGE_ACCURACY_M&&nearestPlausibleM<=r))state="uncertain";
+ return {state,distanceM:d,accuracyM:acc,radiusM:r,nearestM:nearestM,farthestM:farthestM,nearestPlausibleM:nearestPlausibleM}}
+function gpsRangeText(dec){
+ return "GPS estimate: about "+fmtDist(dec.distanceM)+" away"
+  +(dec.accuracyM?(" (±"+fmtDist(dec.accuracyM)+" phone accuracy, so roughly "
+    +fmtDist(dec.nearestM)+"–"+fmtDist(dec.farthestM)+")"):"")
+  +". Phone GPS is an estimate, not an exact distance."}
+let _gpsFallbackGeo=null;
+function gpsFallbackOrder(){
+ closeSheet("gpsSheet");
+ placeOrderConfirmed(_gpsFallbackGeo||{verified:false,distanceM:null,reason:"denied"})}
+function gpsBlock(title,msg,allowFallback,geo){
+ _gpsFallbackGeo=geo||{verified:false,distanceM:null,reason:"denied"};
  $("gpsTitle").textContent=title;$("gpsMsg").textContent=msg;
  $("gpsFallbackBtn").style.display=allowFallback?"flex":"none";
  const m=$("gpsSheet");m.style.zIndex="90";
@@ -2104,29 +2144,42 @@ function placeOrder(){
    "Your phone could not share location. No problem — place the order and our waiter will confirm you are at the table (Guest is here). Or order delivery on WhatsApp.",true);return}
  const btn=$("placeOrderBtn");btnProgress(btn,"Checking you are at M24…");
  let gpsDone=false;
- /* Watchdog 7s: Android "Location Accuracy / No thanks" can dismiss the
+ /* Watchdog 9s: Android "Location Accuracy / No thanks" can dismiss the
     system dialog with NO callback at all. Never silent-reset: always
     open the location sheet (waiter-confirm + PIN bypass + delivery). */
  const watchdog=setTimeout(()=>{if(gpsDone)return;gpsDone=true;btnRestore(btn);
   gpsBlock("📍 Location check timed out",
-   "We could not check your location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here). Staff can use the demo PIN, or order delivery instead.",true)},7000);
- const failSheet=(title,msg)=>{if(gpsDone)return;gpsDone=true;clearTimeout(watchdog);btnRestore(btn);gpsBlock(title,msg,true)};
+   "We could not check your location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here). Staff can use the demo PIN, or order delivery instead.",true,
+   {verified:false,distanceM:null,reason:"timeout"})},9000);
+ const failSheet=(title,msg,reason)=>{if(gpsDone)return;gpsDone=true;clearTimeout(watchdog);btnRestore(btn);
+  gpsBlock(title,msg,true,{verified:false,distanceM:null,reason:reason||"unavailable"})};
  try{
+  /* Fresh, high-accuracy fix at checkout. The old options
+     (enableHighAccuracy:false, maximumAge:60000) happily reused a coarse
+     cell/Wi-Fi position up to a minute old. */
   navigator.geolocation.getCurrentPosition(pos=>{
    if(gpsDone)return;gpsDone=true;clearTimeout(watchdog);
    const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
    const acc=Math.round(pos.coords.accuracy||0);
-   if(d-acc<=radius){placeOrderConfirmed({verified:true,distanceM:d,accuracyM:acc})}
+   const dec=gpsDecision(d,acc,radius);
+   _lastGpsText="~"+fmtDist(d)+" ±"+fmtDist(acc)+" · "+dec.state;paintDebug();
+   const geo={verified:dec.state==="verified",distanceM:d,accuracyM:acc,
+    nearestM:dec.nearestM,farthestM:dec.farthestM,reason:dec.state};
+   if(dec.state==="verified"){placeOrderConfirmed(geo)}
+   else if(dec.state==="uncertain"){btnRestore(btn);
+    gpsBlock("📍 Your location is approximate",
+     gpsRangeText(dec)+" If you are at the table, tap below — our waiter will confirm you are here (Guest is here) before the kitchen cooks. You can also order delivery instead.",true,geo)}
    else{btnRestore(btn);gpsBlock("📍 You seem far from M24 Pizza",
-    "You are about "+fmtDist(d)+" away — table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery instead 🍕 Staff demo PIN is below for pitching.",false)}
+     gpsRangeText(dec)+" Table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery instead 🍕 Staff demo PIN is below for pitching.",false,geo)}
   },err=>{
    const denied=err&&err.code===1, timedOut=err&&err.code===3;
    failSheet(denied?"📍 Location permission off":timedOut?"📍 Location check timed out":"📍 Location unavailable",
-    "We could not check your location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here), flagged location-unverified. Staff can use the demo PIN, or order delivery instead.");
-  },{enableHighAccuracy:false,timeout:6000,maximumAge:60000});
+    "We could not check your location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here), flagged location-unverified. Staff can use the demo PIN, or order delivery instead.",
+    denied?"denied":timedOut?"timeout":"unavailable");
+  },{enableHighAccuracy:true,timeout:8000,maximumAge:0});
  }catch(e){
   failSheet("📍 Location unavailable",
-   "Your phone could not share location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here). Staff can use the demo PIN, or order delivery instead.");
+   "Your phone could not share location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here). Staff can use the demo PIN, or order delivery instead.","unavailable");
  }
 }
 function gpsDemoBypass(){
@@ -2247,7 +2300,7 @@ function ticketHTML(o){
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
-   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
+   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} away · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} — waiter confirms</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${trackerHTML(o)}
    <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
    <div style="margin-top:10px;font-size:12.5px;font-weight:700;opacity:.75;word-break:break-word">🔎 ${esc(debugStatusText(o))}</div>
@@ -2366,7 +2419,7 @@ function orderCard(o,btnHTML){
   <div style="margin:10px 0">${o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q}</span></div>`).join("")}</div>
   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${esc(o.note)}</p>`:""}
   <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>
-  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} · GPS verified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
+  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} · unverified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
 }
 let _staffSig="";
 function renderStaff(force){
@@ -2587,15 +2640,19 @@ function startNearbyWatch(firstFixAlert){
  if(_nearbyWatch!=null)return;
  _nearbyWatch=navigator.geolocation.watchPosition(pos=>{
   const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
-  const inside=d<=500,st=nearbyState(),was=st.inside;
-  st.inside=inside;st.distanceM=d;st.updatedAt=Date.now();store.set("m24_nearby_state",st);
-  setNearbyStatus(inside?"Nearby alerts ON — you are within 500m of M24 ("+fmtDist(d)+"). Leave and return and we will alert you here while the page/app is open."
-   :"Nearby alerts ON — you are "+fmtDist(d)+" away. Come within 500m of M24 and deal alerts will pop up while the page/app is open.");
+  const acc=Math.round(pos.coords.accuracy||0);
+  const dec=gpsDecision(d,acc,500);
+  /* Alert on verified OR uncertain-near; never claim an exact distance. */
+  const inside=dec.state!=="far",st=nearbyState(),was=st.inside;
+  st.inside=inside;st.distanceM=d;st.accuracyM=acc;st.updatedAt=Date.now();store.set("m24_nearby_state",st);
+  const approx="about "+fmtDist(d)+" away"+(acc?(" (±"+fmtDist(acc)+" phone accuracy)"):"");
+  setNearbyStatus(inside?"Nearby alerts ON — you are near M24 ("+approx+"). Leave and return and we will alert you here while the page/app is open."
+   :"Nearby alerts ON — you are "+approx+". Come within about 500m of M24 and deal alerts will pop up while the page/app is open.");
   if(inside&&(was===false||(was==null&&firstFixAlert)))showNearbyAlert(d);
  },err=>{
   setNearbyStatus("Location permission is off, so nearby alerts cannot work. Allow location for this site, then tap Enable again.");
   stopNearbyWatch(false);
- },{enableHighAccuracy:false,maximumAge:60000,timeout:20000});
+ },{enableHighAccuracy:false,maximumAge:30000,timeout:20000});
  setNearbyStatus("Nearby alerts ON — watching for you coming within 500m of M24 while this page/app is open.");
 }
 function stopNearbyWatch(notify=true){
