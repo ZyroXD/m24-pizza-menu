@@ -794,6 +794,62 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 .offlineBar{display:none;position:sticky;top:8px;z-index:90;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#5a3a12;color:#ffe9bd;border:1.5px solid #DE994E;font-weight:800;font-size:14px;line-height:1.45;box-shadow:var(--shadow)}
 .offlineBar.on{display:block}
 .offlineBar small{display:block;font-weight:600;opacity:.88;margin-top:2px}
+
+/* ===== final5: resume tracker + clean ticket/access + overflow guard ===== */
+html,body{width:100%;max-width:100%;overflow-x:clip!important}
+body{position:relative}
+.wrap{width:100%;min-width:0}
+.view,.card,.accessCard,.ticket,.sheet,.dashCard,.billCard,.row,.item,.popCard{max-width:100%;min-width:0}
+img,video,canvas,svg{max-width:100%}
+p,h1,h2,h3,h4,small,b,span,button,a,code{overflow-wrap:break-word}
+.activeOrderBanner{margin:0 0 16px;padding:16px;border-radius:22px;background:linear-gradient(145deg,rgba(50,56,50,.96),rgba(60,21,24,.96));border:1.5px solid rgba(222,153,78,.72);box-shadow:var(--shadow);color:var(--cream)}
+.activeOrderBanner[hidden]{display:none!important}
+.activeOrderTop{display:flex;align-items:flex-start;gap:11px;min-width:0}
+.activePulse{flex:0 0 auto;width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(222,153,78,.16);animation:pulse 1.3s infinite}
+.activeOrderTop>div{flex:1 1 auto;min-width:0}
+.activeOrderTop b{display:block;color:#fff;font-size:17px;line-height:1.3}
+.activeOrderTop small{display:block;margin-top:3px;color:rgba(242,215,173,.78);font-weight:700;line-height:1.45}
+.activeStatus{flex:0 1 auto;max-width:42%;padding:7px 10px;border-radius:99px;background:var(--gold);color:var(--maroon);font-size:12px;font-weight:900;line-height:1.25;text-align:center}
+.activeOrderActions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-top:14px}
+.activeOrderActions button,.ticketUtility button{min-height:48px;padding:11px 10px;border-radius:14px;background:rgba(242,215,173,.1);border:1.5px solid rgba(242,215,173,.24);color:var(--cream);font-weight:900;line-height:1.3}
+.activeOrderActions button:first-child{background:var(--red);border-color:rgba(255,255,255,.22);color:#fff}
+.activeOrderNote{margin-top:11px;color:rgba(242,215,173,.72);font-size:12.5px;font-weight:700;line-height:1.5}
+@media(max-width:430px){.activeOrderActions{grid-template-columns:1fr 1fr}.activeOrderActions button:first-child{grid-column:1/-1}.activeStatus{max-width:38%}}
+.ticket{overflow:hidden;padding:clamp(22px,6vw,28px) clamp(18px,5.5vw,25px)}
+.ticket .head{gap:14px;min-width:0}.ticket .no{flex:0 1 auto;min-width:0;font-size:clamp(36px,11vw,44px);line-height:1}
+.ticket .meta{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.ticket .tline{min-width:0}.ticket .tline>span:first-child{min-width:0;overflow-wrap:anywhere}
+.ticket .status{max-width:100%;white-space:normal;line-height:1.35}
+.routeBadges{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.routeBadges>span,.routeBadges>button{max-width:100%;padding:7px 10px;border-radius:99px;background:rgba(60,21,24,.08);color:rgba(60,21,24,.78);font-size:12px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+.track{min-width:0}.track .step{min-width:0;overflow-wrap:anywhere}
+.ticketUtility{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.ticketUtility button{background:rgba(60,21,24,.08);border-color:rgba(60,21,24,.16);color:var(--maroon)}
+.ticketResumeNote{margin-top:12px;color:rgba(60,21,24,.68);font-size:13px;font-weight:800;line-height:1.55;text-align:center}
+body:not(.debug-on) #debugStatus{display:none!important}
+.accessCard{padding:16px;border-radius:18px;line-height:1.55}
+.accessCard h3{font-size:18px;line-height:1.3;margin-bottom:6px}
+.accessCard p{color:var(--muted);font-size:14px;line-height:1.55}
+.accessMeta{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.accessMeta span{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 10px;border-radius:99px;background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--cream);font-size:12.5px;font-weight:800}
+.accessMeta code{padding:0;border:0;background:none;color:var(--gold);font-size:12.5px}
+.accessBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.accessBtns button{width:100%;min-height:48px;padding:11px 10px}
+.syncBanner{display:flex;align-items:flex-start;gap:11px;width:100%;max-width:100%;padding:14px 15px;margin-bottom:14px;border-radius:16px;color:var(--cream);overflow-wrap:anywhere}
+.syncBanner.live{background:rgba(46,160,67,.16);border:1.5px solid #2ea043}
+.syncBanner.off{background:rgba(216,48,48,.18);border:1.5px solid var(--red)}
+.syncDot{flex:0 0 auto;width:11px;height:11px;margin-top:5px;border-radius:50%;background:#35c759;box-shadow:0 0 0 5px rgba(53,199,89,.16)}
+.syncBanner.off .syncDot{background:#ff5a4e;box-shadow:0 0 0 5px rgba(255,90,78,.16)}
+.syncBanner>div{flex:1 1 auto;min-width:0}
+.syncBanner b{display:block;color:#fff;line-height:1.35}
+.syncBanner small{display:block;margin-top:3px;color:rgba(242,215,173,.78);font-weight:700;line-height:1.5}
+.syncBanner .btn{width:auto;max-width:100%;margin-top:11px;padding:11px 14px}
+.histItem{width:100%;text-align:left}
+button.histItem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:inherit}
+button.histItem>span{min-width:0}
+.profileActionRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.profileActionRow button{min-height:50px;padding:11px;border-radius:14px;background:rgba(222,153,78,.14);border:1.5px solid rgba(222,153,78,.45);color:var(--cream);font-weight:900;line-height:1.35}
+@media(max-width:430px){.accessCard{padding:15px}.syncBanner{padding:13px}.profileActionRow{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
 <div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
@@ -801,6 +857,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 <!-- ================= HUB ================= -->
 <div class="view on" id="view-hub">
  <div class="topbar"><button class="logoBtn pressable" onclick="go('hub')" aria-label="M24 Pizza home"><svg class="logoMark" viewBox="0 0 100 100" role="img" aria-label="M24 Pizza logo"><circle cx="50" cy="50" r="47" fill="#3C1518" stroke="#DE994E" stroke-width="3"/><path d="M50 50 L50 8 A42 42 0 0 1 86 71 Z" fill="#DE994E"/><path d="M50 50 L86 71 A42 42 0 0 1 14 71 Z" fill="#F2D7AD"/><path d="M50 50 L14 71 A42 42 0 0 1 50 8 Z" fill="#D83030"/><circle cx="63" cy="34" r="6" fill="#D83030"/><circle cx="38" cy="66" r="6" fill="#D83030"/><circle cx="34" cy="38" r="5" fill="#323832"/><path d="M18 50 Q50 38 82 50 L82 63 Q50 51 18 63Z" fill="#3C1518"/><text x="50" y="60" text-anchor="middle" font-size="15" font-weight="900" fill="#F2D7AD" font-family="Arial">M24</text></svg><span class="brand">M24 <b>Pizza</b><small>Good Food · Happy Mood</small></span></button><span class="topIcons"><span class="openPill"><span class="dot"></span>Open · 2 AM</span><button class="avatarBtn pressable" aria-label="My profile" onclick="go('profile')"><svg class="logoMark" viewBox="0 0 100 100" role="img" aria-label="M24 Pizza logo"><circle cx="50" cy="50" r="47" fill="#3C1518" stroke="#DE994E" stroke-width="3"/><path d="M50 50 L50 8 A42 42 0 0 1 86 71 Z" fill="#DE994E"/><path d="M50 50 L86 71 A42 42 0 0 1 14 71 Z" fill="#F2D7AD"/><path d="M50 50 L14 71 A42 42 0 0 1 50 8 Z" fill="#D83030"/><circle cx="63" cy="34" r="6" fill="#D83030"/><circle cx="38" cy="66" r="6" fill="#D83030"/><circle cx="34" cy="38" r="5" fill="#323832"/><path d="M18 50 Q50 38 82 50 L82 63 Q50 51 18 63Z" fill="#3C1518"/><text x="50" y="60" text-anchor="middle" font-size="15" font-weight="900" fill="#F2D7AD" font-family="Arial">M24</text></svg></button></span></div>
+ <div class="activeOrderBanner" id="activeOrderBanner" hidden></div>
  <div class="search rise">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
   <input id="hubSearch" placeholder="Search for pizza, burgers, deals…" aria-label="Search menu">
@@ -881,7 +938,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 <div class="view" id="view-ticket">
  <button class="back pressable" onclick="go('hub')">← M24 Pizza</button>
  <h2 class="title">Order placed 🎉</h2>
- <p class="lede">Show this ticket to your waiter. It waits until the waiter taps “Guest is here” — then the kitchen starts, and you can watch the status here live.</p>
+ <p class="lede">Watch your food here: Placed → Kitchen → Preparing → Ready → Served. If you close the screen, reopen the same table QR/link and tap “Track food”.</p>
  <div id="ticketBox"></div>
  <div style="height:18px"></div>
  <button class="btn gold pressable" onclick="go('loyalty')">🎟️ Stamp added — view &amp; save card</button><div style="height:10px"></div><button class="btn ghost pressable" onclick="go('profile')">🧾 My bill &amp; profile</button>
@@ -961,7 +1018,8 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
  <div class="card"><b style="font-size:17px">Settings</b>
   <div class="toggleRow"><span>Review reminders</span><button class="switch on" id="setReview" aria-label="Toggle review reminders" onclick="toggleSetting('review',this)"></button></div>
   <div class="toggleRow"><span>Nearby deal alerts (500m, page open)</span><button class="switch" id="setOffers" aria-label="Toggle offer alerts" onclick="toggleSetting('offers',this)"></button></div>
-  <p class="lede" style="font-size:13px;margin:8px 0 0">Nearby alerts use browser location + notifications only after you opt in, and only while this page/app is open. Closed-phone background geofence needs an installed app/push service.</p>
+  <div class="profileActionRow"><button class="pressable" id="orderNotifyBtn" onclick="enableOrderNotifications()">🔔 Order alerts</button><button class="pressable" id="installAppBtn" onclick="installM24App()">📲 Install M24 app</button></div>
+  <p class="lede" style="font-size:13px;margin:10px 0 0">Order alerts work while this page/app is open or in the background. If you fully close it, reopen the same table QR/link — your active order is restored here. Nearby alerts also need location permission.</p>
  </div>
 </div>
 
@@ -1034,10 +1092,9 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
      <p class="sub2">Prices are saved in Supabase — customers only read them, they cannot change them. Edit here with the owner login; new prices apply to the menu and every new order total is recomputed from the database.</p>
      <div id="priceEditor"></div></div>
     <div class="accessCard" id="accessCard">
-     <h3>🔑 How access works after full setup</h3>
-     <p><b>Kitchen tablet / cashier:</b> open <code id="staffUrl">?staff=1</code> once, bookmark it / Add to Home Screen, unlock with staff PIN. Customers scanning the table QR only see the menu — no kitchen or dashboard links.</p>
-     <p style="margin-top:8px"><b>Owner phone:</b> open <code id="ownerUrl">?owner=1</code>, bookmark it, unlock with owner PIN. Demo PINs: staff 1234 · owner 9999.</p>
-     <p style="margin-top:8px"><b>Live version (Supabase):</b> PINs are replaced by real logins — owner account sees revenue/dashboard, staff accounts only kitchen + cashier billing, customers no login. Database rules enforce it, so even if a customer guesses the link, they cannot see revenue.</p>
+     <h3>🔑 Private access</h3>
+     <p>Bookmark each page on its own device. Table-QR customers only see the menu.</p>
+     <div class="accessMeta"><span>Kitchen <code id="staffUrl">?staff=1</code></span><span>Cashier <code>?cashier=1</code></span><span>Owner <code id="ownerUrl">?owner=1</code></span></div>
      <div class="accessBtns">
       <button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button>
       <button class="pressable" onclick="copyAccessLink('owner')">Copy owner dashboard link</button>
@@ -1055,7 +1112,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
  <button class="back pressable" onclick="go('hub')">← M24 Pizza</button>
  <h2 class="title">Kitchen</h2>
  <div class="staffNav"><button class="on" onclick="go('staff')">👨‍🍳 Kitchen</button><button onclick="go('cashier')">🧾 Cashier</button></div>
- <p class="lede">Waiter confirms the guest is here — only then does the order reach the kitchen. Kitchen moves it New → Preparing → Ready, and the guest sees it live on their ticket.</p>
+ <p class="lede">Confirm the guest, then move each order: New → Preparing → Ready → Served.</p>
  <div class="card" id="pinBox">
   <b style="font-size:17px">Live kitchen login</b>
   <p class="lede" style="font-size:13px;margin:6px 0 0">Sign in with the staff Supabase account to see orders from customer phones. <span id="staffAuthState"></span></p>
@@ -1074,11 +1131,12 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
  </div>
  <div id="staffArea" style="display:none"><div id="staffSyncBanner"></div>
   <div class="accessCard"><h3>🔑 Kitchen access</h3>
-   <p>Bookmark this page as <code>?staff=1</code> (or <code>#kitchen</code>) on the kitchen tablet. Cashier is separate: <code>?cashier=1</code>, then Add to Home Screen. Customers scanning the table QR never see this link. Owner dashboard is separate: <code>?owner=1</code> with the owner PIN — staff PIN cannot open revenue. Live version: Supabase staff login replaces the demo PIN.</p>
+   <p>Private page for the kitchen tablet. Add it to the home screen.</p>
+   <div class="accessMeta"><span>Kitchen <code>?staff=1</code></span><span>Cashier <code>?cashier=1</code></span><span>Owner <code>?owner=1</code></span></div>
    <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">2km</span></b>
    <input type="range" id="gpsRadius" min="200" max="2000" step="100" value="2000" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
-   <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200m–2km, default 2km) of the confirmed M24 pin. Phone GPS accuracy is shown as ± metres: a large accuracy circle is never hard-blocked — waiter confirms guest, flagged unverified.</p></div>
+   <p style="color:var(--muted);font-size:13px;margin-top:6px">Default 2km. Weak GPS is flagged for waiter confirmation, not hard-blocked.</p></div>
   <button class="btn ghost pressable" style="margin-bottom:12px" onclick="clearWaitingOrders(this)">🧹 Clear all waiting orders (test cleanup)</button>
   <div class="waitHead">⏳ Waiting for guest <span class="cnt" id="waitCnt" style="background:var(--red);color:var(--cream);border-radius:99px;padding:2px 11px;font-size:13px">0</span></div>
   <div id="waitList"></div>
@@ -1110,7 +1168,8 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
  </div>
  <div id="cashierStaffArea" style="display:none"><div id="cashierSyncBanner"></div>
   <div class="accessCard"><h3>🔑 Cashier access</h3>
-   <p>Bookmark <code>?cashier=1</code> on the cashier phone/tablet, Add to Home Screen. Kitchen is <code>?staff=1</code>, owner dashboard <code>?owner=1</code>. Customers never see these links.</p>
+   <p>Private page for the cashier device. Add it to the home screen.</p>
+   <div class="accessMeta"><span>Cashier <code>?cashier=1</code></span><span>Kitchen <code>?staff=1</code></span><span>Owner <code>?owner=1</code></span></div>
    <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="secHead"><h2>🧾 Table bills</h2></div>
   <div id="thankYouQueue"></div>
@@ -1197,8 +1256,8 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 <div class="modal" id="saveSheet" onclick="if(event.target===this)closeSheet('saveSheet')">
  <div class="sheet">
   <div class="grab"></div>
-  <h3>Save your card</h3>
-  <p>Keep this page on your home screen — your stamps stay saved on this phone.</p>
+  <h3>Install M24 app</h3>
+  <p>Keep M24 on your home screen — reopen it anytime to track your food and stamps.</p>
   <ol>
    <li><b>Android:</b> tap the browser menu (⋮) → “Add to Home screen”.</li>
    <li><b>iPhone:</b> tap Share → “Add to Home Screen”.</li>
@@ -1251,21 +1310,20 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== final1 fresh-start (2026-12-23) =====
    Route parser only reads table/staff/cashier/owner, so extra params
-   (v=, fresh=) never break routing. Opening a ?v=final4 link ONCE on a
+   (v=, fresh=) never break routing. Opening a ?v=final5 link ONCE on a
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final4";
+const APP_VERSION="final5";
 let FRESH_START=false;
 try{
+ if(params.get("debug")==="1")document.body.classList.add("debug-on");
  if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
-  const q=localStorage.getItem("m24_order_queue");
-  if(q&&q!=="[]")localStorage.setItem("m24_order_queue_backup_"+APP_VERSION,q);
-  localStorage.removeItem("m24_order_queue");
+  /* final5 resume: preserve a queued/active order; only clear stale limits. */
   const rate=JSON.parse(localStorage.getItem("m24_rate")||"{}");
   Object.keys(rate).forEach(k=>{if(k.indexOf("order:")===0)delete rate[k]});
   localStorage.setItem("m24_rate",JSON.stringify(rate));
-  localStorage.setItem("m24_gps_radius",JSON.stringify(GPS_RADIUS_DEFAULT)); /* final4: ordering range now 2km, drop old stored 500m */
+  localStorage.setItem("m24_gps_radius",JSON.stringify(GPS_RADIUS_DEFAULT)); /* ordering range is 2km; drop any old stored 500m */
   localStorage.setItem("m24_fresh_"+APP_VERSION,"1");FRESH_START=true;
  }
  localStorage.setItem("m24_app_version",APP_VERSION);
@@ -1278,7 +1336,7 @@ function debugStatusText(o){
   +(o?(" · order #"+o.no+" "+(o.queued?"QUEUED on phone":o.queueError?("FAILED: "+o.queueError):o.serverId?"in database ✓":"sent (waiting kitchen confirm)")):"")
   +(FRESH_START?" · fresh-start cleared queue+rate":"");
 }
-function paintDebug(){const d=document.getElementById("debugStatus");if(d)d.textContent="🔎 "+debugStatusText()}
+function paintDebug(){const d=document.getElementById("debugStatus");if(d&&params.get("debug")==="1")d.textContent="🔎 "+debugStatusText()}
 /* ===== ORDER DEDUPE (kitchen showed every new order twice) =====
    Cause: a placed order lives locally with NO serverId; polling then
    merged remote rows + every local row without a serverId, so the same
@@ -1589,6 +1647,18 @@ const DB={
       throw e}
     return{ok:true,mode:"supabase",order};
   },
+  async fetchOrderStatus(order){
+    if(!DB.live||!order)return null;
+    const c=CONFIG.supabase,ref=orderClientRef(order);
+    if(!ref)return null;
+    /* Narrow RPC: exact client_ref -> status/paid only. Anon still cannot
+       SELECT orders, so names/phones/revenue stay private. Force anon auth
+       so a staff session on the same phone cannot widen this read. */
+    const data=await DB.rest("rpc/m24_order_status",{method:"POST",
+      headers:{"Authorization":"Bearer "+c.anonKey},
+      body:JSON.stringify({p_restaurant_id:c.restaurantId,p_client_ref:ref})});
+    return Array.isArray(data)?(data[0]||null):data;
+  },
   async fetchOrders(){
     if(!DB.live)return orders();
     await DB.refreshSession().catch(()=>null);
@@ -1651,7 +1721,9 @@ DB.subscribeOrders(()=>{ /* repaint only the visible view; every renderer below 
  if(currentView==="staff"&&staffOK)renderStaff();
  else if(currentView==="cashier"&&staffOK)renderCashier();
  else if(currentView==="owner"&&ownerOK)renderOwner();
- if(currentView==="ticket")refreshTicket()});
+ if(currentView==="ticket")refreshTicket();
+ if(currentView==="profile")renderProfile();
+ renderActiveOrderBanner()});
 /* ripple on every button/chip */
 document.addEventListener("pointerdown",e=>{
  const b=e.target.closest(".pressable,.chip,.cta");if(!b||reduced||b.disabled||b.dataset.busy)return;
@@ -2069,6 +2141,194 @@ function orders(){return dedupeOrders(store.get("m24_orders",[]))}
 function saveOrders(all){store.set("m24_orders",dedupeOrders(all))}
 let myOrderNo=store.get("m24_my_order",null);
 
+/* ---------- Customer active-order resume (closing the screen) ----------
+   The order + its client_ref are saved on this phone. Reopening the same
+   table QR/link restores the banner/ticket from localStorage immediately,
+   then polls the narrow Supabase status RPC by client_ref. Notifications
+   fire on status change while the page/app is open/background; a fully
+   closed browser cannot run JS, so reopening the link is the fallback. */
+function rememberActiveOrder(o){
+ if(!o)return;
+ myOrderNo=o.no;store.set("m24_my_order",o.no);
+ store.set("m24_active_order",{no:o.no,clientRef:orderClientRef(o),table:o.table,ts:o.ts||Date.now(),
+  lastStatus:o.status||"waiting",lastPaid:!!o.paid});
+}
+function activeOrderRecord(){return store.get("m24_active_order",null)}
+function findCustomerOrder(rec){
+ const all=orders();
+ if(rec&&rec.clientRef){
+  const exact=all.find(o=>orderClientRef(o)===rec.clientRef);
+  if(exact)return exact;
+ }
+ const no=rec&&rec.no!=null?rec.no:myOrderNo;
+ return no==null?null:(all.find(o=>o.no===no)||null);
+}
+function activeCustomerOrder(includeFinished){
+ let rec=activeOrderRecord(),o=findCustomerOrder(rec);
+ if(o&&(!rec||!rec.clientRef))rememberActiveOrder(o);
+ if(!o)return null;
+ const age=Date.now()-(o.ts||0);
+ if(o.status==="cancelled")return includeFinished?o:null;
+ if(o.status==="served"&&(o.paid||age>3*3600*1000))return includeFinished?o:null;
+ if(o.status!=="served"&&age>12*3600*1000)return includeFinished?o:null;
+ return o;
+}
+function orderStatusText(o){
+ if(!o)return "";
+ if(o.queued)return "Saved offline — will send when internet returns";
+ if(o.status==="served"&&!o.paid)return "Served · bill ready at cashier";
+ if(o.paid)return (FLOW_LABEL[o.status]||o.status)+" · Paid";
+ return FLOW_LABEL[o.status]||o.status;
+}
+function notificationLabel(){
+ if(!("Notification" in window))return "🔔 Alerts unavailable";
+ if(Notification.permission==="granted")return "🔔 Alerts on";
+ if(Notification.permission==="denied")return "🔔 Alerts blocked";
+ return "🔔 Notify me";
+}
+function isStandaloneApp(){
+ return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+}
+function installLabel(){return isStandaloneApp()?"📲 App installed":"📲 Install app"}
+let _activeBannerSig="";
+function renderActiveOrderBanner(){
+ const box=$("activeOrderBanner");if(!box)return;
+ const o=activeCustomerOrder(false);
+ const rec=activeOrderRecord();
+ if(o&&rec&&rec.lastStatus&&rec.lastStatus!==o.status){
+  const prev=rec.lastStatus;
+  rec.lastStatus=o.status;rec.lastPaid=!!o.paid;store.set("m24_active_order",rec);
+  notifyOrderStatus(o,prev);
+ }
+ if(!o){if(!box.hidden){box.hidden=true;box.innerHTML="";_activeBannerSig=""}return}
+ const sig=JSON.stringify([o.no,orderClientRef(o),o.table,o.status,o.paid,o.queued,
+  "Notification" in window?Notification.permission:"none",isStandaloneApp(),!!_deferredInstallPrompt]);
+ if(sig===_activeBannerSig&&!box.hidden)return;
+ _activeBannerSig=sig;box.hidden=false;
+ const where=o.type==="delivery"?"Delivery order":"Table "+esc(o.table);
+ box.innerHTML=`<div class="activeOrderTop"><span class="activePulse"></span><div>
+   <b>Your food · Order #${o.no}</b>
+   <small>${where} · ${esc(orderStatusText(o))}${o.status!=="served"?" · usually 15–25 min":""}</small></div>
+   <span class="activeStatus">${esc(FLOW_LABEL[o.status]||o.status)}</span></div>
+  <div class="activeOrderActions">
+   <button class="pressable" onclick="openActiveOrder()">Track food</button>
+   <button class="pressable" onclick="enableOrderNotifications()">${notificationLabel()}</button>
+   <button class="pressable" onclick="installM24App()">${installLabel()}</button>
+  </div>
+  <p class="activeOrderNote">Closed the screen? Reopen this same table QR/link — this tracker comes back automatically.</p>`;
+ const nb=$("orderNotifyBtn");if(nb)nb.textContent=notificationLabel()==="🔔 Notify me"?"🔔 Order alerts":notificationLabel();
+ const ib=$("installAppBtn");if(ib)ib.textContent=installLabel();
+}
+function openActiveOrder(){
+ const o=activeCustomerOrder(true);if(!o){toast("No active order on this phone");return}
+ rememberActiveOrder(o);_ticketSig="";go("ticket");pollActiveOrderStatus(true);
+}
+function openHistoryOrder(index){
+ const o=orders().slice(0,8)[index];if(!o)return;
+ rememberActiveOrder(o);_ticketSig="";go("ticket");pollActiveOrderStatus(true);
+}
+async function enableOrderNotifications(){
+ if(!("Notification" in window)){toast("Notifications are not supported in this browser — reopen the table link to track");return}
+ let perm=Notification.permission;
+ if(perm==="default"){try{perm=await Notification.requestPermission()}catch(e){}}
+ _activeBannerSig="";renderActiveOrderBanner();_ticketSig="";refreshTicket();
+ toast(perm==="granted"?"Order alerts on — we will notify you while this page/app is open":
+       perm==="denied"?"Alerts are blocked in browser settings — reopen the table link to track":
+       "Tap Notify me again to allow order alerts");
+}
+function notifyOrderStatus(o,prev){
+ if(!o||prev===o.status)return;
+ const title="M24 Pizza · Order #"+o.no;
+ const body=o.status==="ready"?"Your food is ready to serve.":
+   o.status==="served"?"Served — enjoy your meal! Bill is ready at cashier.":
+   o.status==="preparing"?"Your food is now preparing.":
+   o.status==="new"?"Kitchen received your order.":
+   "Order status: "+(FLOW_LABEL[o.status]||o.status);
+ if(!["staff","cashier","owner"].includes(currentView)){
+  toast(body);
+  if(navigator.vibrate)navigator.vibrate([60,40,60]);
+ }
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ const url=location.pathname+"?table="+encodeURIComponent(o.type==="delivery"?(TABLE||"1"):o.table)+"&v="+APP_VERSION+"#ticket";
+ const opts={body,tag:"m24-order-"+orderClientRef(o),renotify:true,data:{url}};
+ try{
+  if("serviceWorker" in navigator){
+   navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,opts)).catch(()=>{try{new Notification(title,opts)}catch(e){}});
+  }else new Notification(title,opts);
+ }catch(e){}
+}
+let _activePollBusy=false,_activePollNext=0,_activePollLast=0,_statusRpcRetryAt=0;
+function applyRemoteOrderStatus(o,data){
+ if(!o||!data||typeof data!=="object")return false;
+ const status=String(data.status||"");
+ if(!FLOW.includes(status)&&status!=="cancelled")return false;
+ const all=orders();
+ const i=all.findIndex(x=>orderClientRef(x)===orderClientRef(o)||x.no===o.no);
+ if(i<0)return false;
+ const cur=all[i],rank=x=>_FLOW_RANK[x]!=null?_FLOW_RANK[x]:0;
+ const next=Object.assign({},cur);
+ if(status==="cancelled"||rank(status)>=rank(cur.status))next.status=status;
+ if(data.total!=null&&isFinite(+data.total))next.total=+data.total;
+ if(data.paid!=null)next.paid=!!data.paid;
+ if(data.pay_method!=null)next.payMethod=data.pay_method||"";
+ if(data.paid_total!=null)next.paidTotal=data.paid_total;
+ if(data.payment!=null)next.payment=data.payment;
+ if(data.bill_ready_at!=null)next.billReadyAt=data.bill_ready_at;
+ if(data.served_at!=null)next.servedAt=data.served_at;
+ next.queued=false;delete next.queueError;
+ all[i]=next;saveOrders(all);
+ return JSON.stringify([cur.status,cur.paid,cur.total])!==JSON.stringify([next.status,next.paid,next.total]);
+}
+async function pollActiveOrderStatus(force){
+ const now=Date.now();
+ if(_activePollBusy||now-_activePollLast<2000||(!force&&now<_activePollNext))return;
+ const o=activeCustomerOrder(false)||activeCustomerOrder(true);
+ if(!o||o.queued||!DB.live||!navigator.onLine)return;
+ if(now<_statusRpcRetryAt)return;
+ _activePollBusy=true;_activePollLast=now;_activePollNext=now+5000;
+ try{
+  const data=await DB.fetchOrderStatus(o);
+  if(data&&applyRemoteOrderStatus(o,data)){
+   _ticketSig="";refreshTicket();
+   if(currentView==="profile"){_profSig="";renderProfile()}
+  }
+  renderActiveOrderBanner();
+ }catch(e){
+  const m=String(e.message||e);
+  /* Until supabase/order-status.sql is run, PostgREST returns 404/PGRST202.
+     Keep the local tracker, retry slowly, never spam the customer. */
+  if(e.status===404||/PGRST202|m24_order_status|function.*not found|Could not find/i.test(m))_statusRpcRetryAt=Date.now()+5*60*1000;
+  else _statusRpcRetryAt=Date.now()+15000;
+ }finally{_activePollBusy=false}
+}
+setInterval(()=>{if(!document.hidden)pollActiveOrderStatus(false)},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderActiveOrderBanner();pollActiveOrderStatus(true)}});
+addEventListener("focus",()=>pollActiveOrderStatus(true));
+addEventListener("pageshow",()=>{renderActiveOrderBanner();pollActiveOrderStatus(true)});
+addEventListener("online",()=>pollActiveOrderStatus(true));
+
+/* PWA install: capture Chrome's prompt; iOS/manual fallback uses saveSheet. */
+let _deferredInstallPrompt=null;
+addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();_deferredInstallPrompt=e;_activeBannerSig="";renderActiveOrderBanner();
+ const ib=$("installAppBtn");if(ib)ib.textContent="📲 Install M24 app";
+});
+addEventListener("appinstalled",()=>{
+ _deferredInstallPrompt=null;_activeBannerSig="";renderActiveOrderBanner();toast("M24 app installed — open it anytime to track your order");
+});
+async function installM24App(){
+ if(isStandaloneApp()){toast("M24 app is already installed on this phone");return}
+ if(_deferredInstallPrompt){
+  const promptEvent=_deferredInstallPrompt;_deferredInstallPrompt=null;
+  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;
+   toast(choice&&choice.outcome==="accepted"?"Installing M24 app…":"Install cancelled — you can reopen the table link anytime");
+  }catch(e){openSheet("saveSheet")}
+  _activeBannerSig="";renderActiveOrderBanner();return;
+ }
+ openSheet("saveSheet");
+}
+
+
 /* ---------- GPS guard (2km default table-order fence) ---------- */
 function gpsRadius(){return Math.max(200,Math.min(2000,store.get("m24_gps_radius",GPS_RADIUS_DEFAULT)))}
 function fmtRadius(r){return r>=1000?((r/1000).toFixed(r%1000?1:0)+"km"):(r+"m")}
@@ -2253,7 +2513,8 @@ async function doPlaceOrderConfirmed(geo,opts){
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
- order.clientRef="m24-"+order.ts+"-"+no+"-"+order.table; /* identity for dedupe vs remote row */
+ const _trackSuffix=(window.crypto&&crypto.randomUUID?crypto.randomUUID().replace(/-/g,"").slice(0,12):Math.random().toString(36).slice(2,14));
+ order.clientRef="m24-"+order.ts+"-"+no+"-"+order.table+"-"+_trackSuffix; /* dedupe + private status lookup key */
  let queuedOffline=false;
  try{
    if(!navigator.onLine)throw new Error("Network offline");
@@ -2273,9 +2534,9 @@ async function doPlaceOrderConfirmed(geo,opts){
  }
  RATE.record("order:device");RATE.record("order:table:"+(isDelivery?"delivery":(TABLE||"none")));
  const all=orders();all.unshift(order);saveOrders(all);
- myOrderNo=no;store.set("m24_my_order",no);
+ rememberActiveOrder(order);
  cart={};store.set("m24_cart",cart);
- closeSheet("cartSheet");_ticketSig="";go("ticket");
+ closeSheet("cartSheet");_ticketSig="";renderActiveOrderBanner();go("ticket");pollActiveOrderStatus(true);
  renderStaff(true);renderCart();
  const before=stamps();const after=Math.min(8,before+1);store.set("m24_stamps",after);renderStamps(after-1);
  toast(queuedOffline?("📴 Offline — order #"+no+" saved on this phone, will send to kitchen when internet returns")
@@ -2306,13 +2567,15 @@ function ticketHTML(o){
    <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} away · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} — waiter confirms</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${trackerHTML(o)}
    <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
-   <div style="margin-top:10px;font-size:12.5px;font-weight:700;opacity:.75;word-break:break-word">🔎 ${esc(debugStatusText(o))}</div>
+   <p class="ticketResumeNote">Close the screen anytime — reopen the same table QR/link and tap Track food to see this status again.</p>
+   <div class="ticketUtility"><button class="pressable" onclick="enableOrderNotifications()">${notificationLabel()}</button><button class="pressable" onclick="installM24App()">${installLabel()}</button></div>
    <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button>`}<button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
 }
 let _ticketSig="";
 function refreshTicket(){
- const o=orders().find(x=>x.no===myOrderNo)||orders()[0];
- const sig=o?JSON.stringify([o.no,o.status,o.paid,o.total,o.items,o.queued,o.queueError,o.serverId]):"none";
+ const o=activeCustomerOrder(true);
+ const sig=o?JSON.stringify([o.no,orderClientRef(o),o.status,o.paid,o.payMethod,o.payment,o.billReadyAt,o.total,o.items,o.queued,o.queueError,o.serverId,
+  "Notification" in window?Notification.permission:"none",isStandaloneApp(),!!_deferredInstallPrompt]):"none";
  if(sig===_ticketSig)return;_ticketSig=sig;
  $("ticketBox").innerHTML=o?ticketHTML(o):`<div class="empty">No order yet.<br>Place one from the menu 🍕</div>`;
 }
@@ -2324,7 +2587,8 @@ addEventListener("storage",e=>{if(e.key!=="m24_orders")return; /* other tab chan
  if(currentView==="ticket")refreshTicket();
  else if(currentView==="staff"&&staffOK)renderStaff();
  else if(currentView==="cashier"&&staffOK)renderCashier();
- else if(currentView==="owner"&&ownerOK)renderOwner()});
+ else if(currentView==="owner"&&ownerOK)renderOwner();
+ renderActiveOrderBanner()});
 function orderWhatsApp(){
  if(!cartCount()){toast("Cart is empty");return}
  const lines=Object.entries(cart).map(([n,q])=>`• ${n} × ${q} — ${rs(priceOf(n)*q)}`).join("\n");
@@ -2357,8 +2621,8 @@ function paintAuthState(){const a=$("staffAuthState"),b=$("ownerAuthState"),c=$(
 function paintSyncBanners(){
  const x=DB.session(),live=!!(x&&x.access_token);
  const html=live
-  ?`<div style="background:rgba(46,160,67,.18);border:1.5px solid #2ea043;color:var(--cream);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:800">🟢 Live sync ON — signed in as ${esc(x.email||"staff")}. Customer-phone orders appear here automatically.</div>`
-  :`<div style="background:rgba(216,48,48,.20);border:2px solid var(--red);color:var(--cream);border-radius:14px;padding:14px;margin-bottom:14px;font-weight:800;line-height:1.5">🔴 NOT signed in — customer-phone orders will NOT appear here. Demo PIN only shows orders placed on THIS device.<br><button class="btn gold pressable" style="margin-top:10px" onclick="showStaffLogin()">Sign in with staff email now</button></div>`;
+  ?`<div class="syncBanner live"><span class="syncDot"></span><div><b>Live sync ON</b><small>Signed in as ${esc(x.email||"staff")} · customer orders appear automatically.</small></div></div>`
+  :`<div class="syncBanner off"><span class="syncDot"></span><div><b>Not signed in</b><small>Customer-phone orders will not appear here. Demo PIN shows this device only.</small><button class="btn gold pressable" onclick="showStaffLogin()">Sign in with staff email</button></div></div>`;
  ["staffSyncBanner","cashierSyncBanner"].forEach(id=>{const el=$(id);if(el)el.innerHTML=html});
 }
 function showStaffLogin(){
@@ -3012,7 +3276,8 @@ let _profSig="";
 function renderProfile(){
  const prof=store.get("m24_profile",{}),all=orders();
  const sig=JSON.stringify([prof,TABLE,stamps(),[...loved].sort(),store.get("m24_settings",{}),
-   all.map(o=>[o.no,o.table,o.status,o.paid,o.payMethod,o.total,o.time,o.items])]);
+   all.map(o=>[o.no,orderClientRef(o),o.table,o.status,o.paid,o.payMethod,o.total,o.time,o.items]),
+   "Notification" in window?Notification.permission:"none",isStandaloneApp(),!!_deferredInstallPrompt]);
  if(sig===_profSig)return;_profSig=sig;
  [["profName",prof.name||""],["profPhone",prof.phone||""],["profAddress",prof.address||""]].forEach(([id,v])=>{
   const el=$(id);if(document.activeElement!==el&&el.value!==v)el.value=v});
@@ -3029,11 +3294,13 @@ function renderProfile(){
    <p class="lede" style="font-size:13.5px;margin:10px 0">Pay cash, card or online at the counter — cashier sees your table bill and marks it paid.</p>
    <button class="btn gold pressable" onclick="open('https://wa.me/${"${WHATSAPP_NUMBER}"}?text='+encodeURIComponent('Assalam o Alaikum M24 Pizza, I want to pay my bill${TABLE?" for Table "+TABLE:""}: ${"${rs(sub)}"}'),'_blank')">Pay / confirm on WhatsApp</button>`
   :`<p style="color:var(--muted)">No unpaid bill. Place an order and your bill appears here.</p>`;
- $("histList").innerHTML=all.length?all.slice(0,8).map(o=>
-  `<div class="histItem"><span><b>#${o.no}</b> · Table ${esc(o.table)} · ${o.items.reduce((a,i)=>a+i.q,0)} item(s)<br><small style="color:var(--muted)">${o.time} · ${FLOW_LABEL[o.status]}${o.paid?" · Paid "+esc(o.payMethod||""):""}</small></span><b style="color:var(--gold)">${rs(o.total)}</b></div>`).join("")
+ $("histList").innerHTML=all.length?all.slice(0,8).map((o,i)=>
+  `<button type="button" class="histItem pressable" onclick="openHistoryOrder(${i})" aria-label="Track order ${o.no}"><span><b>#${o.no}</b> · ${o.type==="delivery"?"Delivery":"Table "+esc(o.table)} · ${o.items.reduce((a,x)=>a+x.q,0)} item(s)<br><small style="color:var(--muted)">${o.time} · ${FLOW_LABEL[o.status]}${o.paid?" · Paid "+esc(o.payMethod||""):""} · Tap to track</small></span><b style="color:var(--gold)">${rs(o.total)}</b></button>`).join("")
   :`<p style="color:var(--muted)">No orders yet — your history will live here.</p>`;
  const s=store.get("m24_settings",{review:true,offers:false});
  $("setReview").classList.toggle("on",!!s.review);$("setOffers").classList.toggle("on",!!s.offers);
+ const nb=$("orderNotifyBtn");if(nb)nb.textContent=notificationLabel()==="🔔 Notify me"?"🔔 Order alerts":notificationLabel();
+ const ib=$("installAppBtn");if(ib)ib.textContent=installLabel();
 }
 
 /* ---------- Stamp card image (save to photos) ---------- */
@@ -3434,17 +3701,19 @@ function applyAccessRoute(){
  const wantOwner=params.has("owner")||hash==="owner"||hash==="dashboard";
  const wantCashier=params.has("cashier")||hash==="cashier";
  const wantStaff=params.has("staff")||params.has("kitchen")||["staff","kitchen"].includes(hash);
+ const wantTicket=hash==="ticket";
  if(wantOwner){showView("owner");setTimeout(()=>{const i=$("ownerPin");if(i&&!ownerOK)i.focus()},350);return true}
  if(wantCashier){showView("cashier");setTimeout(()=>{const i=$("cashierPin");if(i&&!staffOK)i.focus()},350);return true}
  if(wantStaff){showView("staff");setTimeout(()=>{const i=$("pin");if(i&&!staffOK)i.focus()},350);return true}
+ if(wantTicket&&activeCustomerOrder(true)){showView("ticket");pollActiveOrderStatus(true);return true}
  return false;
 }
 addEventListener("hashchange",applyAccessRoute);
 const _su=$("staffUrl"),_ou=$("ownerUrl");
-if(_su)_su.textContent=accessURL("staff");
-if(_ou)_ou.textContent=accessURL("owner");
+if(_su)_su.textContent="?staff=1";
+if(_ou)_ou.textContent="?owner=1";
 
-paintAuthState();paintDebug();if(FRESH_START)setTimeout(()=>toast("Fresh link ✓ stuck queue + order limit cleared on this phone"),600);autoUnlockFromSession();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();
+paintAuthState();paintDebug();if(FRESH_START)setTimeout(()=>toast("Fresh link ✓ order limit cleared on this phone"),600);autoUnlockFromSession();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();renderActiveOrderBanner();pollActiveOrderStatus(true);
 setTimeout(()=>document.body.classList.add("settled"),1200); /* entrance animations play once, never replay on click/nav */
 checkThankYouQueue();
 if(store.get("m24_settings",{offers:false}).offers)startNearbyWatch(false);
