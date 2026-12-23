@@ -412,7 +412,13 @@ nav.tabs button{transition:all .45s var(--ease2)}
 @media(max-width:520px){.payGrid,.payActions{grid-template-columns:1fr}}
 .consentRow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:rgba(50,56,50,.1);font-size:13.5px;font-weight:750;line-height:1.45;color:var(--maroon)}
 .consentRow input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--green)}
-.phoneHint{font-size:12.5px;font-weight:800;margin-top:6px;color:rgba(60,21,24,.68)}
+".phoneHint{font-size:13.5px;font-weight:800;margin-top:8px;color:rgba(60,21,24,.72);line-height:1.45}
+.contactPanel{display:block;width:100%;box-sizing:border-box}
+.contactPanel>label{display:block;font-size:14px;font-weight:950;text-transform:uppercase;letter-spacing:.04em;color:var(--maroon)}
+.payPanel .contactPanel input.customerPhoneBox,.contactPanel input.customerPhoneBox{display:block;width:100%!important;max-width:none;box-sizing:border-box;min-height:64px;height:64px;margin-top:9px;padding:16px 18px;border-radius:16px;border:2.5px solid rgba(60,21,24,.38);background:#fff;color:var(--maroon);font:inherit;font-size:22px;font-weight:950;letter-spacing:.06em;line-height:1.2;touch-action:manipulation}
+.payPanel .contactPanel input.customerPhoneBox:focus{outline:3px solid rgba(222,153,78,.75);outline-offset:2px;border-color:var(--gold)}
+.payPanel .contactPanel input.customerPhoneBox::placeholder{font-size:20px;font-weight:800;color:rgba(60,21,24,.42);letter-spacing:.04em}
+.payPanel .contactPanel input.customerPhoneBox:disabled{opacity:.55;background:rgba(255,255,255,.65)}
 .thankQueue{margin:0 0 16px;padding:18px;border-radius:22px;background:linear-gradient(160deg,rgba(50,56,50,.92),rgba(60,21,24,.96));border:1.5px solid rgba(222,153,78,.5);box-shadow:var(--shadow)}
 .thankQueue h3{color:#fff}.thankQueue p{color:rgba(242,215,173,.82);font-size:13.5px;line-height:1.5;margin:6px 0 12px}
 .thankItem{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px;color:var(--cream)}
@@ -1982,9 +1988,9 @@ function contactPanel(t,list,method){
  const phone=payDraftVal(t,"phone")||(existing.marketing&&existing.marketing.phone)||existing.phone||"";
  const consent=payDraft[t]&&"consent" in payDraft[t]?payDraft[t].consent:!!(existing.marketing&&existing.marketing.consent);
  const declined=!!(payDraft[t]&&payDraft[t].declined);
- return `<div class="consentRow" style="display:block;background:rgba(222,153,78,.16)">
+ return `<div class="consentRow contactPanel" style="display:block;background:rgba(222,153,78,.16)">
   <label>Customer mobile number *</label>
-  <input inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx" value="${esc(phone)}" ${declined?"disabled":""}
+  <input class="customerPhoneBox" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx" aria-label="Customer mobile number" value="${esc(phone)}" ${declined?"disabled":""}
    oninput="setPayDraft('${esc(t)}','phone',this.value)">
   <div class="phoneHint">Ask the customer for their number for ${method} payment confirmation + thank-you message.</div>
   <label class="consentRow" style="margin-top:10px;background:rgba(255,255,255,.45)">
