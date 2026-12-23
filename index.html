@@ -1234,6 +1234,77 @@ const rs=n=>"Rs "+n.toLocaleString("en-PK");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ===== ORDER DEDUPE (kitchen showed every new order twice) =====
+   Cause: a placed order lives locally with NO serverId; polling then
+   merged remote rows + every local row without a serverId, so the same
+   order rendered once as the local copy and once as the Supabase copy
+   (counts inflated too). Identity, strongest first:
+   serverId (Supabase row id) -> clientRef (notes.client_ref, stamped
+   at creation) -> legacy fallback (same no+table+total+items within
+   10 min, only when a clientRef is missing on one side). */
+function orderClientRef(o){
+ if(!o)return "";
+ if(o.clientRef||o.client_ref)return String(o.clientRef||o.client_ref);
+ /* Legacy local copy: the ref sent to Supabase was derived exactly
+    like this at insert time. Never derive for a remote row — its ts
+    is server created_at, so the derived ref would be wrong. */
+ if(!o.serverId&&o.ts&&o.no)return "m24-"+o.ts+"-"+o.no+"-"+o.table;
+ return "";
+}
+function orderItemsSig(o){
+ return (o.items||[]).map(i=>String(i.name||"")+"|"+(i.q||i.qty||1)).sort().join(";");
+}
+function sameOrder(a,b){
+ if(!a||!b)return false;
+ if(a.serverId&&b.serverId&&a.serverId===b.serverId)return true;
+ const ra=orderClientRef(a),rb=orderClientRef(b);
+ if(ra&&rb)return ra===rb; /* both known: different refs = different orders */
+ if(a.serverId&&b.serverId)return false; /* two DB rows, no shared ref */
+ return !!(a.no&&a.no===b.no&&String(a.table)===String(b.table)
+   &&(+a.total||0)===(+b.total||0)&&orderItemsSig(a)===orderItemsSig(b)
+   &&(!a.ts||!b.ts||Math.abs(a.ts-b.ts)<600000));
+}
+const _FLOW_RANK={waiting:0,new:1,preparing:2,ready:3,served:4};
+function mergeTwoOrders(a,b){
+ /* Remote (serverId) copy is authoritative; local-only fields survive. */
+ const remote=a.serverId?a:(b.serverId?b:null);
+ const local=remote===a?b:a;
+ const out=Object.assign({},a,b,remote||{});
+ ["name","phone","address","landmark","note"].forEach(k=>{if(!out[k])out[k]=a[k]||b[k]||""});
+ out.clientRef=orderClientRef(a)||orderClientRef(b)||out.clientRef||"";
+ if(remote){out.serverId=remote.serverId;out.queued=false;delete out.queueError}
+ if(local.waiterCalled)out.waiterCalled=true;
+ const rank=o=>_FLOW_RANK[o.status]!=null?_FLOW_RANK[o.status]:0;
+ out.status=rank(a)>=rank(b)?a.status:b.status; /* never go backwards */
+ out.paid=!!(a.paid||b.paid);
+ const pay=o=>o.payment&&o.payment.state&&o.payment.state!=="unpaid"?o.payment:null;
+ out.payment=(a.paid&&pay(a))||(b.paid&&pay(b))||pay(a)||pay(b)||out.payment||{state:"unpaid"};
+ out.payMethod=(a.paid?a.payMethod:"")||(b.paid?b.payMethod:"")||out.payMethod||"";
+ out.paidTotal=a.paidTotal||b.paidTotal||null;
+ out.billReadyAt=Math.max(a.billReadyAt||0,b.billReadyAt||0)||null;
+ out.servedAt=Math.max(a.servedAt||0,b.servedAt||0)||null;
+ out.marketing=a.marketing||b.marketing||null;
+ out.thankYou=a.thankYou||b.thankYou||null;
+ out.ts=Math.min(a.ts||Infinity,b.ts||Infinity);
+ if(!isFinite(out.ts))out.ts=Date.now();
+ return out;
+}
+function dedupeOrders(list){
+ const out=[];
+ (Array.isArray(list)?list:[]).forEach(o=>{
+   if(!o||typeof o!=="object")return;
+   const i=out.findIndex(x=>sameOrder(x,o));
+   if(i>=0)out[i]=mergeTwoOrders(out[i],o);else out.push(o);
+ });
+ return out;
+}
+function mergeOrders(remote,local){
+ /* Remote first so its status/paid wins; local-only (not yet in DB,
+    e.g. queued offline) orders are kept exactly once. */
+ return dedupeOrders([...(remote||[]),...(local||[])])
+   .sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+
 /* ===== OFFLINE / PWA =====
    No-internet fix: standee Step-1 QR joins Wi-Fi before menu QR.
    After first load, sw.js caches this page+manifest+icon, prices cache
@@ -1400,7 +1471,7 @@ const DB={
       e.status=r.status;e.retryAfter=+r.headers.get("retry-after")||0;throw e}
     return data;
   },
-  clientRef(order){return "m24-"+order.ts+"-"+order.no+"-"+order.table},
+  clientRef(order){return orderClientRef(order)||("m24-"+order.ts+"-"+order.no+"-"+order.table)},
   metaNotes(order){return JSON.stringify({m24:1,table:order.table,note:order.note||"",client_ref:DB.clientRef(order),
     paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,payment:order.payment||null,billReadyAt:order.billReadyAt||null,servedAt:order.servedAt||null,marketing:order.marketing||null,thankYou:order.thankYou||null,
     type:order.type||"table",address:order.address||"",landmark:order.landmark||"",geo:order.geo||{verified:false,distanceM:null}})},
@@ -1479,7 +1550,7 @@ const DB={
     const c=CONFIG.supabase;
     const rows=await DB.rest("orders?restaurant_id=eq."+c.restaurantId+"&order=created_at.desc&limit=100&select=*");
     return (rows||[]).map(r=>{const m=DB.parseNotes(r.notes);
-      return{no:parseInt(((m.client_ref||"").split("-")[2]))||0,serverId:r.id,
+      return{no:parseInt(((m.client_ref||"").split("-")[2]))||0,serverId:r.id,clientRef:m.client_ref||"",
       table:m.table!=null?String(m.table):"—",name:r.customer_name||"",phone:r.customer_phone||"",
       note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,payment:m.payment||null,billReadyAt:m.billReadyAt||null,servedAt:m.servedAt||null,marketing:m.marketing||null,thankYou:m.thankYou||null,
       type:m.type||"table",address:m.address||"",landmark:m.landmark||"",items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:i.name,q:i.qty||i.q||1,price:i.price,variant:i.variant,brand:i.brand,note:i.note})),
@@ -1492,12 +1563,12 @@ const DB={
     const tick=async()=>{ if(stopped)return;
       if(document.hidden){setTimeout(tick,10000);return}
       try{ const remote=await DB.fetchOrders();fails=0;delay=DB.authed?2500:15000;
-        const sig=JSON.stringify(remote.map(o=>[o.serverId,o.status,o.paid,o.total,o.payment,o.billReadyAt]));
+        const sig=JSON.stringify(remote.map(o=>[o.serverId,o.clientRef,o.status,o.paid,o.total,o.payment,o.billReadyAt]));
         if(sig!==lastSig){ lastSig=sig;
-          const local=orders(); const byServer={}; local.forEach(o=>{if(o.serverId)byServer[o.serverId]=o});
-          const merged=remote.map(o=>Object.assign({},byServer[o.serverId]||{},o));
-          local.filter(o=>!o.serverId).forEach(o=>merged.push(o));
-          merged.sort((a,b)=>b.ts-a.ts); saveOrders(merged); cb(merged);
+          /* Dedupe by serverId/clientRef: local copy of a just-placed
+             order must merge INTO its remote row, not render beside it. */
+          const merged=mergeOrders(remote,orders());
+          saveOrders(merged); cb(merged);
         }
       }catch(e){ if((e.status===401||e.status===403)&&DB.session()){DB.signOut();
           if(typeof paintAuthState==="function")paintAuthState();
@@ -1511,7 +1582,7 @@ const DB={
   },
   async updateStatus(no,status,extra){
     if(!DB.live)return{ok:true,mode:"local",no,status};
-    const local=orders().find(o=>o.no===no);
+    const local=orders().find(o=>o.no===no&&o.serverId)||orders().find(o=>o.no===no);
     if(!local||!local.serverId)return{ok:false,mode:"supabase-no-server-id",no,status};
     const merged=Object.assign({},local,extra||{});
     const patch={status,notes:DB.metaNotes(merged),customer_name:merged.name||null,customer_phone:merged.phone||null};
@@ -1949,8 +2020,8 @@ addEventListener("scroll",()=>{
 /* ---------- Orders → Kitchen ---------- */
 const FLOW=["waiting","new","preparing","ready","served"];
 const FLOW_LABEL={waiting:"Waiting for guest",new:"In kitchen · New",preparing:"Preparing",ready:"Ready to serve",served:"Served · Enjoy!"};
-function orders(){return store.get("m24_orders",[])}
-function saveOrders(all){store.set("m24_orders",all)}
+function orders(){return dedupeOrders(store.get("m24_orders",[]))}
+function saveOrders(all){store.set("m24_orders",dedupeOrders(all))}
 let myOrderNo=store.get("m24_my_order",null);
 
 /* ---------- GPS guard (500m table-order fence) ---------- */
@@ -2078,6 +2149,7 @@ async function doPlaceOrderConfirmed(geo,opts){
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
+ order.clientRef="m24-"+order.ts+"-"+no+"-"+order.table; /* identity for dedupe vs remote row */
  let queuedOffline=false;
  try{
    if(!navigator.onLine)throw new Error("Network offline");
@@ -2223,10 +2295,7 @@ async function authUnlock(kind){
    if(kind==="cashier")renderCashier();else renderStaff(true)}
   toast("Signed in — live sync on");
   try{const remote=await DB.fetchOrders();
-   const local=orders();const byServer={};local.forEach(o=>{if(o.serverId)byServer[o.serverId]=o});
-   const merged=remote.map(o=>Object.assign({},byServer[o.serverId]||{},o));
-   local.filter(o=>!o.serverId&&!remote.some(r=>r.no===o.no&&Math.abs(r.ts-o.ts)<120000)).forEach(o=>merged.push(o));
-   merged.sort((a,b)=>b.ts-a.ts);saveOrders(merged);
+   saveOrders(mergeOrders(remote,orders()));
    if(staffOK){renderStaff(true);renderCashier()}if(ownerOK)renderOwner();
   }catch(e){toast("Signed in, but orders fetch failed: "+e.message)}
  }catch(e){toast(RATE.fail(rk,"sign-in",e.retryAfter||0)+" — "+(e.message||"Sign-in failed"))}
@@ -2254,7 +2323,7 @@ let _staffSig="";
 function renderStaff(force){
  if(!staffOK)return;
  const all=orders();
- const sig=JSON.stringify(all.map(o=>[o.no,o.table,o.type,o.address,o.phone,o.name,o.status,o.paid,o.total,o.time,o.note,o.items,o.geo,o.payment,o.billReadyAt]));
+ const sig=JSON.stringify(all.map(o=>[o.serverId,o.clientRef,o.no,o.table,o.type,o.address,o.phone,o.name,o.status,o.paid,o.total,o.time,o.note,o.items,o.geo,o.payment,o.billReadyAt]));
  if(!force&&sig===_staffSig)return;_staffSig=sig;
  const waiting=all.filter(o=>o.status==="waiting");
  $("waitCnt").textContent=waiting.length;
@@ -3036,7 +3105,7 @@ function seedOrders(){
 function allOwnerOrders(){
  const local=orders().map(o=>({...o,ts:o.ts||Date.now(),
   items:o.items.map(i=>({...i,cat:CATOF[baseName(i.name).replace(/ \([^)]*\)$/,"")]||"deals"}))}));
- return [...local,...seedOrders()];
+ return dedupeOrders([...local,...seedOrders()]);
 }
 function ownerWindow(prev){
  const now=Date.now(),startToday=new Date();startToday.setHours(0,0,0,0);
