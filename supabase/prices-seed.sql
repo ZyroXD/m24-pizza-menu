@@ -13,6 +13,15 @@ alter table public.deals add column if not exists variants jsonb not null defaul
 create unique index if not exists menu_items_restaurant_key on public.menu_items(restaurant_id,item_key) where item_key is not null;
 create unique index if not exists deals_restaurant_key on public.deals(restaurant_id,item_key) where item_key is not null;
 
+-- Remove old placeholder rows (item_key null) before inserting. They share
+-- names/titles with the real menu, so inserting first would trip the
+-- menu_items_restaurant_id_name_key unique constraint: the upserts below
+-- conflict on (restaurant_id,item_key), which never matches a null item_key.
+delete from public.menu_items
+ where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and item_key is null;
+delete from public.deals
+ where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and item_key is null;
+
 -- categories (live schema: menu_categories id/restaurant_id/name/sort_order)
 
 insert into public.menu_categories (restaurant_id,name,sort_order) select 'b339d890-7be6-4b2d-970e-f91b15cbc42b','Winter Deals',1 where not exists (select 1 from public.menu_categories where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and name='Winter Deals');
@@ -73,10 +82,6 @@ insert into public.menu_items (restaurant_id,category_id,name,description,price,
 insert into public.menu_items (restaurant_id,category_id,name,description,price,is_available,is_featured,sort_order,item_key,variants) select 'b339d890-7be6-4b2d-970e-f91b15cbc42b',id,'Mineral Water (Small Bottle)','Chilled small bottle',80,true,false,48,'mineral-water-small-bottle','[]'::jsonb from public.menu_categories where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and name='Drinks' on conflict (restaurant_id,item_key) where item_key is not null do update set category_id=excluded.category_id,name=excluded.name,description=excluded.description,price=excluded.price,is_available=true,is_featured=excluded.is_featured,sort_order=excluded.sort_order,variants=excluded.variants;
 insert into public.menu_items (restaurant_id,category_id,name,description,price,is_available,is_featured,sort_order,item_key,variants) select 'b339d890-7be6-4b2d-970e-f91b15cbc42b',id,'Juice','Chilled juice',80,true,false,49,'juice','[]'::jsonb from public.menu_categories where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and name='Drinks' on conflict (restaurant_id,item_key) where item_key is not null do update set category_id=excluded.category_id,name=excluded.name,description=excluded.description,price=excluded.price,is_available=true,is_featured=excluded.is_featured,sort_order=excluded.sort_order,variants=excluded.variants;
 insert into public.menu_items (restaurant_id,category_id,name,description,price,is_available,is_featured,sort_order,item_key,variants) select 'b339d890-7be6-4b2d-970e-f91b15cbc42b',id,'Cold Drink','Pepsi · Coca-Cola · 7Up · Sprite · Mirinda — tap to choose brand & size',80,true,true,50,'cold-drink','[{"label": "Regular", "price": 80}, {"label": "500ml", "price": 99}, {"label": "1 Litre", "price": 180}, {"label": "1.5 Litre", "price": 199}]'::jsonb from public.menu_categories where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and name='Drinks' on conflict (restaurant_id,item_key) where item_key is not null do update set category_id=excluded.category_id,name=excluded.name,description=excluded.description,price=excluded.price,is_available=true,is_featured=excluded.is_featured,sort_order=excluded.sort_order,variants=excluded.variants;
-
--- hide old placeholder rows that are not part of the real menu
-update public.menu_items set is_available=false where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and item_key is null;
-update public.deals set is_active=false where restaurant_id='b339d890-7be6-4b2d-970e-f91b15cbc42b' and item_key is null;
 
 -- RLS: everyone may READ prices; only owner login may change them.
 alter table public.menu_items enable row level security;
