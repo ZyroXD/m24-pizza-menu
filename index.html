@@ -149,7 +149,7 @@ h2.title{font-size:34px;font-weight:900;font-style:italic;letter-spacing:-.01em;
 .btn.green{background:linear-gradient(120deg,#4a554a,var(--green));color:var(--cream);box-shadow:0 16px 32px rgba(0,0,0,.4)}
 .btn.ghost{background:rgba(242,215,173,.07);color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
 .btn[disabled]{opacity:.45;pointer-events:none}
-.priceEditRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed var(--line)}.priceName{flex:1 1 170px;font-weight:800}.priceVars{display:flex;gap:8px;flex-wrap:wrap}.priceVar{font-size:12px;color:var(--muted);font-weight:800}.priceVar input{width:86px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--cream);font-weight:900}.priceSave{padding:9px 16px;border-radius:99px;border:0;background:var(--gold);color:#291C0E;font-weight:900;cursor:pointer}.priceSave:disabled{opacity:.45}
+.priceEditRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed var(--line)}.priceName{flex:1 1 170px;font-weight:800}.priceVars{display:flex;gap:8px;flex-wrap:wrap}.priceVar{font-size:12px;color:var(--muted);font-weight:800}.priceVar input{width:86px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--cream);font-weight:900}.priceSave{padding:9px 16px;border-radius:99px;border:0;background:var(--gold);color:#291C0E;font-weight:900;cursor:pointer}.priceSave:disabled{opacity:.45}.priceEditRow[hidden],.priceCatHead[hidden]{display:none!important}
 .staffNav{display:flex;gap:8px;margin:10px 0 14px}.staffNav button{flex:1;padding:12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);font-weight:900;cursor:pointer}.staffNav button.on{background:var(--gold);color:#291C0E;border-color:var(--gold)}
 .holdClear{position:relative;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .holdClear .holdFill{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(216,48,48,.55),rgba(222,153,78,.75));transform:scaleX(0);transform-origin:left center;pointer-events:none}
@@ -988,6 +988,7 @@ button.histItem>span{min-width:0}
  .monthTable th,.monthTable td{padding:8px 5px!important;white-space:nowrap}
  /* --- price editor: name on top, inputs grid, save full width --- */
  .priceEditRow{display:grid!important;grid-template-columns:1fr;gap:9px!important;padding:13px 0!important;align-items:stretch}
+ .priceEditRow[hidden],.priceCatHead[hidden]{display:none!important}
  .priceName{flex:none!important;width:100%;font-size:15px}
  .priceVars{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;width:100%}
  .priceVar{display:block;min-width:0}
@@ -3843,11 +3844,14 @@ function filterPriceRows(q){
  _priceSearch=(q||"").trim().toLowerCase();let shown=0;
  document.querySelectorAll("#priceEditor .priceEditRow").forEach(r=>{
   const hit=!_priceSearch||(r.dataset.priceName||"").includes(_priceSearch);
-  r.style.display=hit?"":"none";if(hit)shown++});
+  /* final13: mobile CSS uses display:grid!important, which beat the old
+     inline display:none — count said 1 but every row stayed visible.
+     hidden + [hidden]{display:none!important} actually hides them. */
+  r.hidden=!hit;r.style.setProperty("display",hit?"":"none",hit?"":"important");if(hit)shown++});
  document.querySelectorAll("#priceEditor .priceCatHead").forEach(h=>{
   let el=h.nextElementSibling,any=false;
-  while(el&&el.classList.contains("priceEditRow")){if(el.style.display!=="none")any=true;el=el.nextElementSibling}
-  h.style.display=any?"":"none"});
+  while(el&&el.classList.contains("priceEditRow")){if(!el.hidden)any=true;el=el.nextElementSibling}
+  h.hidden=!any;h.style.setProperty("display",any?"":"none",any?"":"important")});
  const c=$("priceSearchCount");if(c)c.textContent=_priceSearch?(shown?shown+" item(s) found":"No item found — check spelling"):"";
 }
 function renderPriceEditor(){
