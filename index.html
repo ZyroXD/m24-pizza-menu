@@ -4,6 +4,11 @@
 <title>M24 Pizza — Menu, Wi-Fi & Loyalty | Scan, Order, Enjoy</title>
 <meta name="description" content="M24 Pizza Gulshanabad — scan for the menu, Wi-Fi, loyalty card, QR table ordering and private feedback.">
 <meta name="theme-color" content="#3C1518">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- M24 PIZZA QR STANDEE SYSTEM
   Palette: #D83030 #3C1518 #323832 #DE994E #F2D7AD
   Real menu/deals from restaurant menu. Food photos: web-search stock (Pexels/Unsplash-origin files), matched per flavour, embedded optimized. Verify licence per photo before commercial print use.
@@ -778,8 +783,12 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
  .logoBtn:hover .logoMark{transform:none}
  .sugItem:hover{background:none}
 }
+.offlineBar{display:none;position:sticky;top:8px;z-index:90;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#5a3a12;color:#ffe9bd;border:1.5px solid #DE994E;font-weight:800;font-size:14px;line-height:1.45;box-shadow:var(--shadow)}
+.offlineBar.on{display:block}
+.offlineBar small{display:block;font-weight:600;opacity:.88;margin-top:2px}
 </style></head><body>
 <div class="wrap">
+<div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
 
 <!-- ================= HUB ================= -->
 <div class="view on" id="view-hub">
@@ -1224,6 +1233,53 @@ const rs=n=>"Rs "+n.toLocaleString("en-PK");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ===== OFFLINE / PWA =====
+   No-internet fix: standee Step-1 QR joins Wi-Fi before menu QR.
+   After first load, sw.js caches this page+manifest+icon, prices cache
+   in localStorage (m24_prices_cache), orders queue below and auto-send. */
+function queuedOrders(){return store.get("m24_order_queue",[])}
+function saveQueuedOrders(q){store.set("m24_order_queue",q);paintOfflineBar()}
+function paintOfflineBar(){
+ const bar=document.getElementById("offlineBar");if(!bar)return;
+ const q=queuedOrders().length,off=!navigator.onLine;
+ bar.classList.toggle("on",off||q>0);
+ const msg=document.getElementById("offlineMsg");
+ if(msg)msg.textContent=off
+  ?(q?("1 order saved on this phone — it will send to kitchen automatically when internet returns. Scan Step-1 Wi-Fi QR on the standee.").replace("1 order",q+" order"+(q>1?"s":""))
+      :"Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.")
+  :(q?("Back online — sending "+q+" saved order"+(q>1?"s":"")+" to kitchen…"):"");
+}
+let _flushingQueue=false;
+async function flushOrderQueue(){
+ if(_flushingQueue||!navigator.onLine)return;
+ let q=queuedOrders();if(!q.length){paintOfflineBar();return}
+ _flushingQueue=true;paintOfflineBar();
+ try{
+  while(q.length&&navigator.onLine){
+   const order=q[0];
+   try{await DB.createOrder(order)}
+   catch(e){
+     const m=String(e.message||e);
+     if(/Network|timed out/i.test(m))break; /* still offline: keep queue */
+     /* Server rejected (rate limit/unknown item): drop from queue, tell customer */
+     q=q.slice(1);saveQueuedOrders(q);
+     const all=orders().map(o=>o.no===order.no?Object.assign({},o,{queued:false,queueError:m}):o);saveOrders(all);
+     toast("Saved order #"+order.no+" could not send: "+m);continue;
+   }
+   q=q.slice(1);saveQueuedOrders(q);
+   const all=orders().map(o=>o.no===order.no?Object.assign({},o,{queued:false}):o);saveOrders(all);
+   toast("✅ Order #"+order.no+" sent to Kitchen + Cashier");
+   if(typeof renderStaff==="function")renderStaff(true);
+   if(typeof refreshTicket==="function"){_ticketSig="";refreshTicket()}
+  }
+ }finally{_flushingQueue=false;paintOfflineBar()}
+}
+addEventListener("offline",paintOfflineBar);
+addEventListener("online",()=>{paintOfflineBar();toast("Back online ✓");flushOrderQueue()});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+}
+
 /* ============================================================
    RATE LIMITER (client layer)
    Login/PIN: 5 fails -> lockout 30s, doubling each lockout
@@ -1447,6 +1503,7 @@ const DB={
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* table shown in carousel/profile */
 $("wifiName").textContent=WIFI_NAME;
+paintOfflineBar();setTimeout(flushOrderQueue,1200);setInterval(()=>{paintOfflineBar();if(navigator.onLine)flushOrderQueue()},15000);
 $("callChip").href="tel:"+CALL_NUMBER;
 $("cartTable").textContent=TABLE?"· Table "+TABLE:"";
 
@@ -1977,12 +2034,22 @@ async function doPlaceOrderConfirmed(geo,opts){
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
+ let queuedOffline=false;
  try{
+   if(!navigator.onLine)throw new Error("Network offline");
    await DB.createOrder(order); /* throws on rejection — handled by caller, cart kept */
  }catch(e){
-   if(opts.waWin)opts.waWin.close();
-   toast("Order not sent: "+(e.message||e));
-   return false;
+   const m=String(e.message||e);
+   if(/Network|timed out|offline/i.test(m)){
+     /* No internet: save order on phone, auto-send when back online.
+        Delivery still opens WhatsApp (needs internet there too). */
+     queuedOffline=true;order.queued=true;
+     const q=queuedOrders();q.push(order);saveQueuedOrders(q);
+   }else{
+     if(opts.waWin)opts.waWin.close();
+     toast("Order not sent: "+m);
+     return false;
+   }
  }
  RATE.record("order:device");RATE.record("order:table:"+(isDelivery?"delivery":(TABLE||"none")));
  const all=orders();all.unshift(order);saveOrders(all);
@@ -1991,7 +2058,8 @@ async function doPlaceOrderConfirmed(geo,opts){
  closeSheet("cartSheet");_ticketSig="";go("ticket");
  renderStaff(true);renderCart();
  const before=stamps();const after=Math.min(8,before+1);store.set("m24_stamps",after);renderStamps(after-1);
- toast(isDelivery?("Delivery order #"+no+" saved — opening WhatsApp for confirmation")
+ toast(queuedOffline?("📴 Offline — order #"+no+" saved on this phone, will send to kitchen when internet returns")
+       :isDelivery?("Delivery order #"+no+" saved — opening WhatsApp for confirmation")
                  :("Order #"+no+" → Kitchen + Cashier"+(after>before?" · Stamp "+after+"/8":"")));
  if(isDelivery){
    const url=deliveryWhatsAppURL(order);
@@ -2015,7 +2083,7 @@ function ticketHTML(o){
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
-   <div class="routeBadges"><span>👨‍🍳 Sent to Kitchen</span><span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
+   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${trackerHTML(o)}
    <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
    <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button>`}<button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
