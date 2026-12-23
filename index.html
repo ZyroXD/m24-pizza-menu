@@ -410,6 +410,20 @@ nav.tabs button{transition:all .45s var(--ease2)}
 .changeLine{font-weight:950;font-size:16px;margin:10px 0;color:var(--green)}
 .payActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.payActions .wide{grid-column:1/-1}
 @media(max-width:520px){.payGrid,.payActions{grid-template-columns:1fr}}
+.consentRow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:rgba(50,56,50,.1);font-size:13.5px;font-weight:750;line-height:1.45;color:var(--maroon)}
+.consentRow input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--green)}
+.phoneHint{font-size:12.5px;font-weight:800;margin-top:6px;color:rgba(60,21,24,.68)}
+.thankQueue{margin:0 0 16px;padding:18px;border-radius:22px;background:linear-gradient(160deg,rgba(50,56,50,.92),rgba(60,21,24,.96));border:1.5px solid rgba(222,153,78,.5);box-shadow:var(--shadow)}
+.thankQueue h3{color:#fff}.thankQueue p{color:rgba(242,215,173,.82);font-size:13.5px;line-height:1.5;margin:6px 0 12px}
+.thankItem{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px;color:var(--cream)}
+.thankItem small{color:var(--muted);font-weight:750}.thankActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thankActions button{flex:1;min-width:118px;padding:11px;border-radius:12px;font-weight:900;background:var(--gold);color:var(--maroon)}
+.thankActions button.ghost2{background:transparent;color:var(--cream);border:1.5px solid var(--line)}
+.nearbyCard{margin-top:16px;padding:18px;border-radius:24px;background:linear-gradient(140deg,rgba(50,56,50,.95),rgba(60,21,24,.96));border:1.5px solid rgba(222,153,78,.45);box-shadow:var(--shadow)}
+.nearbyCard b{color:#fff;font-size:17px}.nearbyCard p{color:rgba(242,215,173,.82);font-size:13.5px;line-height:1.55;margin:7px 0 13px}
+.nearbyBanner{position:fixed;left:14px;right:14px;bottom:92px;z-index:96;max-width:520px;margin:auto;padding:16px;border-radius:20px;background:linear-gradient(140deg,#323832,#3C1518);border:2px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.6);color:var(--cream);display:none}
+.nearbyBanner.show{display:block;animation:rise .55s var(--ease) both}.nearbyBanner b{color:#fff}.nearbyBanner p{font-size:13.5px;color:rgba(242,215,173,.85);margin:5px 0 11px;line-height:1.45}
+.nearbyBanner .thankActions button{min-width:100px}
 .paidBadge{display:inline-block;background:var(--green);color:var(--cream);font-weight:900;padding:8px 15px;border-radius:99px;transform:rotate(-2deg)}
 @media print{body>*{display:none!important}#printBill{display:block!important;color:#000;background:#fff;padding:24px;font-family:monospace}}
 #printBill{display:none}
@@ -745,6 +759,7 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
 </header>
 
  <div class="trustStrip" aria-label="M24 offers and info"><span>🕑 Open till <b>2 AM</b></span><span>🎁 Winter Deals from <b>Rs 599</b></span><span>🛵 Free delivery <b>3 km</b> · min Rs 800</span><span>🎟️ 8 stamps = <b>free small pizza</b></span><span>📍 Gulshanabad · Scheme 3</span></div>
+ <div class="nearbyCard rise"><b>📍 Near M24? Get deal alerts</b><p id="nearbyStatus">Opt in once: while this page/app stays open, we watch for you returning within 500m of M24 and show new-deal alerts. Browsers cannot geofence reliably when the page is fully closed — that needs an installed app/push service.</p><button class="btn gold pressable" id="nearbyBtn" onclick="enableNearbyDeals()">Enable nearby deal alerts</button></div>
  <div class="cats" id="catTiles"></div>
 
  <div class="secHead"><h2><span class="flame">🔥</span>Popular Right Now</h2><button class="pressable" onclick="go('menu')">See All →</button></div>
@@ -891,8 +906,8 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
  <div class="card"><b style="font-size:17px">Order history</b><div id="histList" style="margin-top:8px"></div></div>
  <div class="card"><b style="font-size:17px">Settings</b>
   <div class="toggleRow"><span>Review reminders</span><button class="switch on" id="setReview" aria-label="Toggle review reminders" onclick="toggleSetting('review',this)"></button></div>
-  <div class="toggleRow"><span>Offer alerts on this phone</span><button class="switch" id="setOffers" aria-label="Toggle offer alerts" onclick="toggleSetting('offers',this)"></button></div>
-  <p class="lede" style="font-size:13px;margin:8px 0 0">Saved only on this phone in the demo. Live system syncs with Supabase after owner approval.</p>
+  <div class="toggleRow"><span>Nearby deal alerts (500m, page open)</span><button class="switch" id="setOffers" aria-label="Toggle offer alerts" onclick="toggleSetting('offers',this)"></button></div>
+  <p class="lede" style="font-size:13px;margin:8px 0 0">Nearby alerts use browser location + notifications only after you opt in, and only while this page/app is open. Closed-phone background geofence needs an installed app/push service.</p>
  </div>
 </div>
 
@@ -957,6 +972,7 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
      <div class="dashCard"><h3>Slow sellers</h3><p class="sub2">Promote, discount or review these</p><div id="slowFoods"></div></div>
     </div>
     <div class="dashCard" id="customersCard"><h3>👥 Customers — new vs returning</h3><p class="sub2" id="custSub">By phone (or name) · demo sample + real orders</p><div id="custWidget"></div></div>
+    <div class="dashCard" id="marketingCard"><h3>📣 Marketing list — card/online numbers</h3><p class="sub2">Only customers who ticked deals consent · saved in Supabase order notes/customers where available + this device</p><div id="marketingWidget"></div></div>
     <div class="dashCard" id="recentCard"><h3>Recent Orders</h3><p class="sub2">Latest orders first</p>
      <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
      <tbody id="recentBody"></tbody></table></div></div>
@@ -1042,6 +1058,7 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
    <p>Bookmark <code>?cashier=1</code> on the cashier phone/tablet, Add to Home Screen. Kitchen is <code>?staff=1</code>, owner dashboard <code>?owner=1</code>. Customers never see these links.</p>
    <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="secHead"><h2>🧾 Table bills</h2></div>
+  <div id="thankYouQueue"></div>
   <div id="cashierArea"></div>
   <button class="btn ghost holdClear" id="clearServedBtn" type="button" aria-label="Hold to clear served orders"><span class="holdFill" aria-hidden="true"></span><span class="holdLabel">Hold to clear served orders</span></button>
  </div>
@@ -1049,6 +1066,7 @@ button.is-progress .bpLabel,button.is-success .bpLabel{overflow:hidden;text-over
 
 </div><!-- /wrap -->
 
+<div class="nearbyBanner" id="nearbyBanner" role="alert"><b>🍕 You are near M24 Pizza!</b><p id="nearbyBannerText">New Winter Deals from Rs 599 are waiting — check today's offers.</p><div class="thankActions"><button onclick="dismissNearbyBanner();goMenuCat('deals')">Check deals</button><button class="ghost2" onclick="dismissNearbyBanner()">Later</button></div></div>
 <div class="cartbar" id="cartBar"><button class="pressable" onclick="openSheet('cartSheet')">
  <span>🛒 View cart<span class="badge" id="cartBadge">0</span><small>Review → details → place order</small></span><span id="cartBarTotal"></span></button></div>
 <div class="modal" id="detailSheet" onclick="if(event.target===this)closeSheet('detailSheet')"><div class="sheet detailSheet">
@@ -1206,7 +1224,7 @@ const DB={
   },
   clientRef(order){return "m24-"+order.ts+"-"+order.no+"-"+order.table},
   metaNotes(order){return JSON.stringify({m24:1,table:order.table,note:order.note||"",client_ref:DB.clientRef(order),
-    paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,payment:order.payment||null,billReadyAt:order.billReadyAt||null,servedAt:order.servedAt||null,
+    paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,payment:order.payment||null,billReadyAt:order.billReadyAt||null,servedAt:order.servedAt||null,marketing:order.marketing||null,thankYou:order.thankYou||null,
     geo:order.geo||{verified:false,distanceM:null}})},
   parseNotes(txt){try{const m=JSON.parse(txt||"");return m&&m.m24?m:{note:txt||""}}catch(e){return{note:txt||""}}},
   /* Prices live in Supabase menu_items/deals (seed: supabase/prices-seed.sql).
@@ -1223,6 +1241,29 @@ const DB={
     /* RLS: only owner@m24.local authenticated may update prices */
     await DB.refreshSession().catch(()=>null);
     return DB.rest(table+"?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(patch)});
+  },
+  async saveMarketingCustomer(rec){
+    if(!DB.live||!rec||!rec.phone)return{ok:false,mode:"local"};
+    await DB.refreshSession().catch(()=>null);
+    const c=CONFIG.supabase;
+    const full={restaurant_id:c.restaurantId,name:rec.name||null,phone:rec.phone,
+      marketing_consent:!!rec.consent,consent_at:rec.consentAt?new Date(rec.consentAt).toISOString():null,
+      source:rec.source||"cashier-payment",last_payment_method:rec.method||null,
+      last_paid_at:rec.lastPaidAt?new Date(rec.lastPaidAt).toISOString():null,total_spent:rec.totalSpent||null};
+    try{
+      await DB.rest("customers?on_conflict=restaurant_id,phone",{method:"POST",
+        headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(full)});
+      return{ok:true,mode:"customers"};
+    }catch(e){
+      /* Live project schema may have no customers table / consent columns yet:
+         try minimal customer row; consent still persists in orders.notes + local list. */
+      try{
+        await DB.rest("customers?on_conflict=restaurant_id,phone",{method:"POST",
+          headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+          body:JSON.stringify({restaurant_id:c.restaurantId,name:rec.name||null,phone:rec.phone})});
+        return{ok:true,mode:"customers-minimal",note:String(e.message||e)};
+      }catch(e2){return{ok:false,mode:"orders-notes-local",note:String(e2.message||e2)}}
+    }
   },
   async createOrder(order){
     if(!DB.live)return{ok:true,mode:"local",order};
@@ -1253,7 +1294,7 @@ const DB={
     return (rows||[]).map(r=>{const m=DB.parseNotes(r.notes);
       return{no:parseInt(((m.client_ref||"").split("-")[2]))||0,serverId:r.id,
       table:m.table!=null?String(m.table):"—",name:r.customer_name||"",phone:r.customer_phone||"",
-      note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,payment:m.payment||null,billReadyAt:m.billReadyAt||null,servedAt:m.servedAt||null,
+      note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,payment:m.payment||null,billReadyAt:m.billReadyAt||null,servedAt:m.servedAt||null,marketing:m.marketing||null,thankYou:m.thankYou||null,
       items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:i.name,q:i.qty||i.q||1,price:i.price,variant:i.variant,brand:i.brand,note:i.note})),
       total:r.total,status:r.status,geo:m.geo||{verified:false,distanceM:null},
       ts:new Date(r.created_at).getTime(),time:new Date(r.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}});
@@ -1281,7 +1322,7 @@ const DB={
     const local=orders().find(o=>o.no===no);
     if(!local||!local.serverId)return{ok:false,mode:"supabase-no-server-id",no,status};
     const merged=Object.assign({},local,extra||{});
-    const patch={status,notes:DB.metaNotes(merged)};
+    const patch={status,notes:DB.metaNotes(merged),customer_name:merged.name||null,customer_phone:merged.phone||null};
     await DB.rest("orders?id=eq."+local.serverId,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(patch)});
     return{ok:true,mode:"supabase",no,status};
   },
@@ -1808,6 +1849,14 @@ function exportOwnerCSV(){
  (typeof ownerOrders==="function"?ownerOrders():orders()).forEach(o=>rows.push([o.no,o.table,o.name||"",o.items.map(i=>i.name+" x"+i.q).join("; "),o.total,o.status,o.paid?"yes":"no",o.time||""]));
  const csv=rows.map(r=>r.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="m24-orders.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Orders CSV downloaded")}
+function exportMarketingCSV(){
+ const rows=[["name","phone","whatsapp","method","orders","total_spent","consent_at","source"]];
+ (window._marketingRows||[]).forEach(r=>rows.push([r.name||"",r.phone||"",r.wa||"",r.method||"",r.orders||"",r.totalSpent||"",
+  r.consentAt?new Date(r.consentAt).toISOString():"",r.source||""]));
+ const csv=rows.map(r=>r.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="m24-marketing-list.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast("Marketing CSV downloaded ("+((window._marketingRows||[]).length)+" consented)")}
  /* ---------- Staff / Kitchen board ---------- */
 let staffOK=false;
 function authStateText(){const x=DB.session();return x&&x.access_token?("Signed in as "+x.email+"."):"Not signed in."}
@@ -1909,7 +1958,188 @@ function onlineRequestText(t,b,pay){
  return "Assalam o Alaikum, M24 Pizza bill payment request\nTable: "+t+"\nAmount: "+rs(b.total)+
   "\nRequest ID: "+pay.requestId+"\nPlease pay online using the restaurant payment details, then reply with screenshot / transaction reference.\nYour table page: "+link+"\nThank you!";
 }
+
+/* ---------- Card/Online contact capture, marketing + thank-you queue ---------- */
+function normalizePkPhone(raw){
+ let d=String(raw||"").replace(/\D/g,"");
+ if(d.startsWith("0092"))d=d.slice(4);else if(d.startsWith("92"))d=d.slice(2);
+ else if(d.startsWith("0"))d=d.slice(1);
+ if(!/^3\d{9}$/.test(d))return null;
+ return {local:"0"+d,wa:"92"+d,display:"0"+d.slice(0,3)+"-"+d.slice(3)};
+}
+function marketingList(){return store.get("m24_marketing",[])}
+function saveMarketingLocal(rec){
+ if(!rec||!rec.phone)return;
+ const all=marketingList(),i=all.findIndex(x=>x.phone===rec.phone);
+ const prev=i>=0?all[i]:{};
+ const merged=Object.assign({},prev,rec,{orders:(prev.orders||0)+1,
+   totalSpent:(prev.totalSpent||0)+(rec.amount||0),updatedAt:Date.now()});
+ if(i>=0)all[i]=merged;else all.unshift(merged);
+ store.set("m24_marketing",all.slice(0,1000));return merged;
+}
+function contactPanel(t,list,method){
+ const existing=(list.find(o=>o.marketing&&o.marketing.phone)||list.find(o=>o.phone)||{});
+ const phone=payDraftVal(t,"phone")||(existing.marketing&&existing.marketing.phone)||existing.phone||"";
+ const consent=payDraft[t]&&"consent" in payDraft[t]?payDraft[t].consent:!!(existing.marketing&&existing.marketing.consent);
+ const declined=!!(payDraft[t]&&payDraft[t].declined);
+ return `<div class="consentRow" style="display:block;background:rgba(222,153,78,.16)">
+  <label>Customer mobile number *</label>
+  <input inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx" value="${esc(phone)}" ${declined?"disabled":""}
+   oninput="setPayDraft('${esc(t)}','phone',this.value)">
+  <div class="phoneHint">Ask the customer for their number for ${method} payment confirmation + thank-you message.</div>
+  <label class="consentRow" style="margin-top:10px;background:rgba(255,255,255,.45)">
+   <input type="checkbox" ${consent?"checked":""} ${declined?"disabled":""} onchange="setPayDraft('${esc(t)}','consent',this.checked)">
+   <span><b>Yes, send me new M24 deals</b> on WhatsApp/SMS. Customer agrees to marketing messages (can opt out anytime).</span></label>
+  <label class="consentRow" style="margin-top:8px;background:transparent;padding:4px 0">
+   <input type="checkbox" ${declined?"checked":""} onchange="setPayDraft('${esc(t)}','declined',this.checked);renderCashier()">
+   <span>Customer declined to share number</span></label></div>`;
+}
+function captureContact(t,method,amount){
+ const list=tableOrders(t);
+ if(payDraft[t]&&payDraft[t].declined)return{declined:true,phone:"",consent:false,name:(list[0]||{}).name||""};
+ const raw=payDraftVal(t,"phone")||((list.find(o=>o.marketing&&o.marketing.phone)||{}).marketing||{}).phone||(list.find(o=>o.phone)||{}).phone||"";
+ const norm=normalizePkPhone(raw);
+ if(!norm){toast("Enter valid Pakistani mobile number 03xx-xxxxxxx");return null}
+ const consent=!!(payDraft[t]&&payDraft[t].consent);
+ const name=(list.find(o=>o.name)||{}).name||"";
+ const rec={name,phone:norm.local,wa:norm.wa,consent,consentAt:consent?Date.now():null,
+   source:"cashier-"+method.toLowerCase(),method,amount:amount||0,lastPaidAt:Date.now(),table:String(t)};
+ const saved=saveMarketingLocal(rec);
+ DB.saveMarketingCustomer(saved||rec).catch(()=>{});
+ return rec;
+}
+function thankQueue(){return store.get("m24_thankyou_queue",[])}
+function saveThankQueue(q){store.set("m24_thankyou_queue",q.slice(0,100))}
+function thankYouText(q){
+ return "Assalam o Alaikum"+(q.name?" "+q.name:"")+", thank you for visiting M24 Pizza! 🍕\n"+
+  "Your "+q.method+" payment of "+rs(q.amount)+" for Table "+q.table+" is received.\n"+
+  "We hope you enjoyed your food. Your loyalty stamp is added — 8 stamps = 1 free small pizza.\n"+
+  "See you again soon! Winter Deals from Rs 599 · Open till 2 AM · Gulshanabad";
+}
+function scheduleThankYou(contact,t,method,amount,orderNos){
+ if(!contact||contact.declined||!contact.phone)return null;
+ const q={id:"TY-"+Date.now().toString(36).toUpperCase(),phone:contact.phone,wa:contact.wa||normalizePkPhone(contact.phone)?.wa,
+  name:contact.name||"",table:String(t),method,amount,orderNos:orderNos||[],
+  dueAt:Date.now()+90000,createdAt:Date.now(),status:"scheduled"};
+ q.text=thankYouText(q);
+ const all=thankQueue();all.unshift(q);saveThankQueue(all);
+ /* Stamp the paid orders so owner/cashier devices can see it in Supabase notes too. */
+ const allOrders=orders();let changed=false;
+ allOrders.forEach(o=>{if(q.orderNos.includes(o.no)){o.thankYou={id:q.id,dueAt:q.dueAt,status:"scheduled"};changed=true}});
+ if(changed)saveOrders(allOrders);
+ renderThankYouQueue();checkThankYouQueue();
+ return q;
+}
+function renderThankYouQueue(){
+ const el=$("thankYouQueue");if(!el)return;
+ const q=thankQueue().filter(x=>x.status!=="dismissed");
+ if(!q.length){el.innerHTML="";return}
+ const auto=store.get("m24_thankyou_autoopen",false);
+ el.innerHTML=`<div class="thankQueue"><h3>💬 Thank-you messages</h3>
+  <p>Hidden 1–2 min after Card/Online payment, the message becomes ready here. A browser cannot auto-send WhatsApp without the WhatsApp Business API, so this is a prepared send queue: tap Send (opens WhatsApp with the message ready), or enable auto-open below.</p>
+  <label class="consentRow" style="background:rgba(255,255,255,.08);color:var(--cream)">
+   <input type="checkbox" ${auto?"checked":""} onchange="store.set('m24_thankyou_autoopen',this.checked);toast(this.checked?'Auto-open WhatsApp when ready':'Auto-open off')">
+   <span>Auto-open WhatsApp when a thank-you is ready (browser may still block pop-ups)</span></label>
+  ${q.slice(0,8).map(x=>{
+   const mins=Math.max(0,Math.ceil((x.dueAt-Date.now())/1000));
+   const label=x.status==="sent"?"✅ Sent":x.status==="ready"?"🟢 Ready to send":"⏳ Sends in ~"+mins+"s";
+   return `<div class="thankItem"><b>${label}</b> · Table ${esc(x.table)} · ${esc(x.method)} ${rs(x.amount)}<br>
+    <small>${esc(x.phone)}${x.name?" · "+esc(x.name):""} · due ${new Date(x.dueAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</small>
+    <div class="thankActions">
+     <button onclick="sendThankYou('${x.id}')" ${x.status==="sent"?"disabled":""}>Send WhatsApp</button>
+     <button class="ghost2" onclick="copyThankYou('${x.id}')">Copy message</button>
+     <button class="ghost2" onclick="markThankYou('${x.id}','sent')">Mark sent</button>
+     <button class="ghost2" onclick="markThankYou('${x.id}','dismissed')">Dismiss</button>
+    </div></div>`}).join("")}</div>`;
+}
+function markThankYou(id,status){
+ const q=thankQueue(),item=q.find(x=>x.id===id);if(!item)return;
+ item.status=status;item.sentAt=status==="sent"?Date.now():item.sentAt;saveThankQueue(q);
+ const all=orders();const changed=[];
+ all.forEach(o=>{if((item.orderNos||[]).includes(o.no)){o.thankYou={id:item.id,dueAt:item.dueAt,status};changed.push(o)}});
+ if(changed.length){saveOrders(all);syncPaymentOrders(changed,{paid:true,payMethod:item.method,paidTotal:item.amount})}
+ renderThankYouQueue();if(status==="sent")toast("Thank-you marked sent ✓");
+}
+function sendThankYou(id){
+ const item=thankQueue().find(x=>x.id===id);if(!item)return;
+ open("https://wa.me/"+item.wa+"?text="+encodeURIComponent(item.text),"_blank");
+ markThankYou(id,"sent");
+}
+async function copyThankYou(id){
+ const item=thankQueue().find(x=>x.id===id);if(!item)return;
+ try{await navigator.clipboard.writeText(item.text);toast("Thank-you message copied")}
+ catch(e){toast("Copy failed — use Send WhatsApp")}
+}
+function checkThankYouQueue(){
+ const q=thankQueue();let changed=false;const newly=[];
+ q.forEach(x=>{if(x.status==="scheduled"&&Date.now()>=x.dueAt){x.status="ready";changed=true;newly.push(x)}});
+ if(changed)saveThankQueue(q);
+ if(newly.length){
+  cashierBell();toast("Thank-you ready to send · Table "+newly[0].table);
+  if(store.get("m24_thankyou_autoopen",false)&&currentView==="cashier"){
+   const w=open("https://wa.me/"+newly[0].wa+"?text="+encodeURIComponent(newly[0].text),"_blank");
+   if(w)markThankYou(newly[0].id,"sent");else toast("Browser blocked auto-open — tap Send WhatsApp");
+  }
+ }
+ renderThankYouQueue();
+}
+setInterval(checkThankYouQueue,5000);
+
+/* ---------- Nearby deal alerts (opt-in, page-open geofence) ---------- */
+let _nearbyWatch=null;
+function nearbyState(){return store.get("m24_nearby_state",{inside:null,lastNotified:0})}
+function setNearbyStatus(txt){const el=$("nearbyStatus");if(el)el.textContent=txt;
+ const b=$("nearbyBtn");if(b)b.textContent=_nearbyWatch!=null?"Nearby alerts ON · tap to turn off":"Enable nearby deal alerts"}
+function dismissNearbyBanner(){const b=$("nearbyBanner");if(b)b.classList.remove("show")}
+function showNearbyAlert(dist){
+ const st=nearbyState();
+ if(Date.now()-(st.lastNotified||0)<6*3600*1000)return;
+ st.lastNotified=Date.now();store.set("m24_nearby_state",st);
+ const txt=$("nearbyBannerText");
+ if(txt)txt.textContent="You are about "+fmtDist(dist)+" from M24 Pizza. Winter Deals from Rs 599 + Deal of the Day Rs 1,999 — check today's offers.";
+ const b=$("nearbyBanner");if(b)b.classList.add("show");
+ toast("Near M24 Pizza — new deals waiting");
+ if("Notification" in window&&Notification.permission==="granted"){
+  try{new Notification("🍕 Near M24 Pizza!",{body:"Winter Deals from Rs 599. Tap to check today's offers.",tag:"m24-nearby"})}catch(e){}
+ }
+ if(navigator.vibrate)navigator.vibrate([70,40,70]);
+}
+function startNearbyWatch(firstFixAlert){
+ if(!navigator.geolocation){toast("Location not supported on this phone");return}
+ if(_nearbyWatch!=null)return;
+ _nearbyWatch=navigator.geolocation.watchPosition(pos=>{
+  const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
+  const inside=d<=500,st=nearbyState(),was=st.inside;
+  st.inside=inside;st.distanceM=d;st.updatedAt=Date.now();store.set("m24_nearby_state",st);
+  setNearbyStatus(inside?"Nearby alerts ON — you are within 500m of M24 ("+fmtDist(d)+"). Leave and return and we will alert you here while the page/app is open."
+   :"Nearby alerts ON — you are "+fmtDist(d)+" away. Come within 500m of M24 and deal alerts will pop up while the page/app is open.");
+  if(inside&&(was===false||(was==null&&firstFixAlert)))showNearbyAlert(d);
+ },err=>{
+  setNearbyStatus("Location permission is off, so nearby alerts cannot work. Allow location for this site, then tap Enable again.");
+  stopNearbyWatch(false);
+ },{enableHighAccuracy:false,maximumAge:60000,timeout:20000});
+ setNearbyStatus("Nearby alerts ON — watching for you coming within 500m of M24 while this page/app is open.");
+}
+function stopNearbyWatch(notify=true){
+ if(_nearbyWatch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(_nearbyWatch);
+ _nearbyWatch=null;dismissNearbyBanner();
+ const s=store.get("m24_settings",{review:true,offers:false});s.offers=false;store.set("m24_settings",s);
+ const sw=$("setOffers");if(sw)sw.classList.remove("on");
+ setNearbyStatus("Opt in once: while this page/app stays open, we watch for you returning within 500m of M24 and show new-deal alerts. Browsers cannot geofence reliably when the page is fully closed.");
+ if(notify)toast("Nearby deal alerts off");
+}
+async function enableNearbyDeals(){
+ if(_nearbyWatch!=null){stopNearbyWatch();return}
+ if("Notification" in window&&Notification.permission==="default"){
+  try{await Notification.requestPermission()}catch(e){}
+ }
+ const s=store.get("m24_settings",{review:true,offers:false});s.offers=true;store.set("m24_settings",s);
+ const sw=$("setOffers");if(sw)sw.classList.add("on");
+ startNearbyWatch(true);
+ toast("Nearby deal alerts on 📍");
+}
 function renderCashier(){
+ renderThankYouQueue();
  const all=orders().filter(o=>!o.paid);
  const byTable={};all.forEach(o=>{(byTable[o.table]=byTable[o.table]||[]).push(o)});
  const tables=Object.keys(byTable).sort((a,b)=>{
@@ -1945,10 +2175,12 @@ function renderCashier(){
    panel=`<div class="payPanel"><h4>💳 Card payment</h4><p>Charge <b>${rs(b.total)}</b> on the card terminal first, then record it here. Never enter the full card number.</p>
     <div class="payGrid"><div><label>Card last 4 (optional)</label><input inputmode="numeric" maxlength="4" placeholder="1234" value="${esc(payDraftVal(t,"last4"))}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4);setPayDraft('${esc(t)}','last4',this.value)"></div>
     <div><label>Terminal / approval ref (optional)</label><input placeholder="e.g. AP123456" value="${esc(payDraftVal(t,"ref"))}" oninput="setPayDraft('${esc(t)}','ref',this.value)"></div></div>
+    ${contactPanel(t,list,"Card")}
     <div class="payActions"><button class="btn green pressable wide" onclick="confirmCard('${esc(t)}',this)">✓ Card charged · Mark paid · Clear table</button></div></div>`;
   }else{
    panel=`<div class="payPanel"><h4>📱 Online payment</h4><p>Send a payment request for <b>${rs(b.total)}</b> (Table ${esc(t)}). It stays <b>pending</b> until you confirm the money arrived.</p>
     ${pay.state==="pending"?`<p><b>Request ${esc(pay.requestId||"")}</b> sent ${pay.requestedAt?new Date(pay.requestedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""} · waiting for customer.</p>`:""}
+    ${contactPanel(t,list,"Online")}
     <div class="payActions">
      <button class="btn gold pressable" onclick="sendOnlineRequest('${esc(t)}',this)">${pay.state==="pending"?"↻ Resend WhatsApp request":"📱 Send WhatsApp request"}</button>
      <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="copyOnlineRequest('${esc(t)}')">Copy payment request</button>
@@ -1983,15 +2215,20 @@ function setPay(t,m,btn){store.set("m24_pay_"+t,m);
  if(btn){btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===btn));refreshGlides()}
  clearTimeout(setPay._t);setPay._t=setTimeout(()=>{_staffSig="";renderCashier()},reduced?0:420)}
 function syncPaymentOrders(list,extra){
- list.forEach(o=>DB.updateStatus(o.no,o.status,Object.assign({},extra,{payment:o.payment,billReadyAt:o.billReadyAt||null,servedAt:o.servedAt||null})).catch(()=>{}));
+ list.forEach(o=>DB.updateStatus(o.no,o.status,Object.assign({},extra,{payment:o.payment,billReadyAt:o.billReadyAt||null,servedAt:o.servedAt||null,phone:o.phone||"",name:o.name||"",marketing:o.marketing||null,thankYou:o.thankYou||null})).catch(()=>{}));
 }
 function finalizePayment(t,method,details,btn){
  if(btn&&btn.dataset.busy)return;
  const finish=()=>{const b=billCalc(t);if(!b.list.length){toast("No unpaid bill for Table "+t);return}
   const payment=Object.assign({state:"paid",method,amount:b.total,subtotal:b.sub,tax:b.tax,service:b.svc,paidAt:Date.now()},details||{});
   const all=orders();const paidList=[];
-  all.forEach(o=>{if(String(o.table)===String(t)&&!o.paid){o.paid=true;o.payMethod=method;o.paidTotal=b.total;o.payment=payment;paidList.push(o)}});
-  saveOrders(all);syncPaymentOrders(paidList,{paid:true,payMethod:method,paidTotal:b.total});
+   all.forEach(o=>{if(String(o.table)===String(t)&&!o.paid){o.paid=true;o.payMethod=method;o.paidTotal=b.total;o.payment=payment;
+     if(details&&details.contact&&!details.contact.declined){o.phone=details.contact.phone;o.marketing=details.contact}
+     paidList.push(o)}});
+   saveOrders(all);
+   const ty=(method==="Card"||method==="Online")?scheduleThankYou(details&&details.contact,t,method,b.total,paidList.map(o=>o.no)):null;
+   if(ty)saveOrders(orders());
+   syncPaymentOrders(orders().filter(o=>paidList.some(x=>x.no===o.no)),{paid:true,payMethod:method,paidTotal:b.total});
   delete payDraft[t];_cashierSeenReady.delete(billKey(t));_staffSig="";renderStaff(true);renderCashier();refreshTicket();
   toast("Table "+t+" paid "+rs(b.total)+" · "+method+" ✓")};
  if(btn&&!reduced){btn.dataset.busy="1";btnProgress(btn,"Recording payment…");
@@ -2006,19 +2243,22 @@ function confirmCash(t,btn){
 function confirmCard(t,btn){
  const last4=payDraftVal(t,"last4").trim(),ref=payDraftVal(t,"ref").trim();
  if(last4&&!/^\d{4}$/.test(last4)){toast("Card last 4 must be 4 digits");return}
- finalizePayment(t,"Card",{last4:last4||null,terminalRef:ref||null},btn);
+ const contact=captureContact(t,"Card",billCalc(t).total);if(!contact)return;
+ finalizePayment(t,"Card",{last4:last4||null,terminalRef:ref||null,contact},btn);
 }
 function makeOnlinePending(t){
  const b=billCalc(t);if(!b.list.length)return null;
+ const contact=captureContact(t,"Online",b.total);if(!contact)return null;
  const existing=paymentOf(b.list);
  const pay={state:"pending",method:"Online",amount:b.total,subtotal:b.sub,tax:b.tax,service:b.svc,
    requestId:existing.requestId||("M24-T"+t+"-"+Date.now().toString(36).toUpperCase()),requestedAt:Date.now()};
  const all=orders(),changed=[];
- all.forEach(o=>{if(String(o.table)===String(t)&&!o.paid){o.payMethod="Online";o.payment=pay;changed.push(o)}});
+  all.forEach(o=>{if(String(o.table)===String(t)&&!o.paid){o.payMethod="Online";o.payment=pay;
+    if(contact&&!contact.declined){o.phone=contact.phone;o.marketing=contact}changed.push(o)}});
  saveOrders(all);store.set("m24_pay_"+t,"Online");
  syncPaymentOrders(changed,{paid:false,payMethod:"Online",paidTotal:null});
  _staffSig="";renderCashier();
- return{b,pay};
+ return{b,pay,contact};
 }
 function customerWhatsApp(list){
  const raw=(list.find(o=>o.phone)||{}).phone||"";let d=String(raw).replace(/\D/g,"");
@@ -2027,7 +2267,7 @@ function customerWhatsApp(list){
 }
 function sendOnlineRequest(t,btn){
  const made=makeOnlinePending(t);if(!made)return;
- const phone=customerWhatsApp(made.b.list),text=encodeURIComponent(onlineRequestText(t,made.b,made.pay));
+ const phone=(made.contact&&made.contact.wa)||customerWhatsApp(made.b.list),text=encodeURIComponent(onlineRequestText(t,made.b,made.pay));
  open(phone?"https://wa.me/"+phone+"?text="+text:"https://wa.me/?text="+text,"_blank");
  toast("Online request pending · Table "+t+" · "+rs(made.b.total));
 }
@@ -2040,7 +2280,8 @@ async function copyOnlineRequest(t){
 }
 function confirmOnline(t,btn){
  const b=billCalc(t),pay=paymentOf(b.list);
- finalizePayment(t,"Online",{requestId:pay.requestId||null,requestedAt:pay.requestedAt||null},btn);
+ const contact=captureContact(t,"Online",b.total);if(!contact)return;
+ finalizePayment(t,"Online",{requestId:pay.requestId||null,requestedAt:pay.requestedAt||null,contact},btn);
 }
 function cancelOnline(t){
  const all=orders(),changed=[];
@@ -2195,7 +2436,9 @@ function saveProfile(){
  store.set("m24_profile",prof);if(prof.name)$("custName").value=prof.name;
  renderProfile();toast("Profile saved ✓");
 }
-function toggleSetting(k,btn){const s=store.get("m24_settings",{review:true,offers:false});s[k]=!s[k];store.set("m24_settings",s);btn.classList.toggle("on",s[k])}
+function toggleSetting(k,btn){
+ if(k==="offers"){if(_nearbyWatch!=null)stopNearbyWatch();else enableNearbyDeals();return}
+ const s=store.get("m24_settings",{review:true,offers:false});s[k]=!s[k];store.set("m24_settings",s);btn.classList.toggle("on",s[k])}
 function renderProfile(){
  const prof=store.get("m24_profile",{}),all=orders();
  $("profName").value=prof.name||"";$("profPhone").value=prof.phone||"";$("profAddress").value=prof.address||"";
@@ -2539,6 +2782,28 @@ function renderOwner(){
     <small>${esc(c.phone||"no phone")} · ${c.orders} order(s) ${rangeLabel} · spent ${rs(c.spent)}</small></span>
     <span class="fpct">${c.orders}×<small>orders</small></span></div>`).join("")}`
   :`<p class="lede">No named customers in this range yet. Orders with a name/phone in Profile will appear here.</p>`;
+ /* marketing list: consented card/online numbers (local + Supabase order notes) */
+ const mMap={};
+ marketingList().forEach(r=>{if(r.phone)mMap[r.phone]=Object.assign({},r)});
+ allOwnerOrders().forEach(o=>{const m=o.marketing;if(m&&m.phone&&m.consent){
+   const prev=mMap[m.phone]||{};mMap[m.phone]=Object.assign({},prev,m,
+    {orders:(prev.orders||0)+1,totalSpent:(prev.totalSpent||0)+(o.paidTotal||o.total||0),name:m.name||o.name||prev.name||""})}});
+ const mAll=Object.values(mMap),mConsented=mAll.filter(r=>r.consent);
+ const mCard=mConsented.filter(r=>r.method==="Card").length,mOnline=mConsented.filter(r=>r.method==="Online").length;
+ window._marketingRows=mConsented;
+ $("marketingWidget").innerHTML=`
+  <div class="kpiGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
+   <div class="kpi"><small>📣 Consented numbers</small><b>${mConsented.length}</b><span class="delta">deals list</span></div>
+   <div class="kpi"><small>Numbers captured</small><b>${mAll.length}</b><span class="delta">card + online</span></div>
+   <div class="kpi"><small>💳 From Card</small><b>${mCard}</b><span class="delta">consented</span></div>
+   <div class="kpi"><small>📱 From Online</small><b>${mOnline}</b><span class="delta">consented</span></div>
+  </div>
+  <div class="dashTools"><button class="pressable" onclick="exportMarketingCSV()">⬇ Export marketing CSV</button>
+  <small>Export only includes customers who ticked deals consent.</small></div>
+  ${mConsented.length?mConsented.slice(0,8).map((r,i)=>`<div class="flavRow"><span class="rank">${i+1}</span>
+   <span><b>${esc(r.name||"Guest")}</b><small>${esc(r.phone)} · ${esc(r.method||"")} · ${r.orders||1} order(s) · spent ${rs(r.totalSpent||0)}</small></span>
+   <span class="fpct">✓<small>consent</small></span></div>`).join("")
+   :`<p class="lede">No consented numbers yet. Card/Online payment at cashier asks for mobile number + deals consent.</p>`}`;
  $("recentBody").innerHTML=list.slice(0,10).map(o=>`<tr>
   <td><b>#${o.no}</b><br><small style="color:var(--muted)">Table ${esc(o.table)}${o.seed?" · demo":""}</small></td>
   <td>${esc(o.name||"Guest")}</td>
@@ -2583,6 +2848,8 @@ if(_su)_su.textContent=accessURL("staff");
 if(_ou)_ou.textContent=accessURL("owner");
 
 paintAuthState();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();
+checkThankYouQueue();
+if(store.get("m24_settings",{offers:false}).offers)startNearbyWatch(false);
 
 /* ---------- v8 transitions: button progress / search expand / pill glide ---------- */
 function btnProgress(btn,label){if(!btn)return;
