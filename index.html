@@ -1176,6 +1176,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <label class="fl" for="custNote">Note for kitchen (optional)</label>
   <input id="custNote" placeholder="Less spicy, extra cheese…">
   <div style="height:18px"></div>
+  <div id="orderStatus" role="alert" style="display:none;margin:0 0 12px;padding:13px 15px;border-radius:14px;background:rgba(216,48,48,.16);border:1.5px solid var(--red);color:var(--cream);font-weight:800;font-size:14.5px;line-height:1.45"></div>
   <button class="btn pressable" id="placeOrderBtn" onclick="placeOrder()">Place table order → Kitchen</button>
   <p id="gpsHint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">500</span>m of M24 Pizza — we check your location at checkout.</p>
   <div style="height:10px"></div>
@@ -1264,7 +1265,7 @@ async function flushOrderQueue(){
      /* Server rejected (rate limit/unknown item): drop from queue, tell customer */
      q=q.slice(1);saveQueuedOrders(q);
      const all=orders().map(o=>o.no===order.no?Object.assign({},o,{queued:false,queueError:m}):o);saveOrders(all);
-     toast("Saved order #"+order.no+" could not send: "+m);continue;
+     if(typeof toastError==="function")toastError("Saved order #"+order.no+" could not send: "+m);else toast("Saved order #"+order.no+" could not send: "+m);continue;
    }
    q=q.slice(1);saveQueuedOrders(q);
    const all=orders().map(o=>o.no===order.no?Object.assign({},o,{queued:false}):o);saveOrders(all);
@@ -1277,7 +1278,18 @@ async function flushOrderQueue(){
 addEventListener("offline",paintOfflineBar);
 addEventListener("online",()=>{paintOfflineBar();toast("Back online ✓");flushOrderQueue()});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
- addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+ addEventListener("load",()=>{
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"})
+   .then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  /* New SW took over an already-controlled page = stale code was running.
+     Reload once so fixes (like the order-header fix) apply immediately. */
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+   if(!hadController||reloaded)return;reloaded=true;
+   try{if(sessionStorage.getItem("m24_sw_reloaded"))return;sessionStorage.setItem("m24_sw_reloaded","1")}catch(e){}
+   location.reload()});
+ });
 }
 
 /* ============================================================
@@ -1323,7 +1335,8 @@ function orderRateWait(){return Math.max(
   RATE.hitWait("order:device",4,600000,15000),
   RATE.hitWait("order:table:"+(TABLE||"none"),6,600000,0))}
 function orderRateBlocked(){const w=orderRateWait();if(!w)return false;
-  toast("Please wait "+(w>=60?Math.ceil(w/60)+" min":w+" sec")+" before placing another order");return true}
+  const m="Please wait "+(w>=60?Math.ceil(w/60)+" min":w+" sec")+" before placing another order";
+  if(typeof toastError==="function")toastError(m);else toast(m);return true}
 /* ============================================================
    DB ADAPTER — single doorway for all order data.
    Demo (CONFIG.supabase empty): everything falls back to
@@ -1373,7 +1386,12 @@ const DB={
     const ctl=("AbortController" in window)?new AbortController():null;
     const timer=ctl?setTimeout(()=>ctl.abort(),10000):null;
     let r;
-    try{r=await fetch(c.url+"/rest/v1/"+path,Object.assign({headers:DB.headers(opts&&opts.headers)},opts||{},ctl?{signal:ctl.signal}:{}))}
+    /* BUG FIX 2026-12-23: Object.assign({headers:merged},opts) let
+       opts.headers ({Prefer:...}) REPLACE apikey/Authorization, so every
+       order POST went out with no API key -> Supabase 401 "No API key
+       found in request", order never reached kitchen. Merge properly. */
+    const o=Object.assign({},opts||{});const oh=o.headers;delete o.headers;
+    try{r=await fetch(c.url+"/rest/v1/"+path,Object.assign(o,{headers:DB.headers(oh)},ctl?{signal:ctl.signal}:{}))}
     catch(e){if(timer)clearTimeout(timer);
       throw new Error(e&&e.name==="AbortError"?"Network timed out — check internet and tap Place order again":"Network error — check internet and tap Place order again")}
     if(timer)clearTimeout(timer);
@@ -1443,7 +1461,10 @@ const DB={
     /* return=minimal: anon may INSERT but not SELECT, so asking for the
        inserted row back violates RLS (verified 2026-12-23). Signed-in
        staff/owner fetch the row (with id) by polling. */
-    try{await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify(row)})}
+    /* Always insert as anon: RLS insert policy is anon-only. If this phone
+       also has a staff/owner session, sending that token (or an expired one)
+       makes the insert fail even though the customer did nothing wrong. */
+    try{await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=minimal","Authorization":"Bearer "+c.anonKey},body:JSON.stringify(row)})}
     catch(e){
       const m=String(e.message||e);
       if(/waiting orders/i.test(m))throw new Error("This table already has waiting orders — please call the waiter to confirm, then order again");
@@ -1523,8 +1544,15 @@ document.addEventListener("pointerdown",e=>{
 let toastQ=[],toastBusy=false;
 function toast(msg){msg=String(msg).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").replace(/\s+/g," ").trim();if(toastQ[toastQ.length-1]!==msg)toastQ.push(msg);pumpToast()}
 function pumpToast(){if(toastBusy||!toastQ.length)return;toastBusy=true;const t=$("toast");
- t.textContent=toastQ.shift();t.classList.add("on");
- setTimeout(()=>{t.classList.remove("on");setTimeout(()=>{toastBusy=false;pumpToast()},300)},1900)}
+ const item=toastQ.shift();const msg=typeof item==="string"?item:item.msg,ms=typeof item==="string"?1900:(item.ms||1900);
+ t.textContent=msg;t.classList.add("on");
+ setTimeout(()=>{t.classList.remove("on");setTimeout(()=>{toastBusy=false;pumpToast()},300)},ms)}
+/* Errors must never be silent or blink-and-miss: long toast that jumps the
+   queue + a persistent red box inside the cart sheet above the button. */
+function toastError(msg){toastQ=[{msg:String(msg),ms:6500}];if(!toastBusy)pumpToast();
+ const b=document.getElementById("orderStatus");
+ if(b){b.textContent="⚠️ "+msg;b.style.display="block";b.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+function clearOrderError(){const b=document.getElementById("orderStatus");if(b){b.style.display="none";b.textContent=""}}
 /* ---------- Navigation history: one back = one layer back inside the site ---------- */
 let currentView="hub";const sheetStack=[];
 try{history.replaceState({m24:true,view:"hub",sentinel:true},"");
@@ -1950,7 +1978,8 @@ function setOrderType(t){orderType=t==="delivery"?"delivery":"table";
  if(orderType==="delivery"){if(!$("custPhone").value&&prof.phone)$("custPhone").value=prof.phone;
   if(!$("delAddress").value&&prof.address)$("delAddress").value=prof.address}}
 function placeOrder(){
- if(!cartCount()){toast("Cart is empty");return}
+ clearOrderError();
+ if(!cartCount()){toastError("Cart is empty — add an item first");return}
  if(orderRateBlocked())return;
  if(orderType==="delivery"){placeDeliveryOrder();return}
  const radius=gpsRadius();
@@ -1958,15 +1987,22 @@ function placeOrder(){
   gpsBlock("📍 Location unavailable",
    "Your phone could not share location. No problem — place the order and our waiter will confirm you are at the table (Guest is here). Or order delivery on WhatsApp.",true);return}
  const btn=$("placeOrderBtn");btnProgress(btn,"Checking you are at M24…");
- const done=()=>btnRestore(btn);
+ let gpsDone=false;
+ const done=()=>{if(!gpsDone){gpsDone=true;btnRestore(btn)}};
+ /* Watchdog: some phones never call back (permission UI dismissed etc).
+    Never leave the button spinning silently. */
+ setTimeout(()=>{if(gpsDone)return;gpsDone=true;btnRestore(btn);
+  gpsBlock("📍 Location check timed out",
+   "We could not check your location. You can still order — our waiter will confirm you are at the table (Guest is here). Or order delivery on WhatsApp.",true)},12000);
  navigator.geolocation.getCurrentPosition(pos=>{
+  if(gpsDone)return;gpsDone=true;
   const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
   const acc=Math.round(pos.coords.accuracy||0);
   if(d-acc<=radius){placeOrderConfirmed({verified:true,distanceM:d,accuracyM:acc})}
-  else{done();gpsBlock("📍 You seem far from M24 Pizza",
+  else{btnRestore(btn);gpsBlock("📍 You seem far from M24 Pizza",
    "You are about "+fmtDist(d)+" away — table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery on WhatsApp instead 🍕",false)}
  },err=>{
-  done();
+  if(gpsDone)return;gpsDone=true;btnRestore(btn);
   gpsBlock("📍 Location permission off",
    "We could not check your location. You can still order — our waiter will confirm you are at the table (Guest is here), and the order will be flagged location-unverified. Or order delivery on WhatsApp.",true);
  },{enableHighAccuracy:true,timeout:9000,maximumAge:30000});
@@ -1982,21 +2018,26 @@ function gpsDemoBypass(){
 }
 let _placing=false;
 function placeOrderConfirmed(geo,opts){
- if(!cartCount()){toast("Cart is empty");return}
- if(orderRateBlocked()){if(opts&&opts.waWin)opts.waWin.close();return}
- if(_placing)return;_placing=true;
+ const btn0=$("placeOrderBtn");
+ if(!cartCount()){btnRestore(btn0);toastError("Cart is empty — add an item first");return}
+ if(orderRateBlocked()){btnRestore(btn0);if(opts&&opts.waWin)opts.waWin.close();return}
+ if(_placing){toastError("Your order is already sending — please wait a few seconds");return}
+ _placing=true;clearOrderError();
+ /* Watchdog: if anything hangs, unlock + tell the customer, never silent. */
+ const watchdog=setTimeout(()=>{if(!_placing)return;_placing=false;btnRestore($("placeOrderBtn"));
+  toastError("Order sending timed out — check internet, then tap Place order again. Your cart is safe.")},30000);
  const btn=$("placeOrderBtn");btnProgress(btn,"Sending order to kitchen…");
  /* Success is shown ONLY after the database accepts the order.
     Before: fire-and-forget insert with errors swallowed — a rejected
     insert (rate limit / network) looked like "nothing happened" and
     the kitchen never saw the order. */
  doPlaceOrderConfirmed(geo,opts).then(ok=>{
-   _placing=false;
+   clearTimeout(watchdog);_placing=false;
    if(ok){btnSuccess(btn,"Order placed ✓");setTimeout(()=>btnRestore(btn),900)}
    else btnRestore(btn);
- }).catch(e=>{_placing=false;btnRestore(btn);
+ }).catch(e=>{clearTimeout(watchdog);_placing=false;btnRestore(btn);
    if(opts&&opts.waWin)opts.waWin.close();
-   toast("Order not sent: "+(e.message||e)+" — your cart is safe, tap Place order again")});
+   toastError("Order not sent: "+(e.message||e)+" — your cart is safe, tap Place order again")});
 }
 function placeDeliveryOrder(){
  const name=$("custName").value.trim();
@@ -2047,7 +2088,7 @@ async function doPlaceOrderConfirmed(geo,opts){
      const q=queuedOrders();q.push(order);saveQueuedOrders(q);
    }else{
      if(opts.waWin)opts.waWin.close();
-     toast("Order not sent: "+m);
+     toastError("Order not sent: "+m+" — your cart is safe, tap Place order again");
      return false;
    }
  }
