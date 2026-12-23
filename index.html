@@ -609,6 +609,42 @@ body[data-view="staff"] .wrap{max-width:1040px}
 
 @media(max-width:430px){.topbar .brand{font-size:30px}.avatarBtn{flex-basis:42px;width:42px;height:42px}}
 
+
+/* ===== final6: dashboard sticky sidebar + scroll reveal + monthly earning ===== */
+.dashSide{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(222,153,78,.55) transparent}
+.dashSide::-webkit-scrollbar{width:5px}.dashSide::-webkit-scrollbar-thumb{background:rgba(222,153,78,.5);border-radius:99px}
+.dashNav button{position:relative}
+.dashNav button.on::before{content:"";position:absolute;left:-12px;top:20%;height:60%;width:4px;border-radius:99px;background:var(--gold)}
+#view-owner [data-dash-section]{scroll-margin-top:22px}
+.dashReveal{opacity:0;transform:translate3d(0,26px,0) scale(.992);transition:opacity .65s ease,transform .75s var(--ease);transition-delay:var(--reveal-delay,0ms);will-change:opacity,transform}
+.dashReveal.in{opacity:1;transform:none}
+.monthKpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.monthChart{display:flex;align-items:flex-end;gap:10px;height:190px;padding:22px 4px 0;border-bottom:1px solid var(--line)}
+.monthBar{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+.monthBar .mVal{font-size:12px;font-weight:900;color:#fff;white-space:nowrap}
+.monthBar .mCol{width:100%;max-width:58px;min-height:5px;border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,var(--gold),#8a5a1d);box-shadow:0 0 20px rgba(222,153,78,.28);transform-origin:bottom;animation:monthGrow .9s var(--ease) both}
+.monthBar.current .mCol{background:linear-gradient(180deg,var(--red),#6d1010);box-shadow:0 0 24px rgba(216,48,48,.45)}
+.monthBar .mLab{font-size:11.5px;font-weight:900;color:var(--muted);white-space:nowrap;padding-bottom:8px}
+.monthBar.current .mLab{color:var(--gold)}
+@keyframes monthGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.monthTable{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px}
+.monthTable th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.monthTable td{padding:10px 6px;border-bottom:1px dashed var(--line);font-weight:800}
+.monthTable tr.current td{color:var(--gold)}
+@media(max-width:760px){
+ .dashSide{position:sticky;top:8px;z-index:40;max-height:none;overflow:visible;padding:10px 10px 8px;border-radius:18px;box-shadow:0 16px 38px rgba(0,0,0,.55)}
+ .dashBrand{padding:0 4px 8px;margin-bottom:8px}.dashBrand .logoMark{width:32px;height:32px;flex-basis:32px}.dashBrand b{font-size:14px}
+ .dashNav{display:flex;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .dashNav::-webkit-scrollbar{display:none}
+ .dashNav button{flex:0 0 auto;scroll-snap-align:center}
+ .dashNav button.on::before{left:18%;right:18%;top:auto;bottom:-3px;width:auto;height:3px}
+ #view-owner [data-dash-section]{scroll-margin-top:132px}
+ .monthKpis{grid-template-columns:1fr 1fr}
+ .monthChart{gap:6px;height:170px}.monthBar .mVal{font-size:10.5px}.monthBar .mLab{font-size:10.5px}
+ .monthTable{font-size:12.5px}.monthTable th:nth-child(4),.monthTable td:nth-child(4){display:none}
+}
+@media(prefers-reduced-motion:reduce){.dashReveal{opacity:1!important;transform:none!important;transition:none!important}.monthBar .mCol{animation:none!important}}
+
 /* ===== v7 refinements: Foodpanda/Domino's/QR-system patterns ===== */
 .trustStrip{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}
 .trustStrip::-webkit-scrollbar{display:none}
@@ -1032,24 +1068,25 @@ button.histItem>span{min-width:0}
    <div class="dashBrand"><svg class="logoMark" viewBox="0 0 100 100" role="img" aria-label="M24 Pizza logo"><circle cx="50" cy="50" r="47" fill="#3C1518" stroke="#DE994E" stroke-width="3"/><path d="M50 50 L50 8 A42 42 0 0 1 86 71 Z" fill="#DE994E"/><path d="M50 50 L86 71 A42 42 0 0 1 14 71 Z" fill="#F2D7AD"/><path d="M50 50 L14 71 A42 42 0 0 1 50 8 Z" fill="#D83030"/><circle cx="63" cy="34" r="6" fill="#D83030"/><circle cx="38" cy="66" r="6" fill="#D83030"/><circle cx="34" cy="38" r="5" fill="#323832"/><path d="M18 50 Q50 38 82 50 L82 63 Q50 51 18 63Z" fill="#3C1518"/><text x="50" y="60" text-anchor="middle" font-size="15" font-weight="900" fill="#F2D7AD" font-family="Arial">M24</text></svg><span><b>M24 Pizza</b><small>OWNER DASHBOARD</small></span></div>
    <nav class="dashNav" id="dashNav">
     <button class="on" data-nav="overview" onclick="dashNav('overview',this)"><span class="nic">▦</span>Overview</button>
+    <button data-nav="monthly" onclick="dashNav('monthly',this)"><span class="nic">📅</span>Monthly earning</button>
     <button data-nav="orders" onclick="dashNav('orders',this)"><span class="nic">🧾</span>Orders</button>
-    <button data-nav="menu" onclick="dashNav('menu',this)"><span class="nic">🍕</span>Menu</button>
     <button data-nav="categories" onclick="dashNav('categories',this)"><span class="nic">▤</span>Categories</button>
     <button data-nav="customers" onclick="dashNav('customers',this)"><span class="nic">👥</span>Customers</button>
-    <button data-nav="homepage" onclick="dashNav('homepage',this)"><span class="nic">⌂</span>Homepage</button>
-    <button data-nav="team" onclick="dashNav('team',this)"><span class="nic">👨‍🍳</span>Team</button>
+    <button data-nav="marketing" onclick="dashNav('marketing',this)"><span class="nic">📣</span>Marketing</button>
+    <button data-nav="menu" onclick="dashNav('menu',this)"><span class="nic">🍕</span>Menu prices</button>
     <button data-nav="settings" onclick="dashNav('settings',this)"><span class="nic">⚙</span>Settings</button>
    </nav>
    <div class="sideAccess"><b>Hidden access</b><br>Owner: <code>?owner=1</code><br>Kitchen: <code>?staff=1</code> · Cashier: <code>?cashier=1</code><br>Bookmark these on owner / kitchen devices only. Customers never see them on the QR menu.</div>
   </aside>
   <main class="dashMain">
-   <div class="dashHead">
+   <div class="dashHead" id="dashOverview" data-dash-section="overview">
     <div><span class="demoTag">OWNER ONLY · DEMO</span>
      <h2>Overview</h2>
      <p>Good evening, Owner. Here's what's happening with M24 Pizza today.</p></div>
     <div class="rangeRow" id="ownerRange">
      <button class="on" data-range="today" onclick="setOwnerRange('today')">Today</button>
      <button data-range="week" onclick="setOwnerRange('week')">This week</button>
+     <button data-range="month" onclick="setOwnerRange('month')">This month</button>
      <button data-range="all" onclick="setOwnerRange('all')">All time</button>
     </div>
    </div>
@@ -1073,25 +1110,26 @@ button.histItem>span{min-width:0}
    <div id="ownerArea" style="display:none">
     <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()">⬇ Export orders CSV</button><button class="pressable" onclick="refreshOwner()">↻ Refresh</button><button class="pressable" onclick="authSignOut()">Sign out live</button><small id="dashUpdated"></small></div>
     <div class="kpiGrid" id="ownerKpis"></div>
+    <div class="dashCard" id="monthlyCard" data-dash-section="monthly"><h3>📅 Monthly earning</h3><p class="sub2" id="monthlySub">This month vs last month · last 6 months</p><div id="monthlyWidget"></div></div>
     <div class="dashMid">
      <div class="dashCard revCard"><h3>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
      <div class="dashCard" id="queueCard"><h3>Order Preparation Queue</h3><p class="sub2">Active orders in the kitchen</p><div id="prepQueue"></div></div>
-     <div class="dashCard" id="catCard"><h3>Category Mix</h3><p class="sub2">By revenue</p><div id="catMix"></div><p class="catNote" id="catNote"></p></div>
+     <div class="dashCard" id="catCard" data-dash-section="categories"><h3>Category Mix</h3><p class="sub2">By revenue</p><div id="catMix"></div><p class="catNote" id="catNote"></p></div>
     </div>
     <div class="dashFlavours">
      <div class="dashCard flavCard" id="flavourCard"><h3>🍕 Which pizza flavour sells?</h3><p class="sub2">Ranked by quantity · % of all pizzas · revenue</p><div id="topFlavours"></div></div>
      <div class="dashCard"><h3>Top foods</h3><p class="sub2">All categories · % of food orders</p><div id="topFoods"></div></div>
      <div class="dashCard"><h3>Slow sellers</h3><p class="sub2">Promote, discount or review these</p><div id="slowFoods"></div></div>
     </div>
-    <div class="dashCard" id="customersCard"><h3>👥 Customers — new vs returning</h3><p class="sub2" id="custSub">By phone (or name) · demo sample + real orders</p><div id="custWidget"></div></div>
-    <div class="dashCard" id="marketingCard"><h3>📣 Marketing list — card/online numbers</h3><p class="sub2">Only customers who ticked deals consent · saved in Supabase order notes/customers where available + this device</p><div id="marketingWidget"></div></div>
-    <div class="dashCard" id="recentCard"><h3>Recent Orders</h3><p class="sub2">Latest orders first</p>
+    <div class="dashCard" id="customersCard" data-dash-section="customers"><h3>👥 Customers — new vs returning</h3><p class="sub2" id="custSub">By phone (or name) · demo sample + real orders</p><div id="custWidget"></div></div>
+    <div class="dashCard" id="marketingCard" data-dash-section="marketing"><h3>📣 Marketing list — card/online numbers</h3><p class="sub2">Only customers who ticked deals consent · saved in Supabase order notes/customers where available + this device</p><div id="marketingWidget"></div></div>
+    <div class="dashCard" id="recentCard" data-dash-section="orders"><h3>Recent Orders</h3><p class="sub2">Latest orders first</p>
      <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
      <tbody id="recentBody"></tbody></table></div></div>
-    <div class="dashCard" id="priceCard"><h3>💰 Menu prices (database)</h3>
+    <div class="dashCard" id="priceCard" data-dash-section="menu"><h3>💰 Menu prices (database)</h3>
      <p class="sub2">Prices are saved in Supabase — customers only read them, they cannot change them. Edit here with the owner login; new prices apply to the menu and every new order total is recomputed from the database.</p>
      <div id="priceEditor"></div></div>
-    <div class="accessCard" id="accessCard">
+    <div class="accessCard" id="accessCard" data-dash-section="settings">
      <h3>🔑 Private access</h3>
      <p>Bookmark each page on its own device. Table-QR customers only see the menu.</p>
      <div class="accessMeta"><span>Kitchen <code id="staffUrl">?staff=1</code></span><span>Cashier <code>?cashier=1</code></span><span>Owner <code id="ownerUrl">?owner=1</code></span></div>
@@ -1310,16 +1348,16 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== final1 fresh-start (2026-12-23) =====
    Route parser only reads table/staff/cashier/owner, so extra params
-   (v=, fresh=) never break routing. Opening a ?v=final5 link ONCE on a
+   (v=, fresh=) never break routing. Opening a ?v=final6 link ONCE on a
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final5";
+const APP_VERSION="final6";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
  if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
-  /* final5 resume: preserve a queued/active order; only clear stale limits. */
+  /* final6 resume: preserve a queued/active order; only clear stale limits. */
   const rate=JSON.parse(localStorage.getItem("m24_rate")||"{}");
   Object.keys(rate).forEach(k=>{if(k.indexOf("order:")===0)delete rate[k]});
   localStorage.setItem("m24_rate",JSON.stringify(rate));
@@ -3418,7 +3456,7 @@ function unlockOwner(){
  if(RATE.locked("pin:owner","owner PIN"))return;
  if($("ownerPin").value.trim()===OWNER_PIN){RATE.success("pin:owner");ownerOK=true;
   $("ownerPinBox").style.display="none";$("ownerArea").style.display="block";
-  renderOwner();toast("Owner dashboard unlocked")}
+  renderOwner();initDashMotion();toast("Owner dashboard unlocked")}
  else{toast(RATE.fail("pin:owner","owner PIN"));
   const el=$("ownerPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
@@ -3490,6 +3528,21 @@ function seedOrders(){
      paid:true,ts,time:new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),seed:true});
   }
  }
+ /* demo history so Monthly earning compare/chart has previous months */
+ for(let m=2;m>=1;m--){
+  const base=new Date();base.setDate(1);base.setMonth(base.getMonth()-m);
+  const count=m===1?22:16;
+  for(let i=0;i<count;i++){
+   const items=[],nItems=1+(i%3);let total=0;
+   for(let j=0;j<nItems;j++){const [name,cat,price]=SEED_ITEMS[(i*4+j*3+m)%SEED_ITEMS.length];
+    const q=1+((i+j)%2);items.push({name,cat,q,price});total+=price*q}
+   const d=new Date(base);d.setDate(1+(i*7)%27);d.setHours(13+(i%9),(i*11)%60,0,0);
+   const ci=(i+m)%names.length;
+   out.push({no:no++,table:String(1+(i%4)),name:names[ci],phone:"0300-00000"+String(10+ci),items,total,
+    status:"served",paid:true,ts:d.getTime(),
+    time:d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),seed:true});
+  }
+ }
  return out;
 }
 function allOwnerOrders(){
@@ -3501,6 +3554,8 @@ function ownerWindow(prev){
  const now=Date.now(),startToday=new Date();startToday.setHours(0,0,0,0);
  if(ownerRange==="today")return prev?[startToday.getTime()-864e5,startToday.getTime()]:[startToday.getTime(),Infinity];
  if(ownerRange==="week")return prev?[now-14*864e5,now-7*864e5]:[now-7*864e5,Infinity];
+ if(ownerRange==="month"){const d=new Date();const cur=new Date(d.getFullYear(),d.getMonth(),1).getTime();
+  const last=new Date(d.getFullYear(),d.getMonth()-1,1).getTime();return prev?[last,cur]:[cur,Infinity]}
  return prev?[0,0]:[0,Infinity];
 }
 function ownerOrders(prev){
@@ -3512,6 +3567,42 @@ function deltaTxt(cur,prev,label){
  if(!prev)return "— vs "+label;
  const pct=Math.round((cur-prev)/prev*100);
  return (pct>=0?"▲ +":"▼ ")+pct+"% vs "+label;
+}
+
+function renderMonthly(){
+ const box=$("monthlyWidget");if(!box)return;
+ const all=allOwnerOrders();
+ const now=new Date();const months=[];
+ for(let m=5;m>=0;m--){
+  const start=new Date(now.getFullYear(),now.getMonth()-m,1);
+  const end=new Date(now.getFullYear(),now.getMonth()-m+1,1);
+  const rows=all.filter(o=>o.ts>=start.getTime()&&o.ts<end.getTime());
+  const rev=rows.reduce((a,o)=>a+(o.paidTotal||o.total||0),0);
+  months.push({label:start.toLocaleDateString([],{month:"short"}),
+   full:start.toLocaleDateString([],{month:"long",year:"numeric"}),
+   rev,orders:rows.length,avg:rows.length?Math.round(rev/rows.length):0,current:m===0});
+ }
+ const cur=months[5],last=months[4];
+ const change=last.rev?Math.round((cur.rev-last.rev)/last.rev*100):null;
+ const dayOfMonth=Math.max(1,now.getDate());
+ const projected=Math.round(cur.rev/dayOfMonth*new Date(now.getFullYear(),now.getMonth()+1,0).getDate());
+ const max=Math.max(1,...months.map(x=>x.rev));
+ const sub=$("monthlySub");if(sub)sub.textContent=cur.full+" vs "+last.full+" · last 6 months · demo sample + real orders";
+ box.innerHTML=`
+  <div class="monthKpis">
+   <div class="kpi"><small>📅 This month earning</small><b>${rs(cur.rev)}</b><span class="delta ${change!=null&&change<0?"down":""}">${change==null?"— vs last month":(change>=0?"▲ +":"▼ ")+change+"% vs last month"}</span></div>
+   <div class="kpi"><small>Last month</small><b>${rs(last.rev)}</b><span class="delta">${last.orders} orders</span></div>
+   <div class="kpi"><small>Orders this month</small><b>${cur.orders}</b><span class="delta">avg ${rs(cur.avg)} / order</span></div>
+   <div class="kpi"><small>Projected month-end</small><b>${rs(projected)}</b><span class="delta">at current daily pace</span></div>
+  </div>
+  <div class="monthChart" role="img" aria-label="Monthly earning chart, last 6 months">
+   ${months.map(x=>`<div class="monthBar ${x.current?"current":""}" title="${x.full}: ${rs(x.rev)} · ${x.orders} orders">
+     <span class="mVal">${x.rev?rs(x.rev):"—"}</span>
+     <span class="mCol" style="height:${Math.max(3,Math.round(x.rev/max*118))}px"></span>
+     <span class="mLab">${x.label}${x.current?" · now":""}</span></div>`).join("")}
+  </div>
+  <table class="monthTable"><thead><tr><th>Month</th><th>Earning</th><th>Orders</th><th>Avg order</th></tr></thead>
+  <tbody>${months.slice().reverse().map(x=>`<tr class="${x.current?"current":""}"><td>${x.full}${x.current?" (so far)":""}</td><td>${rs(x.rev)}</td><td>${x.orders}</td><td>${rs(x.avg)}</td></tr>`).join("")}</tbody></table>`;
 }
 let _ownerSig="";
 document.addEventListener("focusout",e=>{
@@ -3531,18 +3622,19 @@ function renderOwner(force){
  const revenue=list.reduce((a,o)=>a+(o.paidTotal||o.total),0);
  const avg=list.length?Math.round(revenue/list.length):0;
  const preparing=list.filter(o=>["waiting","new","preparing"].includes(o.status)).length;
- const rangeLabel={today:"today",week:"this week",all:"all time"}[ownerRange];
+ const rangeLabel={today:"today",week:"this week",month:"this month",all:"all time"}[ownerRange];
  const prevList=ownerOrders(true);
  const prevRev=prevList.reduce((a,o)=>a+(o.paidTotal||o.total),0);
  const prevAvg=prevList.length?Math.round(prevRev/prevList.length):0;
  const prevPrep=prevList.filter(o=>["waiting","new","preparing"].includes(o.status)).length;
- const prevLabel=ownerRange==="today"?"yesterday":"previous week";
+ const prevLabel=ownerRange==="today"?"yesterday":ownerRange==="month"?"last month":"previous week";
  $("ownerKpis").innerHTML=[
   ["Revenue",rs(revenue),deltaTxt(revenue,prevRev,prevLabel)],
   ["Orders",list.length,deltaTxt(list.length,prevList.length,prevLabel)],
   ["Avg. order value",rs(avg),deltaTxt(avg,prevAvg,prevLabel)],
   ["Preparing",preparing,deltaTxt(preparing,prevPrep,prevLabel)]]
   .map(([l,v,d])=>`<div class="kpi"><small>${l}</small><b>${v}</b><span class="delta ${d.startsWith("▼")?"down":""}">${d}</span></div>`).join("");
+ renderMonthly();
  /* order preparation queue */
  const queue=list.filter(o=>["waiting","new","preparing","ready"].includes(o.status)).slice(0,5);
  $("prepQueue").innerHTML=queue.length?queue.map(o=>`<div class="queueRow">
@@ -3555,10 +3647,11 @@ function renderOwner(force){
  const buckets=new Map();
  list.forEach(o=>{
   const key=ownerRange==="today"?new Date(o.ts).getHours()
+    :ownerRange==="month"?new Date(o.ts).getDate()
     :new Date(o.ts).toLocaleDateString([],{weekday:"short"});
   buckets.set(key,(buckets.get(key)||0)+(o.paidTotal||o.total))});
  let pts=[...buckets.entries()];
- if(ownerRange==="today")pts.sort((a,b)=>a[0]-b[0]);
+ if(ownerRange==="today"||ownerRange==="month")pts.sort((a,b)=>a[0]-b[0]);
  else pts=pts.reverse();
  if(pts.length===1)pts=[[pts[0][0],0],pts[0]];
  const max=Math.max(1,...pts.map(p=>p[1]));
@@ -3675,19 +3768,43 @@ function renderOwner(force){
   <td><b>${rs(o.paidTotal||o.total)}</b></td>
   <td><span class="stPill ${o.status==="served"?"ok":""}">${FLOW_LABEL[o.status]||o.status}</span></td>
   <td>${esc(o.time||"")}</td></tr>`).join("");
+ initDashMotion();
 }
 
 /* ---------- Dashboard sidebar + hidden access routes ---------- */
+let _dashSpy=null,_dashReveal=null,_dashMotionInit=false;
+function setDashActive(section){
+ document.querySelectorAll("#dashNav button").forEach(b=>{
+  const on=b.dataset.nav===section;b.classList.toggle("on",on);
+  if(on&&innerWidth<=760)b.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest",inline:"center"})});
+}
 function dashNav(section,btn){
- document.querySelectorAll("#dashNav button").forEach(b=>b.classList.toggle("on",b===btn));
- if(section==="menu"){go("menu");return}
- if(section==="homepage"){go("hub");return}
- if(section==="team"){go("staff");return}
- if(!ownerOK){toast("Unlock owner dashboard first");$("ownerPin").focus();return}
- const target={overview:"view-owner",orders:"recentCard",categories:"catCard",customers:"customersCard",settings:"accessCard"}[section];
+ setDashActive(section);
+ if(!ownerOK&&section!=="overview"){toast("Unlock owner dashboard first");const i=$("ownerPin");if(i)i.focus();return}
+ const target={overview:"dashOverview",monthly:"monthlyCard",orders:"recentCard",categories:"catCard",
+  customers:"customersCard",marketing:"marketingCard",menu:"priceCard",settings:"accessCard"}[section];
  const el=target&&$(target);
  if(el)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
  if(section==="customers")toast("Customers: new join vs returning, by phone/name");
+}
+function initDashMotion(){
+ const view=$("view-owner");if(!view)return;
+ const cards=view.querySelectorAll("#ownerArea .dashCard,#ownerArea .accessCard,#ownerArea .kpiGrid");
+ cards.forEach((el,i)=>{el.style.setProperty("--reveal-delay",((i%3)*70)+"ms");
+  if(!el.classList.contains("dashReveal"))el.classList.add("dashReveal")});
+ if(reduced||!("IntersectionObserver" in window)){cards.forEach(el=>el.classList.add("in"));return}
+ if(!_dashReveal)_dashReveal=new IntersectionObserver(es=>{
+   es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");_dashReveal.unobserve(e.target)}})
+  },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+ cards.forEach(el=>{if(!el.classList.contains("in"))_dashReveal.observe(el)});
+ if(_dashMotionInit)return;_dashMotionInit=true;
+ const sections=view.querySelectorAll("[data-dash-section]");
+ if("IntersectionObserver" in window){
+  _dashSpy=new IntersectionObserver(es=>{
+   es.forEach(e=>{if(e.isIntersecting&&currentView==="owner")setDashActive(e.target.dataset.dashSection)})
+  },{rootMargin:"-28% 0px -58% 0px",threshold:0});
+  sections.forEach(el=>_dashSpy.observe(el));
+ }
 }
 function accessURL(kind){return location.origin+location.pathname+"?"+kind+"=1&v="+APP_VERSION}
 function copyAccessLink(kind){
