@@ -4,7 +4,7 @@
    Strategy: network-first for page (fresh prices/code when online),
    cache fallback offline; stale-while-revalidate for static assets.
    Supabase API calls are never cached. */
-const CACHE = "m24-menu-v11-final7";
+const CACHE = "m24-menu-v11-final8";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -62,7 +62,7 @@ self.addEventListener("fetch", (e) => {
 /* Order-status notifications: tap opens/focuses the restored ticket. */
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const target = (e.notification.data && e.notification.data.url) || "./?v=final7#ticket";
+  const target = (e.notification.data && e.notification.data.url) || "./?v=final8#ticket";
   e.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {

@@ -645,6 +645,32 @@ body[data-view="staff"] .wrap{max-width:1040px}
 }
 @media(prefers-reduced-motion:reduce){.dashReveal{opacity:1!important;transform:none!important;transition:none!important}.monthBar .mCol{animation:none!important}}
 
+/* ===== final8: SVG dashboard icons + price editor never blank ===== */
+.dashNav .nic{display:inline-grid;place-items:center;width:22px;flex:0 0 22px}
+.dashNav .nic svg{width:20px;height:20px;display:block}
+.dashIcon{width:21px;height:21px;vertical-align:-4px;margin-right:7px;color:var(--gold);flex:0 0 auto}
+.dashCard h3,.accessCard h3{display:flex;align-items:center;gap:2px}
+.kpi small{display:flex;align-items:center;gap:5px}
+.kpi small svg{width:15px;height:15px;color:var(--gold);flex:0 0 auto}
+.dashTools button{display:inline-flex;align-items:center;gap:7px}
+.dashTools button svg,.btn svg{width:17px;height:17px;flex:0 0 auto}
+#priceCard{min-height:240px}
+.priceLogin{border:1.5px solid rgba(222,153,78,.55);background:rgba(222,153,78,.1);border-radius:16px;padding:16px;margin:12px 0}
+.priceLogin b{display:flex;align-items:center}
+.priceLogin .plGrid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-top:12px;align-items:end}
+.priceLogin label{font-size:12px;font-weight:900;color:var(--muted);display:block}
+.priceLogin input{width:100%;margin-top:5px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--cream);font-weight:800;min-height:48px}
+.priceSearch{display:flex;align-items:center;gap:9px;margin:14px 0 4px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:rgba(255,255,255,.05)}
+.priceSearch svg{width:18px;height:18px;color:var(--gold);flex:0 0 auto}
+.priceSearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--cream);font-weight:800;padding:13px 0;font-size:15px}
+.priceEditRow input:disabled{opacity:.55}
+@media(max-width:760px){
+ #view-owner [data-dash-section]{scroll-margin-top:158px}
+ .priceLogin .plGrid{grid-template-columns:1fr}
+ .priceLogin .plGrid .btn{width:100%}
+}
+
+
 /* ===== v7 refinements: Foodpanda/Domino's/QR-system patterns ===== */
 .trustStrip{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}
 .trustStrip::-webkit-scrollbar{display:none}
@@ -1081,14 +1107,14 @@ button.histItem>span{min-width:0}
   <aside class="dashSide" aria-label="Dashboard navigation">
    <div class="dashBrand"><svg class="logoMark" viewBox="0 0 100 100" role="img" aria-label="M24 Pizza logo"><circle cx="50" cy="50" r="47" fill="#3C1518" stroke="#DE994E" stroke-width="3"/><path d="M50 50 L50 8 A42 42 0 0 1 86 71 Z" fill="#DE994E"/><path d="M50 50 L86 71 A42 42 0 0 1 14 71 Z" fill="#F2D7AD"/><path d="M50 50 L14 71 A42 42 0 0 1 50 8 Z" fill="#D83030"/><circle cx="63" cy="34" r="6" fill="#D83030"/><circle cx="38" cy="66" r="6" fill="#D83030"/><circle cx="34" cy="38" r="5" fill="#323832"/><path d="M18 50 Q50 38 82 50 L82 63 Q50 51 18 63Z" fill="#3C1518"/><text x="50" y="60" text-anchor="middle" font-size="15" font-weight="900" fill="#F2D7AD" font-family="Arial">M24</text></svg><span><b>M24 Pizza</b><small>OWNER DASHBOARD</small></span></div>
    <nav class="dashNav" id="dashNav">
-    <button class="on" data-nav="overview" onclick="dashNav('overview',this)"><span class="nic">▦</span>Overview</button>
-    <button data-nav="monthly" onclick="dashNav('monthly',this)"><span class="nic">📅</span>Monthly earning</button>
-    <button data-nav="orders" onclick="dashNav('orders',this)"><span class="nic">🧾</span>Orders</button>
-    <button data-nav="categories" onclick="dashNav('categories',this)"><span class="nic">▤</span>Categories</button>
-    <button data-nav="customers" onclick="dashNav('customers',this)"><span class="nic">👥</span>Customers</button>
-    <button data-nav="marketing" onclick="dashNav('marketing',this)"><span class="nic">📣</span>Marketing</button>
-    <button data-nav="menu" onclick="dashNav('menu',this)"><span class="nic">🍕</span>Menu prices</button>
-    <button data-nav="settings" onclick="dashNav('settings',this)"><span class="nic">⚙</span>Settings</button>
+    <button class="on" data-nav="overview" onclick="dashNav('overview',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Overview</button>
+    <button data-nav="monthly" onclick="dashNav('monthly',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Monthly earning</button>
+    <button data-nav="orders" onclick="dashNav('orders',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>Orders</button>
+    <button data-nav="categories" onclick="dashNav('categories',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Categories</button>
+    <button data-nav="customers" onclick="dashNav('customers',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.6.8 2.5 2.4 2.5 5.2"/></svg></span>Customers</button>
+    <button data-nav="marketing" onclick="dashNav('marketing',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v4a2 2 0 0 0 4 0v-3.2"/><path d="M21 9a4 4 0 0 1 0 6"/></svg></span>Marketing</button>
+    <button data-nav="menu" onclick="dashNav('menu',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5c5.3-2 10.7-2 16 0L12 21z"/><path d="M4 4.5c5.3 2.2 10.7 2.2 16 0"/><circle cx="10" cy="9" r="1.5"/><circle cx="14.6" cy="8.2" r="1.2"/><circle cx="12" cy="13.2" r="1.2"/></svg></span>Menu prices</button>
+    <button data-nav="settings" onclick="dashNav('settings',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>Settings</button>
    </nav>
    <div class="sideAccess"><b>Hidden access</b><br>Owner: <code>?owner=1</code><br>Kitchen: <code>?staff=1</code> · Cashier: <code>?cashier=1</code><br>Bookmark these on owner / kitchen devices only. Customers never see them on the QR menu.</div>
   </aside>
@@ -1105,7 +1131,7 @@ button.histItem>span{min-width:0}
     </div>
    </div>
    <div class="card ownerLock" id="ownerPinBox">
-    <b style="font-size:18px">🔐 Owner access</b>
+    <b style="font-size:18px"><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>Owner access</b>
     <p class="lede" style="font-size:13.5px;margin:8px 0 0">Revenue, orders and which flavours sell — only the owner can open this. Staff PIN does not work here.</p>
     <p class="lede" style="font-size:13px;margin:8px 0 0">Sign in with the owner Supabase account for live revenue/orders. <span id="ownerAuthState"></span></p>
     <label class="fl" for="ownerEmail" style="text-align:left">Owner email</label>
@@ -1122,29 +1148,29 @@ button.histItem>span{min-width:0}
     <p class="lede" style="margin:12px 0 0;font-size:13px">Demo owner PIN: 9999 (sample data only) · Bookmark this page as <b>?owner=1</b> on the owner phone only.</p>
    </div>
    <div id="ownerArea" style="display:none">
-    <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()">⬇ Export orders CSV</button><button class="pressable" onclick="refreshOwner()">↻ Refresh</button><button class="pressable" onclick="authSignOut()">Sign out live</button><small id="dashUpdated"></small></div>
+    <div class="dashTools"><button class="pressable" onclick="exportOwnerCSV()"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>Export orders CSV</button><button class="pressable" onclick="refreshOwner()"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>Refresh</button><button class="pressable" onclick="authSignOut()"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sign out live</button><small id="dashUpdated"></small></div>
     <div class="kpiGrid" id="ownerKpis"></div>
-    <div class="dashCard" id="monthlyCard" data-dash-section="monthly"><h3>📅 Monthly earning</h3><p class="sub2" id="monthlySub">This month vs last month · last 6 months</p><div id="monthlyWidget"></div></div>
+    <div class="dashCard" id="monthlyCard" data-dash-section="monthly"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Monthly earning</h3><p class="sub2" id="monthlySub">This month vs last month · last 6 months</p><div id="monthlyWidget"></div></div>
     <div class="dashMid">
-     <div class="dashCard revCard"><h3>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
-     <div class="dashCard" id="queueCard"><h3>Order Preparation Queue</h3><p class="sub2">Active orders in the kitchen</p><div id="prepQueue"></div></div>
-     <div class="dashCard" id="catCard" data-dash-section="categories"><h3>Category Mix</h3><p class="sub2">By revenue</p><div id="catMix"></div><p class="catNote" id="catNote"></p></div>
+     <div class="dashCard revCard"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Revenue</h3><p class="sub2" id="revSub"></p><div id="revChart"></div></div>
+     <div class="dashCard" id="queueCard"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.4"/><path d="M19 16.8V18l1 .8"/></svg>Order Preparation Queue</h3><p class="sub2">Active orders in the kitchen</p><div id="prepQueue"></div></div>
+     <div class="dashCard" id="catCard" data-dash-section="categories"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Category Mix</h3><p class="sub2">By revenue</p><div id="catMix"></div><p class="catNote" id="catNote"></p></div>
     </div>
     <div class="dashFlavours">
-     <div class="dashCard flavCard" id="flavourCard"><h3>🍕 Which pizza flavour sells?</h3><p class="sub2">Ranked by quantity · % of all pizzas · revenue</p><div id="topFlavours"></div></div>
-     <div class="dashCard"><h3>Top foods</h3><p class="sub2">All categories · % of food orders</p><div id="topFoods"></div></div>
-     <div class="dashCard"><h3>Slow sellers</h3><p class="sub2">Promote, discount or review these</p><div id="slowFoods"></div></div>
+     <div class="dashCard flavCard" id="flavourCard"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5c5.3-2 10.7-2 16 0L12 21z"/><path d="M4 4.5c5.3 2.2 10.7 2.2 16 0"/><circle cx="10" cy="9" r="1.5"/><circle cx="14.6" cy="8.2" r="1.2"/><circle cx="12" cy="13.2" r="1.2"/></svg>Which pizza flavour sells?</h3><p class="sub2">Ranked by quantity · % of all pizzas · revenue</p><div id="topFlavours"></div></div>
+     <div class="dashCard"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 4M17 5h3a3 3 0 0 1-3.2 4M12 14v3M8.5 20h7M10 17h4l.7 3H9.3z"/></svg>Top foods</h3><p class="sub2">All categories · % of food orders</p><div id="topFoods"></div></div>
+     <div class="dashCard"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Slow sellers</h3><p class="sub2">Promote, discount or review these</p><div id="slowFoods"></div></div>
     </div>
-    <div class="dashCard" id="customersCard" data-dash-section="customers"><h3>👥 Customers — new vs returning</h3><p class="sub2" id="custSub">By phone (or name) · demo sample + real orders</p><div id="custWidget"></div></div>
-    <div class="dashCard" id="marketingCard" data-dash-section="marketing"><h3>📣 Marketing list — card/online numbers</h3><p class="sub2">Only customers who ticked deals consent · saved in Supabase order notes/customers where available + this device</p><div id="marketingWidget"></div></div>
-    <div class="dashCard" id="recentCard" data-dash-section="orders"><h3>Recent Orders</h3><p class="sub2">Latest orders first</p>
+    <div class="dashCard" id="customersCard" data-dash-section="customers"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.6.8 2.5 2.4 2.5 5.2"/></svg>Customers — new vs returning</h3><p class="sub2" id="custSub">By phone (or name) · demo sample + real orders</p><div id="custWidget"></div></div>
+    <div class="dashCard" id="marketingCard" data-dash-section="marketing"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v4a2 2 0 0 0 4 0v-3.2"/><path d="M21 9a4 4 0 0 1 0 6"/></svg>Marketing list — card/online numbers</h3><p class="sub2">Only customers who ticked deals consent · saved in Supabase order notes/customers where available + this device</p><div id="marketingWidget"></div></div>
+    <div class="dashCard" id="recentCard" data-dash-section="orders"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>Recent Orders</h3><p class="sub2">Latest orders first</p>
      <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
      <tbody id="recentBody"></tbody></table></div></div>
-    <div class="dashCard" id="priceCard" data-dash-section="menu"><h3>💰 Menu prices (database)</h3>
+    <div class="dashCard" id="priceCard" data-dash-section="menu"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg>Menu prices (database)</h3>
      <p class="sub2">Prices are saved in Supabase — customers only read them, they cannot change them. Edit here with the owner login; new prices apply to the menu and every new order total is recomputed from the database.</p>
      <div id="priceEditor"></div></div>
     <div class="accessCard" id="accessCard" data-dash-section="settings">
-     <h3>🔑 Private access</h3>
+     <h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M13.5 9.5l2.5 2.5"/></svg>Private access</h3>
      <p>Bookmark each page on its own device. Table-QR customers only see the menu.</p>
      <div class="accessMeta"><span>Kitchen <code id="staffUrl">?staff=1</code></span><span>Cashier <code>?cashier=1</code></span><span>Owner <code id="ownerUrl">?owner=1</code></span></div>
      <div class="accessBtns">
@@ -1153,7 +1179,7 @@ button.histItem>span{min-width:0}
      </div>
     </div>
     <p class="lede" style="font-size:13px">Demo data: sample orders + orders placed on this phone. Live version reads real orders from Supabase with owner login.</p>
-    <button class="btn ghost pressable" onclick="lockOwner()">Lock dashboard</button>
+    <button class="btn ghost pressable" onclick="lockOwner()"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>Lock dashboard</button>
    </div>
   </main>
  </div>
@@ -1185,7 +1211,7 @@ button.histItem>span{min-width:0}
   <div class="accessCard"><h3>🔑 Kitchen access</h3>
    <p>Private page for the kitchen tablet. Add it to the home screen.</p>
    <div class="accessMeta"><span>Kitchen <code>?staff=1</code></span><span>Cashier <code>?cashier=1</code></span><span>Owner <code>?owner=1</code></span></div>
-   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">🔊 Sound on</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">🔊 Sound on</button><button class="pressable" onclick="authSignOut()"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sign out live</button></div></div>
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">2km</span></b>
    <input type="range" id="gpsRadius" min="200" max="2000" step="100" value="2000" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
    <p style="color:var(--muted);font-size:13px;margin-top:6px">Default 2km. Weak GPS is flagged for waiter confirmation, not hard-blocked.</p></div>
@@ -1222,7 +1248,7 @@ button.histItem>span{min-width:0}
   <div class="accessCard"><h3>🔑 Cashier access</h3>
    <p>Private page for the cashier device. Add it to the home screen.</p>
    <div class="accessMeta"><span>Cashier <code>?cashier=1</code></span><span>Kitchen <code>?staff=1</code></span><span>Owner <code>?owner=1</code></span></div>
-   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">🔊 Sound on</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">🔊 Sound on</button><button class="pressable" onclick="authSignOut()"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sign out live</button></div></div>
   <div class="secHead"><h2>🧾 Table bills</h2></div>
   <div id="thankYouQueue"></div>
   <div id="cashierArea"></div>
@@ -1363,16 +1389,16 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== final1 fresh-start (2026-12-23) =====
    Route parser only reads table/staff/cashier/owner, so extra params
-   (v=, fresh=) never break routing. Opening a ?v=final7 link ONCE on a
+   (v=, fresh=) never break routing. Opening a ?v=final8 link ONCE on a
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final7";
+const APP_VERSION="final8";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
  if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
-  /* final7 resume: preserve a queued/active order; only clear stale limits. */
+  /* final8 resume: preserve a queued/active order; only clear stale limits. */
   const rate=JSON.parse(localStorage.getItem("m24_rate")||"{}");
   Object.keys(rate).forEach(k=>{if(k.indexOf("order:")===0)delete rate[k]});
   localStorage.setItem("m24_rate",JSON.stringify(rate));
@@ -1763,9 +1789,14 @@ const DB={
     return {items:items||[],deals:deals||[]};
   },
   async updatePrice(table,id,patch){
-    /* RLS: only owner@m24.local authenticated may update prices */
+    /* RLS: only owner@m24.local authenticated may update prices.
+       return=representation + row check: a PATCH that RLS filters to
+       0 rows otherwise looks like success and the price never changes. */
     await DB.refreshSession().catch(()=>null);
-    return DB.rest(table+"?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(patch)});
+    const rows=await DB.rest(table+"?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=representation"},body:JSON.stringify(patch)});
+    if(!Array.isArray(rows)||!rows.length)
+      throw new Error("No row updated — sign in as owner@m24.local (staff login / demo PIN cannot edit prices)");
+    return rows;
   },
   async saveMarketingCustomer(rec){
     if(!DB.live||!rec||!rec.phone)return{ok:false,mode:"local"};
@@ -3644,25 +3675,61 @@ function unlockOwner(){
  else{toast(RATE.fail("pin:owner","owner PIN"));
   const el=$("ownerPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
-let _priceEdSig="";
+let _priceEdSig="",_priceSearch="";
+function priceOwnerLogin(btn){
+ const em=$("priceOwnerEmail"),pw=$("priceOwnerPass");
+ if(em)$("ownerEmail").value=em.value.trim()||"owner@m24.local";
+ if(pw)$("ownerPass").value=pw.value;
+ if(btn)btnProgress(btn,"Signing in…");
+ authUnlock("owner").then(()=>{
+  const sess=DB.session();
+  if(sess&&(sess.email||"").toLowerCase()==="owner@m24.local"){
+   _priceEdSig="";renderPriceEditor();
+   const pc=$("priceCard");if(pc)pc.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+   toast("Owner signed in — prices editable now");
+  }else if(btn)btnRestore(btn);
+ }).catch(()=>{if(btn)btnRestore(btn)});
+}
+function filterPriceRows(q){
+ _priceSearch=(q||"").trim().toLowerCase();
+ document.querySelectorAll("#priceEditor .priceEditRow").forEach(r=>{
+  r.style.display=!_priceSearch||(r.dataset.priceName||"").includes(_priceSearch)?"":"none"});
+ document.querySelectorAll("#priceEditor .priceCatHead").forEach(h=>{
+  let el=h.nextElementSibling,any=false;
+  while(el&&el.classList.contains("priceEditRow")){if(el.style.display!=="none")any=true;el=el.nextElementSibling}
+  h.style.display=any?"":"none"});
+}
 function renderPriceEditor(){
  const box=$("priceEditor");if(!box)return;
- const sess=DB.session();const isOwner=!!(sess&&sess.access_token&&sess.email==="owner@m24.local");
+ const sess=DB.session();const isOwner=!!(sess&&sess.access_token&&(sess.email||"").toLowerCase()==="owner@m24.local");
  const sig=JSON.stringify([pricesFromDb,isOwner,PRICE_ROWS,MENU.map(c=>c.items.map(it=>[it[0],it[2],it[5]||null]))]);
  if(sig===_priceEdSig&&box.children.length)return;
  const ae=document.activeElement;
  if(ae&&box.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return; /* keep typed price + focus */
  _priceEdSig=sig;
- if(!pricesFromDb){box.innerHTML='<p class="sub2">Database prices not loaded yet — run supabase/prices-seed.sql in Supabase, then Refresh. Showing built-in fallback prices on the menu.</p>';return}
- box.innerHTML=(isOwner?"":'<p class="sub2">⚠️ Sign in above with owner@m24.local to save price changes (demo PIN cannot edit database prices).</p>')+
-  MENU.map(c=>'<h4 style="margin:16px 0 8px">'+esc(c.title)+'</h4>'+c.items.map(it=>{
+ const loginBox=isOwner?"":'<div class="priceLogin"><b>'+'<svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>'+'Owner login needed to edit prices</b>'
+  +'<p class="sub2" style="margin:6px 0 0">Demo PIN / staff login can view prices but cannot save them. Sign in here with the owner account, then edit and tap Save on any item.</p>'
+  +'<div class="plGrid"><label>Owner email<input id="priceOwnerEmail" type="email" autocomplete="username" value="owner@m24.local"></label>'
+  +'<label>Password<input id="priceOwnerPass" type="password" autocomplete="current-password" placeholder="Owner password" onkeydown="if(event.key===\'Enter\')priceOwnerLogin()"></label>'
+  +'<button class="btn gold pressable" onclick="priceOwnerLogin(this)">Sign in to edit</button></div></div>';
+ if(!pricesFromDb){
+  box.innerHTML=loginBox+'<p class="sub2">Loading database prices… if this stays, check internet and tap retry.</p>'
+   +'<button class="btn gold pressable" onclick="_priceEdSig=\'\';refreshPrices(true);renderPriceEditor()">Retry loading prices</button>';
+  refreshPrices();return}
+ box.innerHTML=loginBox
+  +'<div class="priceSearch">'+'<svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>'+'<input type="search" placeholder="Search item to edit price…" value="'+esc(_priceSearch)+'" oninput="filterPriceRows(this.value)" aria-label="Search menu item"></div>'
+  +MENU.map(c=>'<h4 class="priceCatHead" style="margin:16px 0 8px">'+esc(c.title)+'</h4>'+c.items.map(it=>{
    const row=PRICE_ROWS[it[0]];
    const vars=(it[5]||[]).map((v,vi)=>'<label class="priceVar">'+esc(v[0])+' <input type="number" min="0" step="1" value="'+v[1]+'" data-price-var="'+esc(it[0])+'" data-vi="'+vi+'" '+(isOwner&&row?"":"disabled")+'></label>').join("");
-   return '<div class="priceEditRow"><span class="priceName">'+esc(it[0])+(row?"":" <small>(not in DB)</small>")+'</span>'+
-    '<span class="priceVars">'+(it[5]?vars:'<label class="priceVar">Rs <input type="number" min="0" step="1" value="'+it[2]+'" data-price-base="'+esc(it[0])+'" '+(isOwner&&row?"":"disabled")+'></label>')+'</span>'+
-    (row?'<button class="pressable priceSave" '+(isOwner?"":"disabled")+' onclick="savePrice(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Save</button>':"")+'</div>'}).join("")).join("");
+   return '<div class="priceEditRow" data-price-name="'+esc(it[0].toLowerCase())+'"><span class="priceName">'+esc(it[0])+(row?"":" <small>(not in DB)</small>")+'</span>'
+    +'<span class="priceVars">'+(it[5]?vars:'<label class="priceVar">Rs <input type="number" min="0" step="1" value="'+it[2]+'" data-price-base="'+esc(it[0])+'" '+(isOwner&&row?"":"disabled")+'></label>')+'</span>'
+    +(row?'<button class="pressable priceSave" '+(isOwner?"":"disabled")+' onclick="savePrice(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Save</button>':"")+'</div>'}).join("")).join("");
+ if(_priceSearch)filterPriceRows(_priceSearch);
 }
 async function savePrice(name,btn){
+ const sess=DB.session();
+ if(!sess||(sess.email||"").toLowerCase()!=="owner@m24.local"){
+  toastError("Sign in as owner@m24.local above to save prices");_priceEdSig="";renderPriceEditor();return}
  const row=PRICE_ROWS[name];if(!row){toast("Item not in database yet");return}
  const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);if(!it)return;
  const patch={};
@@ -3774,7 +3841,7 @@ function renderMonthly(){
  const sub=$("monthlySub");if(sub)sub.textContent=cur.full+" vs "+last.full+" · last 6 months · demo sample + real orders";
  box.innerHTML=`
   <div class="monthKpis">
-   <div class="kpi"><small>📅 This month earning</small><b>${rs(cur.rev)}</b><span class="delta ${change!=null&&change<0?"down":""}">${change==null?"— vs last month":(change>=0?"▲ +":"▼ ")+change+"% vs last month"}</span></div>
+   <div class="kpi"><small><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>This month earning</small><b>${rs(cur.rev)}</b><span class="delta ${change!=null&&change<0?"down":""}">${change==null?"— vs last month":(change>=0?"▲ +":"▼ ")+change+"% vs last month"}</span></div>
    <div class="kpi"><small>Last month</small><b>${rs(last.rev)}</b><span class="delta">${last.orders} orders</span></div>
    <div class="kpi"><small>Orders this month</small><b>${cur.orders}</b><span class="delta">avg ${rs(cur.avg)} / order</span></div>
    <div class="kpi"><small>Projected month-end</small><b>${rs(projected)}</b><span class="delta">at current daily pace</span></div>
@@ -3911,8 +3978,8 @@ function renderOwner(force){
  $("custWidget").innerHTML=custList.length?`
   <div class="kpiGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
    <div class="kpi"><small>Customers</small><b>${custList.length}</b><span class="delta">${rangeLabel}</span></div>
-   <div class="kpi"><small>🆕 New join</small><b>${newCust}</b><span class="delta">first order ${rangeLabel}</span></div>
-   <div class="kpi"><small>↩ Returning</small><b>${retCust}</b><span class="delta">${pctRet}% of customers</span></div>
+   <div class="kpi"><small><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>New join</small><b>${newCust}</b><span class="delta">first order ${rangeLabel}</span></div>
+   <div class="kpi"><small><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 3v5h-5M4 21v-5h5"/></svg>Returning</small><b>${retCust}</b><span class="delta">${pctRet}% of customers</span></div>
    <div class="kpi"><small>Repeat rate</small><b>${repeatRate}%</b><span class="delta">${repeatCust} ordered again</span></div>
   </div>
   <div class="fbar" style="height:10px"><i style="width:${pctRet}%"></i></div>
@@ -3934,12 +4001,12 @@ function renderOwner(force){
  window._marketingRows=mConsented;
  $("marketingWidget").innerHTML=`
   <div class="kpiGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
-   <div class="kpi"><small>📣 Consented numbers</small><b>${mConsented.length}</b><span class="delta">deals list</span></div>
+   <div class="kpi"><small><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v4a2 2 0 0 0 4 0v-3.2"/><path d="M21 9a4 4 0 0 1 0 6"/></svg>Consented numbers</small><b>${mConsented.length}</b><span class="delta">deals list</span></div>
    <div class="kpi"><small>Numbers captured</small><b>${mAll.length}</b><span class="delta">card + online</span></div>
-   <div class="kpi"><small>💳 From Card</small><b>${mCard}</b><span class="delta">consented</span></div>
-   <div class="kpi"><small>📱 From Online</small><b>${mOnline}</b><span class="delta">consented</span></div>
+   <div class="kpi"><small><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>From Card</small><b>${mCard}</b><span class="delta">consented</span></div>
+   <div class="kpi"><small><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>From Online</small><b>${mOnline}</b><span class="delta">consented</span></div>
   </div>
-  <div class="dashTools"><button class="pressable" onclick="exportMarketingCSV()">⬇ Export marketing CSV</button>
+  <div class="dashTools"><button class="pressable" onclick="exportMarketingCSV()"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>Export marketing CSV</button>
   <small>Export only includes customers who ticked deals consent.</small></div>
   ${mConsented.length?mConsented.slice(0,8).map((r,i)=>`<div class="flavRow"><span class="rank">${i+1}</span>
    <span><b>${esc(r.name||"Guest")}</b><small>${esc(r.phone)} · ${esc(r.method||"")} · ${r.orders||1} order(s) · spent ${rs(r.totalSpent||0)}</small></span>
@@ -3968,19 +4035,31 @@ function dashNav(section,btn){
  const target={overview:"dashOverview",monthly:"monthlyCard",orders:"recentCard",categories:"catCard",
   customers:"customersCard",marketing:"marketingCard",menu:"priceCard",settings:"accessCard"}[section];
  const el=target&&$(target);
- if(el)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+ if(section==="menu"){renderPriceEditor();refreshPrices()}
+ if(el){el.classList.remove("dashReveal");el.classList.add("in");
+  el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  setTimeout(()=>{el.classList.add("in");
+   if(el.getBoundingClientRect().top>innerHeight*.6)
+    el.scrollIntoView({behavior:"auto",block:"start"})},650)}
  if(section==="customers")toast("Customers: new join vs returning, by phone/name");
 }
 function initDashMotion(){
  const view=$("view-owner");if(!view)return;
  const cards=view.querySelectorAll("#ownerArea .dashCard,#ownerArea .accessCard,#ownerArea .kpiGrid");
  cards.forEach((el,i)=>{el.style.setProperty("--reveal-delay",((i%3)*70)+"ms");
+  /* Tall cards (50-row price editor) must never start at opacity:0 —
+     at threshold .12 they could stay invisible = black Menu prices page. */
+  if(el.id==="priceCard"||el.id==="accessCard"){el.classList.remove("dashReveal");el.classList.add("in");return}
   if(!el.classList.contains("dashReveal"))el.classList.add("dashReveal")});
  if(reduced||!("IntersectionObserver" in window)){cards.forEach(el=>el.classList.add("in"));return}
  if(!_dashReveal)_dashReveal=new IntersectionObserver(es=>{
    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");_dashReveal.unobserve(e.target)}})
-  },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  },{threshold:0,rootMargin:"0px 0px 12% 0px"});
  cards.forEach(el=>{if(!el.classList.contains("in"))_dashReveal.observe(el)});
+ /* Fail-safe: anything already on screen must become visible even if the
+    observer misses it (fast scroll / tall card / sticky bar jump). */
+ setTimeout(()=>cards.forEach(el=>{
+  if(!el.classList.contains("in")&&el.getBoundingClientRect().top<innerHeight*.94)el.classList.add("in")}),900);
  if(_dashMotionInit)return;_dashMotionInit=true;
  const sections=view.querySelectorAll("[data-dash-section]");
  if("IntersectionObserver" in window){
