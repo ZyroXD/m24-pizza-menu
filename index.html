@@ -1071,6 +1071,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">500</span>m</b>
    <input type="range" id="gpsRadius" min="200" max="500" step="50" value="500" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
    <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m). Location denied = waiter confirms guest, flagged unverified.</p></div>
+  <button class="btn ghost pressable" style="margin-bottom:12px" onclick="clearWaitingOrders(this)">🧹 Clear all waiting orders (test cleanup)</button>
   <div class="waitHead">⏳ Waiting for guest <span class="cnt" id="waitCnt" style="background:var(--red);color:var(--cream);border-radius:99px;padding:2px 11px;font-size:13px">0</span></div>
   <div id="waitList"></div>
   <div class="kcols" id="kcols"></div>
@@ -1176,6 +1177,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <label class="fl" for="custNote">Note for kitchen (optional)</label>
   <input id="custNote" placeholder="Less spicy, extra cheese…">
   <div style="height:18px"></div>
+  <div id="debugStatus" style="margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--muted);word-break:break-word"></div>
   <div id="orderStatus" role="alert" style="display:none;margin:0 0 12px;padding:13px 15px;border-radius:14px;background:rgba(216,48,48,.16);border:1.5px solid var(--red);color:var(--cream);font-weight:800;font-size:14.5px;line-height:1.45"></div>
   <button class="btn pressable" id="placeOrderBtn" onclick="placeOrder()">Place table order → Kitchen</button>
   <p id="gpsHint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">500</span>m of M24 Pizza — we check your location at checkout.</p>
@@ -1234,6 +1236,34 @@ const rs=n=>"Rs "+n.toLocaleString("en-PK");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ===== final1 fresh-start (2026-12-23) =====
+   Route parser only reads table/staff/cashier/owner, so extra params
+   (v=, fresh=) never break routing. Opening a ?v=final1 link ONCE on a
+   phone: backs up + clears any stuck offline order queue and clears
+   local order rate-limit hits (4/10min from repeated testing was
+   blocking new orders). Login/PIN lockouts are NOT cleared. */
+const APP_VERSION="final1";
+let FRESH_START=false;
+try{
+ if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
+  const q=localStorage.getItem("m24_order_queue");
+  if(q&&q!=="[]")localStorage.setItem("m24_order_queue_backup_"+APP_VERSION,q);
+  localStorage.removeItem("m24_order_queue");
+  const rate=JSON.parse(localStorage.getItem("m24_rate")||"{}");
+  Object.keys(rate).forEach(k=>{if(k.indexOf("order:")===0)delete rate[k]});
+  localStorage.setItem("m24_rate",JSON.stringify(rate));
+  localStorage.setItem("m24_fresh_"+APP_VERSION,"1");FRESH_START=true;
+ }
+ localStorage.setItem("m24_app_version",APP_VERSION);
+}catch(e){}
+function debugStatusText(o){
+ let q=0,w=0;try{q=queuedOrders().length}catch(e){}try{w=orderRateWait()}catch(e){}
+ return "v="+APP_VERSION+" · Table "+(TABLE||"—")+" · "+(navigator.onLine?"online":"OFFLINE")
+  +" · queue "+q+" · rate-wait "+w+"s"
+  +(o?(" · order #"+o.no+" "+(o.queued?"QUEUED on phone":o.queueError?("FAILED: "+o.queueError):o.serverId?"in database ✓":"sent (waiting kitchen confirm)")):"")
+  +(FRESH_START?" · fresh-start cleared queue+rate":"");
+}
+function paintDebug(){const d=document.getElementById("debugStatus");if(d)d.textContent="🔎 "+debugStatusText()}
 /* ===== ORDER DEDUPE (kitchen showed every new order twice) =====
    Cause: a placed order lives locally with NO serverId; polling then
    merged remote rows + every local row without a serverId, so the same
@@ -1351,7 +1381,7 @@ addEventListener("online",()=>{paintOfflineBar();toast("Back online ✓");flushO
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
  addEventListener("load",()=>{
   const hadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"})
+  navigator.serviceWorker.register("sw.js?v="+APP_VERSION,{updateViaCache:"none"})
    .then(reg=>reg.update().catch(()=>{})).catch(()=>{});
   /* New SW took over an already-controlled page = stale code was running.
      Reload once so fixes (like the order-header fix) apply immediately. */
@@ -1538,7 +1568,7 @@ const DB={
     try{await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=minimal","Authorization":"Bearer "+c.anonKey},body:JSON.stringify(row)})}
     catch(e){
       const m=String(e.message||e);
-      if(/waiting orders/i.test(m))throw new Error("This table already has waiting orders — please call the waiter to confirm, then order again");
+      if(/waiting orders/i.test(m))throw new Error("Table "+(order.table||"")+" already has 5+ waiting orders in kitchen (test orders). Kitchen: clear waiting orders first, then order again. Cart is safe.");
       if(/rate_limited|too many orders/i.test(m))throw new Error("Too many orders right now — wait 1 minute and tap Place order again");
       if(/Unknown menu item/i.test(m))throw new Error("One item could not be verified ("+m.replace(/^.*Unknown menu item:\s*/,"")+") — remove it and try again");
       throw e}
@@ -1651,7 +1681,7 @@ function go(view){
  try{history.pushState({m24:true,view},"")}catch(e){}
  showView(view);
 }
-function openSheet(id){
+function openSheet(id){if(id==="cartSheet"&&typeof paintDebug==="function")paintDebug();
  const m=$(id);if(!m||sheetStack.includes(id))return;
  sheetStack.push(id);m.style.display="flex";
  const sh=m.querySelector(".sheet");if(sh){sh.style.transform="";sh.style.opacity=""}
@@ -2019,7 +2049,7 @@ addEventListener("scroll",()=>{
 
 /* ---------- Orders → Kitchen ---------- */
 const FLOW=["waiting","new","preparing","ready","served"];
-const FLOW_LABEL={waiting:"Waiting for guest",new:"In kitchen · New",preparing:"Preparing",ready:"Ready to serve",served:"Served · Enjoy!"};
+const FLOW_LABEL={waiting:"Waiting for guest",new:"In kitchen · New",preparing:"Preparing",ready:"Ready to serve",served:"Served · Enjoy!",cancelled:"Cancelled"};
 function orders(){return dedupeOrders(store.get("m24_orders",[]))}
 function saveOrders(all){store.set("m24_orders",dedupeOrders(all))}
 let myOrderNo=store.get("m24_my_order",null);
@@ -2202,12 +2232,13 @@ function ticketHTML(o){
    <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${trackerHTML(o)}
    <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
+   <div style="margin-top:10px;font-size:12.5px;font-weight:700;opacity:.75;word-break:break-word">🔎 ${esc(debugStatusText(o))}</div>
    <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button>`}<button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
 }
 let _ticketSig="";
 function refreshTicket(){
  const o=orders().find(x=>x.no===myOrderNo)||orders()[0];
- const sig=o?JSON.stringify([o.no,o.status,o.paid,o.total,o.items]):"none";
+ const sig=o?JSON.stringify([o.no,o.status,o.paid,o.total,o.items,o.queued,o.queueError,o.serverId]):"none";
  if(sig===_ticketSig)return;_ticketSig=sig;
  $("ticketBox").innerHTML=o?ticketHTML(o):`<div class="empty">No order yet.<br>Place one from the menu 🍕</div>`;
 }
@@ -2342,7 +2373,7 @@ function renderStaff(force){
 const payDraft={};
 let _cashierPrimed=false;const _cashierSeenReady=new Set(),_cashierFlash=new Set();
 function billKey(t){return String(t)}
-function tableOrders(t){return orders().filter(o=>String(o.table)===String(t)&&!o.paid)}
+function tableOrders(t){return orders().filter(o=>String(o.table)===String(t)&&!o.paid&&o.status!=="cancelled")}
 function billReadyInfo(list){
  const served=list.filter(o=>o.status==="served");
  const readyAt=Math.max(0,...list.map(o=>o.billReadyAt||o.servedAt||0));
@@ -2759,6 +2790,20 @@ function setStatus(no,status,btn){
   setTimeout(()=>{btnSuccess(btn,status==="new"?"Guest confirmed":"Done");setTimeout(finish,480)},540)}
  else finish();
 }
+async function clearWaitingOrders(btn){
+ const waiting=orders().filter(o=>o.status==="waiting");
+ if(!waiting.length){toast("No waiting orders to clear");return}
+ if(!confirm("Cancel "+waiting.length+" waiting order(s)? Use only for test orders / guests who left. This frees the table order limit."))return;
+ btnProgress(btn,"Clearing waiting…");
+ let ok=0,fail=0;
+ for(const o of waiting){
+  o.status="cancelled";o.paid=true; /* paid flag keeps it out of cashier bills; cancelled keeps it out of owner revenue */
+  try{await DB.updateStatus(o.no,"cancelled",{paid:true});ok++}catch(e){fail++}
+ }
+ saveOrders(orders().filter(o=>o.status!=="cancelled"));
+ _staffSig="";renderStaff(true);if(staffOK)renderCashier();btnRestore(btn);
+ toast(fail?("Cleared "+ok+", "+fail+" failed — check staff sign-in (green banner)"):("Waiting orders cleared ✓ Table order limit freed"));
+}
 function clearServed(){
  const before=orders(),after=before.filter(o=>!(o.status==="served"&&o.paid));
  if(after.length===before.length){toast("No paid served orders to clear");return}
@@ -3103,7 +3148,7 @@ function seedOrders(){
  return out;
 }
 function allOwnerOrders(){
- const local=orders().map(o=>({...o,ts:o.ts||Date.now(),
+ const local=orders().filter(o=>o.status!=="cancelled").map(o=>({...o,ts:o.ts||Date.now(),
   items:o.items.map(i=>({...i,cat:CATOF[baseName(i.name).replace(/ \([^)]*\)$/,"")]||"deals"}))}));
  return dedupeOrders([...local,...seedOrders()]);
 }
@@ -3299,7 +3344,7 @@ function dashNav(section,btn){
  if(el)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
  if(section==="customers")toast("Customers: new join vs returning, by phone/name");
 }
-function accessURL(kind){return location.origin+location.pathname+"?"+kind+"=1"}
+function accessURL(kind){return location.origin+location.pathname+"?"+kind+"=1&v="+APP_VERSION}
 function copyAccessLink(kind){
  const url=accessURL(kind);
  const done=()=>toast((kind==="owner"?"Owner dashboard":kind==="cashier"?"Cashier":"Kitchen")+" link copied: "+url);
@@ -3321,7 +3366,7 @@ const _su=$("staffUrl"),_ou=$("ownerUrl");
 if(_su)_su.textContent=accessURL("staff");
 if(_ou)_ou.textContent=accessURL("owner");
 
-paintAuthState();autoUnlockFromSession();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();
+paintAuthState();paintDebug();if(FRESH_START)setTimeout(()=>toast("Fresh link ✓ stuck queue + order limit cleared on this phone"),600);autoUnlockFromSession();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();
 setTimeout(()=>document.body.classList.add("settled"),1200); /* entrance animations play once, never replay on click/nav */
 checkThankYouQueue();
 if(store.get("m24_settings",{offers:false}).offers)startNearbyWatch(false);

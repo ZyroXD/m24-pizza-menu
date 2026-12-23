@@ -4,7 +4,7 @@
    Strategy: network-first for page (fresh prices/code when online),
    cache fallback offline; stale-while-revalidate for static assets.
    Supabase API calls are never cached. */
-const CACHE = "m24-menu-v4";
+const CACHE = "m24-menu-v5-final1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -28,7 +28,7 @@ self.addEventListener("fetch", (e) => {
 
   if (e.request.mode === "navigate") {
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request,{cache:"no-store"})
         .then((r) => {
           const copy = r.clone();
           caches.open(CACHE).then((c) => c.put("./index.html", copy));
@@ -44,7 +44,7 @@ self.addEventListener("fetch", (e) => {
 
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((hit) => {
-      const net = fetch(e.request)
+      const net = fetch(e.request,{cache:"no-store"})
         .then((r) => {
           if (r.ok) {
             const copy = r.clone();
