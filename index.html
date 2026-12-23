@@ -609,6 +609,7 @@ nav.tabs button{min-height:44px}
 .metaBadges i.veg{color:#b7d8a8;border-color:rgba(120,180,100,.5)}
 .cartbar>button{min-height:64px}
 .cartbar small{display:block;font-size:12px;font-weight:800;opacity:.75;text-align:left}
+.orderType{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.orderType button{padding:13px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.55);font-weight:900;font-size:15px;cursor:pointer}.orderType button.on{background:var(--maroon);color:var(--cream);border-color:var(--gold)}
 .steps{display:flex;align-items:center;gap:6px;margin:6px 0 16px}
 .steps span{flex:1;text-align:center;font-size:12px;font-weight:900;color:var(--muted);padding:9px 4px;border-radius:99px;background:rgba(242,215,173,.07);border:1.5px solid var(--line)}
 .steps span.on{background:var(--gold);color:var(--maroon);border-color:var(--gold)}
@@ -1111,7 +1112,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 <div class="modal" id="gpsSheet" onclick="if(event.target===this)closeSheet('gpsSheet')"><div class="sheet">
 <div class="grab"></div><h3 id="gpsTitle">📍 Location check</h3><p id="gpsMsg"></p>
 <div style="height:16px"></div>
-<button class="btn gold pressable" onclick="orderWhatsApp();closeSheet('gpsSheet')">Order delivery on WhatsApp</button>
+<button class="btn gold pressable" onclick="closeSheet('gpsSheet');setOrderType('delivery');openSheet('cartSheet')">🛵 Order delivery instead</button>
 <div style="height:10px"></div>
 <button class="btn pressable" id="gpsFallbackBtn" onclick="closeSheet('gpsSheet');placeOrderConfirmed({verified:false,distanceM:null,reason:'denied'})">I'm at the table — waiter will confirm</button>
 <div style="height:10px"></div>
@@ -1148,13 +1149,26 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <div class="upsell" id="upsellBox"></div>
   <div class="billBox"><div class="tline"><span>Item total</span><span id="billSub"></span></div><div class="tline"><span>Table service</span><span>FREE</span></div><div class="tline"><span>Pay</span><span>At counter / cashier</span></div></div>
   <div class="ttotal"><span>Total to pay</span><span id="cartTotal"></span></div>
-  <label class="fl" for="custName">Your name</label>
+   <div class="orderType" role="group" aria-label="Order type">
+    <button type="button" id="typeTableBtn" class="on" onclick="setOrderType('table')">🍽️ Table order</button>
+    <button type="button" id="typeDeliveryBtn" onclick="setOrderType('delivery')">🛵 Delivery</button>
+   </div>
+   <label class="fl" for="custName">Your name</label>
   <input id="custName" placeholder="e.g. Ahmed" autocomplete="name">
+   <div id="deliveryFields" style="display:none">
+    <label class="fl" for="custPhone">Mobile number *</label>
+    <input id="custPhone" class="customerPhoneBox" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
+    <label class="fl" for="delAddress">Delivery address *</label>
+    <input id="delAddress" placeholder="House / street / area" autocomplete="street-address">
+    <label class="fl" for="delLandmark">Nearest landmark (optional)</label>
+    <input id="delLandmark" placeholder="e.g. Near Farooq-e-Azam Masjid">
+    <p style="color:var(--muted);font-size:12.5px;margin-top:8px">🛵 Free delivery within 3 km · Minimum order Rs 800. After placing, WhatsApp opens with your order — M24 will confirm on WhatsApp.</p>
+   </div>
   <label class="fl" for="custNote">Note for kitchen (optional)</label>
   <input id="custNote" placeholder="Less spicy, extra cheese…">
   <div style="height:18px"></div>
   <button class="btn pressable" id="placeOrderBtn" onclick="placeOrder()">Place table order → Kitchen</button>
-  <p style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">500</span>m of M24 Pizza — we check your location at checkout.</p>
+  <p id="gpsHint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">500</span>m of M24 Pizza — we check your location at checkout.</p>
   <div style="height:10px"></div>
   <button class="btn ghost pressable" onclick="orderWhatsApp()">Order on WhatsApp instead</button>
  </div>
@@ -1298,7 +1312,15 @@ const DB={
   signOut(){localStorage.removeItem("m24_auth")},
   async rest(path,opts){
     const c=CONFIG.supabase;
-    const r=await fetch(c.url+"/rest/v1/"+path,Object.assign({headers:DB.headers(opts&&opts.headers)},opts||{}));
+    /* Timeout: a hung fetch must never freeze checkout forever (was: location
+       confirmed, then nothing — no order, no toast). */
+    const ctl=("AbortController" in window)?new AbortController():null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),10000):null;
+    let r;
+    try{r=await fetch(c.url+"/rest/v1/"+path,Object.assign({headers:DB.headers(opts&&opts.headers)},opts||{},ctl?{signal:ctl.signal}:{}))}
+    catch(e){if(timer)clearTimeout(timer);
+      throw new Error(e&&e.name==="AbortError"?"Network timed out — check internet and tap Place order again":"Network error — check internet and tap Place order again")}
+    if(timer)clearTimeout(timer);
     const t=await r.text(); let data=null; try{data=t?JSON.parse(t):null}catch(e){data=t}
     if(!r.ok){const e=new Error(r.status===429?"Rate limited by server — slowing down":("Supabase "+r.status+": "+(data&&data.message||t)));
       e.status=r.status;e.retryAfter=+r.headers.get("retry-after")||0;throw e}
@@ -1307,7 +1329,7 @@ const DB={
   clientRef(order){return "m24-"+order.ts+"-"+order.no+"-"+order.table},
   metaNotes(order){return JSON.stringify({m24:1,table:order.table,note:order.note||"",client_ref:DB.clientRef(order),
     paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,payment:order.payment||null,billReadyAt:order.billReadyAt||null,servedAt:order.servedAt||null,marketing:order.marketing||null,thankYou:order.thankYou||null,
-    geo:order.geo||{verified:false,distanceM:null}})},
+    type:order.type||"table",address:order.address||"",landmark:order.landmark||"",geo:order.geo||{verified:false,distanceM:null}})},
   parseNotes(txt){try{const m=JSON.parse(txt||"");return m&&m.m24?m:{note:txt||""}}catch(e){return{note:txt||""}}},
   /* Prices live in Supabase menu_items/deals (seed: supabase/prices-seed.sql).
      Public read, owner-only update (RLS). Local MENU prices are fallback only. */
@@ -1365,7 +1387,13 @@ const DB={
     /* return=minimal: anon may INSERT but not SELECT, so asking for the
        inserted row back violates RLS (verified 2026-12-23). Signed-in
        staff/owner fetch the row (with id) by polling. */
-    await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify(row)});
+    try{await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify(row)})}
+    catch(e){
+      const m=String(e.message||e);
+      if(/waiting orders/i.test(m))throw new Error("This table already has waiting orders — please call the waiter to confirm, then order again");
+      if(/rate_limited|too many orders/i.test(m))throw new Error("Too many orders right now — wait 1 minute and tap Place order again");
+      if(/Unknown menu item/i.test(m))throw new Error("One item could not be verified ("+m.replace(/^.*Unknown menu item:\s*/,"")+") — remove it and try again");
+      throw e}
     return{ok:true,mode:"supabase",order};
   },
   async fetchOrders(){
@@ -1377,7 +1405,7 @@ const DB={
       return{no:parseInt(((m.client_ref||"").split("-")[2]))||0,serverId:r.id,
       table:m.table!=null?String(m.table):"—",name:r.customer_name||"",phone:r.customer_phone||"",
       note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,payment:m.payment||null,billReadyAt:m.billReadyAt||null,servedAt:m.servedAt||null,marketing:m.marketing||null,thankYou:m.thankYou||null,
-      items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:i.name,q:i.qty||i.q||1,price:i.price,variant:i.variant,brand:i.brand,note:i.note})),
+      type:m.type||"table",address:m.address||"",landmark:m.landmark||"",items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:i.name,q:i.qty||i.q||1,price:i.price,variant:i.variant,brand:i.brand,note:i.note})),
       total:r.total,status:r.status,geo:m.geo||{verified:false,distanceM:null},
       ts:new Date(r.created_at).getTime(),time:new Date(r.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}});
   },
@@ -1854,9 +1882,20 @@ function gpsBlock(title,msg,allowFallback){
  $("gpsTitle").textContent=title;$("gpsMsg").textContent=msg;
  $("gpsFallbackBtn").style.display=allowFallback?"flex":"none";
  openSheet("gpsSheet")}
+let orderType="table";
+function setOrderType(t){orderType=t==="delivery"?"delivery":"table";
+ $("typeTableBtn").classList.toggle("on",orderType==="table");
+ $("typeDeliveryBtn").classList.toggle("on",orderType==="delivery");
+ $("deliveryFields").style.display=orderType==="delivery"?"block":"none";
+ $("gpsHint").style.display=orderType==="delivery"?"none":"block";
+ $("placeOrderBtn").textContent=orderType==="delivery"?"Place delivery order → WhatsApp confirm":"Place table order → Kitchen";
+ const prof=store.get("m24_profile",{});
+ if(orderType==="delivery"){if(!$("custPhone").value&&prof.phone)$("custPhone").value=prof.phone;
+  if(!$("delAddress").value&&prof.address)$("delAddress").value=prof.address}}
 function placeOrder(){
  if(!cartCount()){toast("Cart is empty");return}
  if(orderRateBlocked())return;
+ if(orderType==="delivery"){placeDeliveryOrder();return}
  const radius=gpsRadius();
  if(!navigator.geolocation){
   gpsBlock("📍 Location unavailable",
@@ -1885,36 +1924,82 @@ function gpsDemoBypass(){
  toast("Demo bypass used — order flagged as demo");
 }
 let _placing=false;
-function placeOrderConfirmed(geo){
+function placeOrderConfirmed(geo,opts){
  if(!cartCount()){toast("Cart is empty");return}
- if(orderRateBlocked())return;
+ if(orderRateBlocked()){if(opts&&opts.waWin)opts.waWin.close();return}
  if(_placing)return;_placing=true;
- const btn=$("placeOrderBtn");
- if(btn&&!reduced){btnProgress(btn,"Placing order…");
-  setTimeout(()=>{btnSuccess(btn,"Order placed");
-   setTimeout(()=>{_placing=false;btnRestore(btn);doPlaceOrderConfirmed(geo)},520)},620)}
- else{_placing=false;doPlaceOrderConfirmed(geo)}
+ const btn=$("placeOrderBtn");btnProgress(btn,"Sending order to kitchen…");
+ /* Success is shown ONLY after the database accepts the order.
+    Before: fire-and-forget insert with errors swallowed — a rejected
+    insert (rate limit / network) looked like "nothing happened" and
+    the kitchen never saw the order. */
+ doPlaceOrderConfirmed(geo,opts).then(ok=>{
+   _placing=false;
+   if(ok){btnSuccess(btn,"Order placed ✓");setTimeout(()=>btnRestore(btn),900)}
+   else btnRestore(btn);
+ }).catch(e=>{_placing=false;btnRestore(btn);
+   if(opts&&opts.waWin)opts.waWin.close();
+   toast("Order not sent: "+(e.message||e)+" — your cart is safe, tap Place order again")});
 }
-async function doPlaceOrderConfirmed(geo){
- if(!cartCount()){toast("Cart is empty");return}
- await refreshPrices(); /* DB prices win over any tampered local price */
- const no=store.get("m24_next_no",25);
+function placeDeliveryOrder(){
+ const name=$("custName").value.trim();
+ const phone=normalizePkPhone($("custPhone").value);
+ const address=$("delAddress").value.trim(),landmark=$("delLandmark").value.trim();
+ if(!name){toast("Enter your name for delivery");$("custName").focus();return}
+ if(!phone){toast("Enter valid mobile number 03xx-xxxxxxx");$("custPhone").focus();return}
+ if(address.length<8){toast("Enter full delivery address (house / street / area)");$("delAddress").focus();return}
+ if(cartTotal()<800){toast("Minimum delivery order is Rs 800 — add Rs "+(800-cartTotal())+" more");return}
+ const prof=store.get("m24_profile",{});prof.name=name;prof.phone=phone.local;prof.address=address;store.set("m24_profile",prof);
+ /* Pre-open WhatsApp tab inside the tap so popup blockers allow it;
+    it is pointed at the message only after the order is saved. */
+ let waWin=null;try{waWin=window.open("","_blank")}catch(e){}
+ placeOrderConfirmed({verified:false,distanceM:null,delivery:true},
+   {type:"delivery",name,phone:phone.local,address,landmark,waWin});
+}
+function deliveryWhatsAppURL(o){
+ const lines=o.items.map(i=>`• ${i.name} × ${i.q} — ${rs(i.price*i.q)}`).join("\n");
+ const msg=`Assalam o Alaikum M24 Pizza! New DELIVERY order #${o.no}\n${lines}\nTotal: ${rs(o.total)}\nName: ${o.name}\nMobile: ${o.phone}\nAddress: ${o.address}${o.landmark?"\nLandmark: "+o.landmark:""}${o.note?"\nNote: "+o.note:""}\nPlease confirm my order and delivery time. Thank you!`;
+ return "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);
+}
+async function doPlaceOrderConfirmed(geo,opts){
+ opts=opts||{};
+ if(!cartCount()){toast("Cart is empty");return false}
+ /* DB prices win, but never hang checkout on a slow price fetch. */
+ await Promise.race([refreshPrices(),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
+ const isDelivery=opts.type==="delivery";
+ const no=1000+Math.floor(Math.random()*9000);
  const prof=store.get("m24_profile",{});
- const order={no,table:TABLE||"—",name:$("custName").value.trim()||prof.name||"",phone:prof.phone||"",note:$("custNote").value.trim(),paid:false,payMethod:"",payment:{state:"unpaid"},billReadyAt:null,servedAt:null,
+ const order={no,type:isDelivery?"delivery":"table",
+  table:isDelivery?("Delivery #"+no):(TABLE||"—"),
+  name:opts.name||$("custName").value.trim()||prof.name||"",
+  phone:opts.phone||prof.phone||"",address:opts.address||"",landmark:opts.landmark||"",
+  note:$("custNote").value.trim(),paid:false,payMethod:"",payment:{state:"unpaid"},billReadyAt:null,servedAt:null,
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
- RATE.record("order:device");RATE.record("order:table:"+(TABLE||"none"));
- const all=orders();all.unshift(order);saveOrders(all);store.set("m24_next_no",no+1);
- DB.createOrder(order).catch(()=>{}); /* demo: local fallback; live: Supabase insert */
+ try{
+   await DB.createOrder(order); /* throws on rejection — handled by caller, cart kept */
+ }catch(e){
+   if(opts.waWin)opts.waWin.close();
+   toast("Order not sent: "+(e.message||e));
+   return false;
+ }
+ RATE.record("order:device");RATE.record("order:table:"+(isDelivery?"delivery":(TABLE||"none")));
+ const all=orders();all.unshift(order);saveOrders(all);
  myOrderNo=no;store.set("m24_my_order",no);
  cart={};store.set("m24_cart",cart);
  closeSheet("cartSheet");_ticketSig="";go("ticket");
- renderStaff(true); /* order + bill appear in Kitchen AND Cashier instantly */
- renderCart(); /* no full menu re-render: avoids image flicker after ordering */
+ renderStaff(true);renderCart();
  const before=stamps();const after=Math.min(8,before+1);store.set("m24_stamps",after);renderStamps(after-1);
- toast("Order #"+no+" → Kitchen + Cashier"+(after>before?" · Stamp "+after+"/8":""));
+ toast(isDelivery?("Delivery order #"+no+" saved — opening WhatsApp for confirmation")
+                 :("Order #"+no+" → Kitchen + Cashier"+(after>before?" · Stamp "+after+"/8":"")));
+ if(isDelivery){
+   const url=deliveryWhatsAppURL(order);
+   if(opts.waWin&&!opts.waWin.closed)opts.waWin.location=url;
+   else open(url,"_blank");
+ }
  scheduleReviewPrompt(no);
+ return true;
 }
 function trackerHTML(o){
  const idx=FLOW.indexOf(o.status);
@@ -1925,15 +2010,15 @@ function trackerHTML(o){
 function ticketHTML(o){
  const ok=o.status!=="waiting";
  return `<div class="ticket"><div class="head"><div class="no">#${o.no}</div>
-  <div class="meta">Table ${esc(o.table)} · QR order${o.name?"<br>"+esc(o.name):""}<br>${o.time}</div></div>`+
+  <div class="meta">${o.type==="delivery"?"🛵 Delivery order":"Table "+esc(o.table)+" · QR order"}${o.name?"<br>"+esc(o.name):""}${o.type==="delivery"&&o.address?"<br>"+esc(o.address)+(o.landmark?" · "+esc(o.landmark):"")+"<br>"+esc(o.phone||""):""}<br>${o.time}</div></div>`+
   o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q} · ${rs(i.price*i.q)}</span></div>`).join("")+
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
-   <div class="routeBadges"><span>👨‍🍳 Sent to Kitchen</span><span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
+   <div class="routeBadges"><span>👨‍🍳 Sent to Kitchen</span><span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${trackerHTML(o)}
-   <div class="etaLine">${o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
-   <div class="ticketActions"><button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button><button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
+   <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
+   <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button>`}<button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
 }
 let _ticketSig="";
 function refreshTicket(){
@@ -2016,22 +2101,22 @@ function unlockStaff(){
 }
 function orderCard(o,btnHTML){
  return `<div class="order"><div class="head"><div class="no">#${o.no}</div>
-  <div class="meta">Table ${esc(o.table)} · QR<br>${o.time}${o.name?" · "+esc(o.name):""}</div></div>
+  <div class="meta">${o.type==="delivery"?"🛵 DELIVERY":"Table "+esc(o.table)+" · QR"}<br>${o.time}${o.name?" · "+esc(o.name):""}${o.type==="delivery"?`<br>📱 ${esc(o.phone||"")}<br>🏠 ${esc(o.address||"")}${o.landmark?" · "+esc(o.landmark):""}`:""}</div></div>
   <div style="margin:10px 0">${o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q}</span></div>`).join("")}</div>
   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${esc(o.note)}</p>`:""}
   <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>
-  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span>${o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} · GPS verified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
+  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} · GPS verified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
 }
 let _staffSig="";
 function renderStaff(force){
  if(!staffOK)return;
  const all=orders();
- const sig=JSON.stringify(all.map(o=>[o.no,o.table,o.name,o.status,o.paid,o.total,o.time,o.note,o.items,o.geo,o.payment,o.billReadyAt]));
+ const sig=JSON.stringify(all.map(o=>[o.no,o.table,o.type,o.address,o.phone,o.name,o.status,o.paid,o.total,o.time,o.note,o.items,o.geo,o.payment,o.billReadyAt]));
  if(!force&&sig===_staffSig)return;_staffSig=sig;
  const waiting=all.filter(o=>o.status==="waiting");
  $("waitCnt").textContent=waiting.length;
  $("waitList").innerHTML=waiting.length
-  ?waiting.map(o=>orderCard(o,`<button class="btn pressable" onclick="setStatus(${o.no},'new',this)">Guest is here → Kitchen</button>`)).join("")
+  ?waiting.map(o=>orderCard(o,`<button class="btn pressable" onclick="setStatus(${o.no},'new',this)">${o.type==="delivery"?"Confirm delivery → Kitchen":"Guest is here → Kitchen"}</button>`)).join("")
   :`<div class="empty" style="padding:26px">No guests waiting. New QR orders appear here first.</div>`;
  const cols=[["new","🆕 New","preparing","Start preparing"],
              ["preparing","👨‍🍳 Preparing","ready","Mark ready"],
@@ -2335,7 +2420,7 @@ function renderCashier(force){
     </div></div>`;
   }
   return `<div class="billCard ${info.ready?"billReady":""} ${_cashierFlash.has(billKey(t))?"billFlash":""}" data-bill-table="${esc(t)}">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:22px">Table ${esc(t)}</b><span>${list.length} order(s)</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:22px">${String(t).startsWith("Delivery")?"🛵 "+esc(t):"Table "+esc(t)}</b><span>${list.length} order(s)</span></div>
    <div style="margin-top:9px">${state}</div>
    ${list.map(o=>`<p style="font-weight:900;margin-top:12px">Order #${o.no} · ${esc(o.time)}${o.name?" · "+esc(o.name):""} · ${FLOW_LABEL[o.status]}</p>`+
      o.items.map(i=>`<div class="tline"><span>${esc(i.name)} × ${i.q}</span><span>${rs(i.price*i.q)}</span></div>`).join("")).join("")}
@@ -2449,8 +2534,8 @@ function setStatus(no,status,btn){
   if(status==="served"&&!o.paid){o.servedAt=Date.now();o.billReadyAt=Date.now();
    if(!o.payment||o.payment.state!=="pending")o.payment={state:"unpaid"}}
   saveOrders(all);
-  DB.updateStatus(no,status,{paid:!!o.paid,payMethod:o.payMethod||"",paidTotal:o.paidTotal||null,
-    payment:o.payment||null,billReadyAt:o.billReadyAt||null,servedAt:o.servedAt||null}).catch(()=>{});
+  DB.updateStatus(no,status,{paid:!!o.paid,payMethod:o.payMethod||"",paidTotal:o.paidTotal||null,type:o.type||"table",address:o.address||"",landmark:o.landmark||"",phone:o.phone||"",name:o.name||"",
+     payment:o.payment||null,billReadyAt:o.billReadyAt||null,servedAt:o.servedAt||null}).catch(()=>{});
   renderStaff(true);if(staffOK)renderCashier();refreshTicket();
   if(status==="served"&&!o.paid){
     const b=billCalc(o.table);alertBillReady(o.table,b.total);
