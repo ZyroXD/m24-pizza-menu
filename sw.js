@@ -4,7 +4,7 @@
    Strategy: network-first for page (fresh prices/code when online),
    cache fallback offline; stale-while-revalidate for static assets.
    Supabase API calls are never cached. */
-const CACHE = "m24-menu-v2";
+const CACHE = "m24-menu-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {

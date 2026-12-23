@@ -1064,7 +1064,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <button class="btn pressable" onclick="unlockStaff()">Unlock kitchen</button>
   <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234 (local orders only, no remote sync) · Direct link: <b>?staff=1</b> — bookmark on kitchen/cashier devices only.</p>
  </div>
- <div id="staffArea" style="display:none">
+ <div id="staffArea" style="display:none"><div id="staffSyncBanner"></div>
   <div class="accessCard"><h3>🔑 Kitchen access</h3>
    <p>Bookmark this page as <code>?staff=1</code> (or <code>#kitchen</code>) on the kitchen tablet. Cashier is separate: <code>?cashier=1</code>, then Add to Home Screen. Customers scanning the table QR never see this link. Owner dashboard is separate: <code>?owner=1</code> with the owner PIN — staff PIN cannot open revenue. Live version: Supabase staff login replaces the demo PIN.</p>
    <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
@@ -1099,7 +1099,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <button class="btn pressable" onclick="unlockCashier()">Unlock cashier</button>
   <p class="lede" style="margin:12px 0 0;font-size:13px">Demo PIN: 1234 (local orders only) · Direct link: <b>?cashier=1</b> — bookmark on the cashier device only.</p>
  </div>
- <div id="cashierStaffArea" style="display:none">
+ <div id="cashierStaffArea" style="display:none"><div id="cashierSyncBanner"></div>
   <div class="accessCard"><h3>🔑 Cashier access</h3>
    <p>Bookmark <code>?cashier=1</code> on the cashier phone/tablet, Add to Home Screen. Kitchen is <code>?staff=1</code>, owner dashboard <code>?owner=1</code>. Customers never see these links.</p>
    <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
@@ -1499,7 +1499,10 @@ const DB={
           local.filter(o=>!o.serverId).forEach(o=>merged.push(o));
           merged.sort((a,b)=>b.ts-a.ts); saveOrders(merged); cb(merged);
         }
-      }catch(e){ /* 429/5xx/network: exponential backoff 5s->60s, honour Retry-After */
+      }catch(e){ if((e.status===401||e.status===403)&&DB.session()){DB.signOut();
+          if(typeof paintAuthState==="function")paintAuthState();
+          if(typeof toastError==="function")toastError("Staff sign-in expired — sign in again on Kitchen page, customer orders are paused")}
+        /* 429/5xx/network: exponential backoff 5s->60s, honour Retry-After */
         fails++;delay=Math.min(60000,Math.max(e.retryAfter?e.retryAfter*1000:0,2500*Math.pow(2,fails))) }
       if(!stopped) setTimeout(tick,delay);
     };
@@ -2124,7 +2127,7 @@ function ticketHTML(o){
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
-   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
+   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ${fmtDist(o.geo.distanceM)} away · verified</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${trackerHTML(o)}
    <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
    <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button>`}<button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
@@ -2172,7 +2175,38 @@ function exportMarketingCSV(){
 let staffOK=false;
 function authStateText(){const x=DB.session();return x&&x.access_token?("Signed in as "+x.email+"."):"Not signed in."}
 function paintAuthState(){const a=$("staffAuthState"),b=$("ownerAuthState"),c=$("cashierAuthState");
- if(a)a.textContent=authStateText();if(b)b.textContent=authStateText();if(c)c.textContent=authStateText()}
+ if(a)a.textContent=authStateText();if(b)b.textContent=authStateText();if(c)c.textContent=authStateText();
+ paintSyncBanners()}
+function paintSyncBanners(){
+ const x=DB.session(),live=!!(x&&x.access_token);
+ const html=live
+  ?`<div style="background:rgba(46,160,67,.18);border:1.5px solid #2ea043;color:var(--cream);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:800">🟢 Live sync ON — signed in as ${esc(x.email||"staff")}. Customer-phone orders appear here automatically.</div>`
+  :`<div style="background:rgba(216,48,48,.20);border:2px solid var(--red);color:var(--cream);border-radius:14px;padding:14px;margin-bottom:14px;font-weight:800;line-height:1.5">🔴 NOT signed in — customer-phone orders will NOT appear here. Demo PIN only shows orders placed on THIS device.<br><button class="btn gold pressable" style="margin-top:10px" onclick="showStaffLogin()">Sign in with staff email now</button></div>`;
+ ["staffSyncBanner","cashierSyncBanner"].forEach(id=>{const el=$(id);if(el)el.innerHTML=html});
+}
+function showStaffLogin(){
+ staffOK=false;
+ $("pinBox").style.display="block";$("staffArea").style.display="none";
+ $("cashierPinBox").style.display="block";$("cashierStaffArea").style.display="none";
+ const em=$("staffEmail");if(em&&!em.value)em.value="staff@m24.local";
+ const ce=$("cashierEmail");if(ce&&!ce.value)ce.value="staff@m24.local";
+ showView(currentView==="cashier"?"cashier":"staff");
+ setTimeout(()=>{const i=$(currentView==="cashier"?"cashierPass":"staffPass");if(i)i.focus()},150);
+}
+/* Saved staff session must reopen the kitchen by itself. Before: session
+   existed but board stayed locked behind login/PIN, so a reopened kitchen
+   looked empty and customer orders "never arrived". */
+async function autoUnlockFromSession(){
+ if(!DB.session()){paintSyncBanners();return}
+ const sess=await DB.refreshSession().catch(()=>null);
+ if(!sess){paintAuthState();return}
+ staffOK=true;
+ $("pinBox").style.display="none";$("staffArea").style.display="block";
+ $("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";
+ if((sess.email||"").toLowerCase().startsWith("owner@")){ownerOK=true;
+  const ob=$("ownerPinBox"),oa=$("ownerArea");if(ob)ob.style.display="none";if(oa)oa.style.display="block"}
+ paintAuthState();renderStaff(true);renderCashier();if(ownerOK)renderOwner();
+}
 async function authUnlock(kind){
  const email=$(kind==="owner"?"ownerEmail":kind==="cashier"?"cashierEmail":"staffEmail").value.trim();
  const pass=$(kind==="owner"?"ownerPass":kind==="cashier"?"cashierPass":"staffPass").value;
@@ -2197,15 +2231,15 @@ async function authUnlock(kind){
   }catch(e){toast("Signed in, but orders fetch failed: "+e.message)}
  }catch(e){toast(RATE.fail(rk,"sign-in",e.retryAfter||0)+" — "+(e.message||"Sign-in failed"))}
 }
-function authSignOut(){DB.signOut();paintAuthState();toast("Signed out of live sync")}
+function authSignOut(){DB.signOut();paintAuthState();toastError("Signed out — customer-phone orders will NOT appear until staff sign-in")}
 function unlockCashier(){
  if(RATE.locked("pin:staff","staff PIN"))return;
- if($("cashierPin").value.trim()===STAFF_PIN){RATE.success("pin:staff");staffOK=true;$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";$("pinBox").style.display="none";$("staffArea").style.display="block";renderCashier();toast("Cashier unlocked 🧾")}
+ if($("cashierPin").value.trim()===STAFF_PIN){RATE.success("pin:staff");staffOK=true;$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";$("pinBox").style.display="none";$("staffArea").style.display="block";renderCashier();paintSyncBanners();if(DB.authed)toast("Cashier unlocked 🧾");else toastError("Demo PIN only — customer-phone bills will NOT appear until you sign in with staff email above")}
  else{toast(RATE.fail("pin:staff","staff PIN"));const el=$("cashierPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
 function unlockStaff(){
  if(RATE.locked("pin:staff","staff PIN"))return;
- if($("pin").value.trim()===STAFF_PIN){RATE.success("pin:staff");staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";renderStaff();toast("Kitchen unlocked 👨‍🍳")}
+ if($("pin").value.trim()===STAFF_PIN){RATE.success("pin:staff");staffOK=true;$("pinBox").style.display="none";$("staffArea").style.display="block";$("cashierPinBox").style.display="none";$("cashierStaffArea").style.display="block";renderStaff(true);paintSyncBanners();if(DB.authed)toast("Kitchen unlocked 👨‍🍳");else toastError("Demo PIN only — customer-phone orders will NOT appear until you sign in with staff email above")}
  else{toast(RATE.fail("pin:staff","staff PIN"));$("pin").animate&&$("pin").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
 function orderCard(o,btnHTML){
@@ -3218,7 +3252,7 @@ const _su=$("staffUrl"),_ou=$("ownerUrl");
 if(_su)_su.textContent=accessURL("staff");
 if(_ou)_ou.textContent=accessURL("owner");
 
-paintAuthState();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();
+paintAuthState();autoUnlockFromSession();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();
 setTimeout(()=>document.body.classList.add("settled"),1200); /* entrance animations play once, never replay on click/nav */
 checkThankYouQueue();
 if(store.get("m24_settings",{offers:false}).offers)startNearbyWatch(false);
