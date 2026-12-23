@@ -165,8 +165,12 @@ create policy tables_staff_read on public.restaurant_tables for select to authen
   using (restaurant_id = public.my_restaurant());
 
 -- Realtime: kitchen/cashier/owner/customer-ticket live updates
-alter publication supabase_realtime add table public.orders;
-alter publication supabase_realtime add table public.order_items;
+do $$ begin
+  alter publication supabase_realtime add table public.orders;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.order_items;
+exception when duplicate_object then null; end $$;
 
 -- Seed restaurant (edit coords/wifi/place id when owner confirms)
 insert into public.restaurants (name, slug, whatsapp, phone, address, lat, lng, gps_radius_m)

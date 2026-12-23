@@ -1078,7 +1078,7 @@ const FREE_ITEM="Free small pizza";
    ============================================================ */
 const CONFIG={
   supabase:{
-    url:"",            /* TODO morning: e.g. https://xxxx.supabase.co */
+    url:"https://ytjcbkyaodtbgalqbthp.supabase.co",
     anonKey:"",        /* TODO morning: anon/public key only */
     restaurantId:""    /* TODO morning: uuid of the M24 row in restaurants */
   }
@@ -1103,42 +1103,80 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
    ============================================================ */
 const DB={
   get live(){const c=CONFIG.supabase;return !!(c.url&&c.anonKey&&c.restaurantId)},
-  /* TODO morning: insert into orders + order_items, return server row.
-     Demo: order already saved locally by caller; resolve as-is. */
+  headers(extra){const c=CONFIG.supabase;return Object.assign({"apikey":c.anonKey,"Authorization":"Bearer "+c.anonKey,"Content-Type":"application/json"},extra||{})},
+  async rest(path,opts){
+    const c=CONFIG.supabase;
+    const r=await fetch(c.url+"/rest/v1/"+path,Object.assign({headers:DB.headers(opts&&opts.headers)},opts||{}));
+    const t=await r.text(); let data=null; try{data=t?JSON.parse(t):null}catch(e){data=t}
+    if(!r.ok) throw new Error("Supabase "+r.status+": "+(data&&data.message||t));
+    return data;
+  },
+  clientRef(order){return "m24-"+order.ts+"-"+order.no+"-"+order.table},
   async createOrder(order){
     if(!DB.live)return{ok:true,mode:"local",order};
-    /* TODO: const sb=await DB.client();
-       return sb.from("orders").insert({restaurant_id:CONFIG.supabase.restaurantId,
-         table_no:order.table,customer_name:order.name,phone:order.phone,note:order.note,
-         total:order.total,status:order.status,geo:order.geo}).select().single()
-         then insert order.items into order_items with the new order id. */
-    return{ok:false,mode:"supabase-not-wired",order};
+    const c=CONFIG.supabase;
+    const row={restaurant_id:c.restaurantId,table_no:parseInt(order.table)||null,
+      customer_name:order.name||null,customer_phone:order.phone||null,note:order.note||null,
+      status:"waiting",total_pkr:order.total,paid:false,
+      gps_verified:!!(order.geo&&order.geo.verified),
+      gps_distance_m:order.geo&&order.geo.distanceM!=null?Math.round(order.geo.distanceM):null,
+      demo_bypass:!!(order.geo&&order.geo.demoBypass),client_ref:DB.clientRef(order)};
+    const inserted=await DB.rest("orders",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify(row)});
+    const server=Array.isArray(inserted)?inserted[0]:inserted;
+    if(server&&server.id&&order.items&&order.items.length){
+      await DB.rest("order_items",{method:"POST",headers:{"Prefer":"return=minimal"},
+        body:JSON.stringify(order.items.map(i=>({order_id:server.id,restaurant_id:c.restaurantId,
+          item_name:i.name,qty:i.q,unit_price_pkr:i.price,note:i.note||null,variant:i.variant||null,brand:i.brand||null})))});
+      order.serverId=server.id;
+      const all=orders().map(o=>o.no===order.no&&o.ts===order.ts?Object.assign({},o,{serverId:server.id}):o);
+      saveOrders(all);
+    }
+    return{ok:true,mode:"supabase",order,server};
   },
-  /* TODO morning: sb.channel("orders").on("postgres_changes",
-       {event:"*",schema:"public",table:"orders",
-        filter:"restaurant_id=eq."+CONFIG.supabase.restaurantId},cb).subscribe()
-     Demo: no-op — same-device views already re-render on change. */
+  async fetchOrders(){
+    if(!DB.live)return orders();
+    const c=CONFIG.supabase;
+    const rows=await DB.rest("orders?restaurant_id=eq."+c.restaurantId+"&order=created_at.desc&limit=100&select=*,order_items(*)");
+    return (rows||[]).map(r=>({no:parseInt((r.client_ref||"").split("-")[2])||0,serverId:r.id,
+      table:r.table_no!=null?String(r.table_no):"—",name:r.customer_name||"",phone:r.customer_phone||"",
+      note:r.note||"",paid:!!r.paid,payMethod:r.pay_method||"",paidTotal:r.paid_total_pkr||null,
+      items:(r.order_items||[]).map(i=>({name:i.item_name,q:i.qty,price:i.unit_price_pkr})),
+      total:r.total_pkr,status:r.status,geo:{verified:!!r.gps_verified,distanceM:r.gps_distance_m,demoBypass:!!r.demo_bypass},
+      ts:new Date(r.created_at).getTime(),time:new Date(r.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}));
+  },
   subscribeOrders(cb){
     if(!DB.live)return{mode:"local",unsubscribe(){}};
-    /* TODO: wire Realtime channel above, call cb(payload) on change. */
-    return{mode:"supabase-not-wired",unsubscribe(){}};
+    let stopped=false,lastSig="";
+    const tick=async()=>{ if(stopped)return;
+      try{ const remote=await DB.fetchOrders();
+        const sig=JSON.stringify(remote.map(o=>[o.serverId,o.status,o.paid,o.total]));
+        if(sig!==lastSig){ lastSig=sig;
+          const local=orders(); const byServer={}; local.forEach(o=>{if(o.serverId)byServer[o.serverId]=o});
+          const merged=remote.map(o=>Object.assign({},byServer[o.serverId]||{},o));
+          local.filter(o=>!o.serverId).forEach(o=>merged.push(o));
+          merged.sort((a,b)=>b.ts-a.ts); saveOrders(merged); cb(merged);
+        }
+      }catch(e){ /* anon RLS may block reads until staff Auth login; keep local */ }
+      if(!stopped) setTimeout(tick,5000);
+    };
+    tick();
+    return{mode:"supabase-polling",unsubscribe(){stopped=true}};
   },
-  /* TODO morning: sb.from("orders").update({status,...extra}).eq("id",id)
-     Demo: caller already updated localStorage; resolve ok. */
   async updateStatus(no,status,extra){
     if(!DB.live)return{ok:true,mode:"local",no,status};
-    /* TODO: update orders row (status, paid, pay_method, paid_total). */
-    return{ok:false,mode:"supabase-not-wired",no,status};
+    const local=orders().find(o=>o.no===no);
+    if(!local||!local.serverId)return{ok:false,mode:"supabase-no-server-id",no,status};
+    const patch={status};
+    if(extra){ if(extra.paid!=null)patch.paid=extra.paid;
+      if(extra.payMethod)patch.pay_method=extra.payMethod;
+      if(extra.paidTotal!=null){patch.paid_total_pkr=extra.paidTotal;patch.paid_at=new Date().toISOString()} }
+    await DB.rest("orders?id=eq."+local.serverId,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(patch)});
+    return{ok:true,mode:"supabase",no,status};
   },
-  /* TODO morning: query orders/order_items for restaurant + range,
-     aggregate revenue/orders/category mix/top flavours server-side
-     or return rows for renderOwner() to aggregate.
-     Demo: resolve local orders (dashboard adds labelled seed data). */
   async fetchDashboard(range){
-    if(!DB.live)return{mode:"local",range:range||"today",
-      orders:store.get("m24_orders",[])};
-    /* TODO: select orders + order_items where restaurant_id matches. */
-    return{mode:"supabase-not-wired",range:range||"today",orders:[]};
+    if(!DB.live)return{mode:"local",range:range||"today",orders:store.get("m24_orders",[])};
+    const all=await DB.fetchOrders();
+    return{mode:"supabase",range:range||"today",orders:all};
   }
 };
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
