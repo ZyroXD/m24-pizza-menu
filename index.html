@@ -886,6 +886,20 @@ button.histItem>span{min-width:0}
 .profileActionRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
 .profileActionRow button{min-height:50px;padding:11px;border-radius:14px;background:rgba(222,153,78,.14);border:1.5px solid rgba(222,153,78,.45);color:var(--cream);font-weight:900;line-height:1.35}
 @media(max-width:430px){.accessCard{padding:15px}.syncBanner{padding:13px}.profileActionRow{grid-template-columns:1fr}}
+
+/* ===== SFX + service alerts (final7) ===== */
+.serviceAlert{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:97;max-width:560px;margin:auto;padding:14px 16px;border-radius:20px;background:linear-gradient(140deg,#7a1010,#D83030);border:2.5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff;display:none}
+.serviceAlert.show{display:block;animation:servicePulse 1s ease-in-out 6}
+@keyframes servicePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.serviceAlert b{font-size:18px;display:block;line-height:1.3}
+.serviceAlert p{margin:4px 0 0;font-weight:800;color:rgba(255,255,255,.88);font-size:14px;line-height:1.45}
+.serviceAlert .saRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.serviceAlert .saRow button{min-height:46px;padding:10px 16px;border-radius:13px;border:0;background:#fff;color:#7a1010;font-weight:950}
+.serviceAlert .saRow button.ghostSa{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+.serviceBadge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;font-weight:950;font-size:12.5px;background:var(--red);color:#fff;animation:servicePulse 1s ease-in-out 4}
+.sfxToggleBtn{white-space:nowrap}
+.ticketUtility{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:430px){.ticketUtility{grid-template-columns:1fr 1fr}.ticketUtility button:last-child{grid-column:1/-1}}
 </style></head><body>
 <div class="wrap">
 <div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
@@ -1171,7 +1185,7 @@ button.histItem>span{min-width:0}
   <div class="accessCard"><h3>🔑 Kitchen access</h3>
    <p>Private page for the kitchen tablet. Add it to the home screen.</p>
    <div class="accessMeta"><span>Kitchen <code>?staff=1</code></span><span>Cashier <code>?cashier=1</code></span><span>Owner <code>?owner=1</code></span></div>
-   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">🔊 Sound on</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">2km</span></b>
    <input type="range" id="gpsRadius" min="200" max="2000" step="100" value="2000" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
    <p style="color:var(--muted);font-size:13px;margin-top:6px">Default 2km. Weak GPS is flagged for waiter confirmation, not hard-blocked.</p></div>
@@ -1208,7 +1222,7 @@ button.histItem>span{min-width:0}
   <div class="accessCard"><h3>🔑 Cashier access</h3>
    <p>Private page for the cashier device. Add it to the home screen.</p>
    <div class="accessMeta"><span>Cashier <code>?cashier=1</code></span><span>Kitchen <code>?staff=1</code></span><span>Owner <code>?owner=1</code></span></div>
-   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
+   <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">🔊 Sound on</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
   <div class="secHead"><h2>🧾 Table bills</h2></div>
   <div id="thankYouQueue"></div>
   <div id="cashierArea"></div>
@@ -1242,6 +1256,7 @@ button.histItem>span{min-width:0}
 <button class="btn ghost pressable" onclick="closeSheet('gpsSheet')">Cancel</button>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="serviceAlert" id="serviceAlert" role="alert" aria-live="assertive"></div>
 
 <div class="modal" id="reviewSheet" onclick="if(event.target===this)closeSheet('reviewSheet')">
  <div class="sheet" style="text-align:center"><div class="grab"></div>
@@ -1348,16 +1363,16 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== final1 fresh-start (2026-12-23) =====
    Route parser only reads table/staff/cashier/owner, so extra params
-   (v=, fresh=) never break routing. Opening a ?v=final6 link ONCE on a
+   (v=, fresh=) never break routing. Opening a ?v=final7 link ONCE on a
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final6";
+const APP_VERSION="final7";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
  if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
-  /* final6 resume: preserve a queued/active order; only clear stale limits. */
+  /* final7 resume: preserve a queued/active order; only clear stale limits. */
   const rate=JSON.parse(localStorage.getItem("m24_rate")||"{}");
   Object.keys(rate).forEach(k=>{if(k.indexOf("order:")===0)delete rate[k]});
   localStorage.setItem("m24_rate",JSON.stringify(rate));
@@ -1375,6 +1390,125 @@ function debugStatusText(o){
   +(FRESH_START?" · fresh-start cleared queue+rate":"");
 }
 function paintDebug(){const d=document.getElementById("debugStatus");if(d&&params.get("debug")==="1")d.textContent="🔎 "+debugStatusText()}
+/* ===== SFX (final7): WebAudio-generated, no audio files =====
+   Browsers block sound until the user taps once, so the context is
+   created/resumed on the first pointer/key interaction anywhere.
+   Staff devices: tap anything once after opening kitchen/cashier
+   (the sign-in tap already counts) and alerts will ring. */
+let _sfxCtx=null,_ordersPrimed=false;
+function sfxMuted(){return !!store.get("m24_sfx_muted",false)}
+function paintSfxToggles(){document.querySelectorAll(".sfxToggleBtn").forEach(b=>b.textContent=sfxMuted()?"🔇 Sound off":"🔊 Sound on")}
+function toggleSfx(){const m=!sfxMuted();store.set("m24_sfx_muted",m);paintSfxToggles();
+ if(!m){unlockSfx();sfx("guest")}toast(m?"Sound off — alerts still show as banners":"Sound on")}
+function unlockSfx(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  if(!_sfxCtx)_sfxCtx=new AC();
+  if(_sfxCtx.state==="suspended")_sfxCtx.resume();
+  return _sfxCtx;
+ }catch(e){return null}
+}
+addEventListener("pointerdown",()=>unlockSfx(),{passive:true});
+addEventListener("keydown",()=>unlockSfx());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)unlockSfx()});
+const _SFX={
+ orderPlaced:{v:[50,40,80],n:[[659,0,.14,"sine",.18],[880,.1,.16,"sine",.2],[1174,.22,.26,"sine",.2]]},
+ newOrder:{v:[120,60,120,60,200],n:[[988,0,.18,"triangle",.3],[988,.22,.18,"triangle",.3],[1318,.44,.36,"triangle",.32]]},
+ guest:{v:[60],n:[[587,0,.13,"sine",.18],[880,.12,.2,"sine",.2]]},
+ preparing:{v:[40],n:[[523,0,.12,"sine",.13],[659,.11,.16,"sine",.14]]},
+ ready:{v:[80,50,80],n:[[784,0,.14,"sine",.22],[988,.13,.14,"sine",.24],[1174,.26,.3,"sine",.24]]},
+ served:{v:[80,50,120],n:[[880,0,.15,"sine",.22],[1174,.14,.15,"sine",.24],[1568,.29,.34,"sine",.22]]},
+ payment:{v:[50,40,90],n:[[1568,0,.09,"square",.07],[2093,.08,.1,"square",.07],[2637,.17,.28,"sine",.18]]},
+ pending:{v:[50,60,50],n:[[740,0,.13,"sine",.16],[740,.2,.16,"sine",.16]]},
+ waiter:{v:[200,80,200,80,300],n:[[1568,0,.5,"sine",.34],[2093,0,.5,"sine",.14],[1568,.45,.5,"sine",.34],[2093,.45,.5,"sine",.14],[1568,.9,.7,"sine",.36],[2093,.9,.7,"sine",.15]]},
+ bill:{v:[150,70,150,70,250],n:[[1046,0,.18,"triangle",.3],[1318,.2,.18,"triangle",.3],[1046,.4,.18,"triangle",.3],[1568,.6,.42,"triangle",.32]]},
+ error:{v:[120],n:[[220,0,.18,"sawtooth",.1],[185,.16,.24,"sawtooth",.1]]}
+};
+function sfx(name){
+ const spec=_SFX[name];if(!spec||sfxMuted())return false;
+ if(navigator.vibrate&&spec.v)try{navigator.vibrate(spec.v)}catch(e){}
+ const ctx=unlockSfx();if(!ctx)return false;
+ try{
+  const t0=ctx.currentTime+.01;
+  spec.n.forEach(([f,at,dur,type,vol])=>{
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type||"sine";o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,t0+at);
+   g.gain.exponentialRampToValueAtTime(vol||.18,t0+at+.025);
+   g.gain.exponentialRampToValueAtTime(.0001,t0+at+dur);
+   o.connect(g);g.connect(ctx.destination);
+   o.start(t0+at);o.stop(t0+at+dur+.05);
+  });
+  return true;
+ }catch(e){return false}
+}
+/* Service requests (call waiter / request bill) live in order notes so
+   they sync customer -> kitchen/cashier through normal polling. */
+function serviceActive(o,kind){
+ if(!o||o.paid||o.status==="cancelled")return false;
+ const at=kind==="waiter"?(o.waiterCalledAt||0):(o.billRequestedAt||0);
+ const ack=kind==="waiter"?(o.waiterAckAt||0):(o.billAckAt||0);
+ return at>0&&at>ack;
+}
+function paintServiceAlerts(){
+ const box=document.getElementById("serviceAlert");if(!box)return;
+ const staff=(typeof staffOK!=="undefined"&&staffOK);
+ if(!staff){box.className="serviceAlert";box.innerHTML="";return}
+ const reqs=[];
+ orders().forEach(o=>{["waiter","bill"].forEach(kind=>{
+  if(serviceActive(o,kind))reqs.push({o,kind,at:kind==="waiter"?o.waiterCalledAt:o.billRequestedAt})})});
+ reqs.sort((a,b)=>(a.kind===b.kind?b.at-a.at:a.kind==="waiter"?-1:1)); /* waiter outranks bill */
+ if(!reqs.length){box.className="serviceAlert";box.innerHTML="";return}
+ const top=reqs[0],o=top.o;
+ const title=top.kind==="waiter"?"🙋 WAITER CALLED — Table "+esc(o.table):"🧾 BILL REQUESTED — Table "+esc(o.table);
+ const more=reqs.length>1?" · +"+(reqs.length-1)+" more waiting":"";
+ box.innerHTML="<b>"+title+"</b><p>Order #"+o.no+(o.name?" · "+esc(o.name):"")+" · "+esc(FLOW_LABEL[o.status]||o.status)+more+"</p>"
+  +'<div class="saRow"><button class="pressable" onclick="ackService('+o.no+",'"+top.kind+'\')">✓ Got it — going</button>'
+  +'<button class="ghostSa pressable" onclick="go(\''+(top.kind==="waiter"?"staff":"cashier")+'\')">Open '+(top.kind==="waiter"?"kitchen":"cashier")+"</button></div>";
+ box.className="serviceAlert show";
+}
+function ackService(no,kind){
+ const all=orders(),o=all.find(x=>x.no===no);if(!o)return;
+ if(kind==="waiter")o.waiterAckAt=Date.now();else o.billAckAt=Date.now();
+ saveOrders(all);sfx("guest");
+ DB.updateStatus(no,o.status,{waiterCalledAt:o.waiterCalledAt||null,waiterAckAt:o.waiterAckAt||null,
+  billRequestedAt:o.billRequestedAt||null,billAckAt:o.billAckAt||null}).catch(()=>{});
+ _staffSig="";_cashierSig="";renderStaff(true);renderCashier();paintServiceAlerts();refreshTicket();
+ toast((kind==="waiter"?"Waiter call":"Bill request")+" acknowledged · Table "+o.table);
+}
+/* Remote-change alerts: compare previous local list with the freshly
+   polled/merged list. Own local actions already updated prev, so they
+   never double-ring; first poll only primes the baseline. */
+function detectOrderAlerts(prev,next){
+ if(typeof staffOK==="undefined"||!staffOK)return;
+ const key=o=>orderClientRef(o)||o.serverId||("no"+o.no);
+ const before=new Map((prev||[]).map(o=>[key(o),o]));
+ (next||[]).forEach(o=>{
+  const b=before.get(key(o));
+  if(!b){
+   if((o.status==="waiting"||o.status==="new")&&Date.now()-(o.ts||0)<10*60*1000){
+    sfx("newOrder");toast("New order #"+o.no+" · Table "+o.table+" → Kitchen");
+   }
+   return;
+  }
+  if((o.waiterCalledAt||0)>(b.waiterCalledAt||0)&&serviceActive(o,"waiter")){
+   sfx("waiter");toast("Waiter called · Table "+o.table+" · Order #"+o.no);
+  }else if((o.billRequestedAt||0)>(b.billRequestedAt||0)&&serviceActive(o,"bill")){
+   sfx("bill");toast("Bill requested · Table "+o.table+" · Order #"+o.no);
+  }else if(!b.paid&&o.paid){
+   sfx("payment");toast("Paid · Table "+o.table+" · "+rs(o.paidTotal||o.total));
+  }else if(b.status!==o.status){
+   if(o.status==="new"){sfx("guest");toast("Guest confirmed · Table "+o.table+" · Order #"+o.no)}
+   else if(o.status==="ready"){sfx("ready");toast("Ready to serve · Table "+o.table+" · Order #"+o.no)}
+   else if(o.status==="served"&&currentView!=="cashier"){sfx("served");toast("Served · Bill Table "+o.table+" → Cashier")}
+   else if(o.status==="preparing"&&currentView==="staff"){sfx("preparing")}
+  }else if((!b.payment||b.payment.state!=="pending")&&o.payment&&o.payment.state==="pending"&&currentView==="cashier"){
+   sfx("pending");toast("Online payment pending · Table "+o.table);
+  }
+ });
+ paintServiceAlerts();
+}
+
 /* ===== ORDER DEDUPE (kitchen showed every new order twice) =====
    Cause: a placed order lives locally with NO serverId; polling then
    merged remote rows + every local row without a serverId, so the same
@@ -1414,7 +1548,8 @@ function mergeTwoOrders(a,b){
  ["name","phone","address","landmark","note"].forEach(k=>{if(!out[k])out[k]=a[k]||b[k]||""});
  out.clientRef=orderClientRef(a)||orderClientRef(b)||out.clientRef||"";
  if(remote){out.serverId=remote.serverId;out.queued=false;delete out.queueError}
- if(local.waiterCalled)out.waiterCalled=true;
+ ["waiterCalledAt","waiterAckAt","billRequestedAt","billAckAt"].forEach(k=>{out[k]=Math.max(a[k]||0,b[k]||0)||null});
+ out.waiterCalled=!!(out.waiterCalledAt&&out.waiterCalledAt>(out.waiterAckAt||0));
  const rank=o=>_FLOW_RANK[o.status]!=null?_FLOW_RANK[o.status]:0;
  out.status=rank(a)>=rank(b)?a.status:b.status; /* never go backwards */
  out.paid=!!(a.paid||b.paid);
@@ -1481,7 +1616,7 @@ async function flushOrderQueue(){
    }
    q=q.slice(1);saveQueuedOrders(q);
    const all=orders().map(o=>o.no===order.no?Object.assign({},o,{queued:false}):o);saveOrders(all);
-   toast("✅ Order #"+order.no+" sent to Kitchen + Cashier");
+   sfx("orderPlaced");toast("✅ Order #"+order.no+" sent to Kitchen + Cashier");
    if(typeof renderStaff==="function")renderStaff(true);
    if(typeof refreshTicket==="function"){_ticketSig="";refreshTicket()}
   }
@@ -1614,7 +1749,7 @@ const DB={
   },
   clientRef(order){return orderClientRef(order)||("m24-"+order.ts+"-"+order.no+"-"+order.table)},
   metaNotes(order){return JSON.stringify({m24:1,table:order.table,note:order.note||"",client_ref:DB.clientRef(order),
-    paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,payment:order.payment||null,billReadyAt:order.billReadyAt||null,servedAt:order.servedAt||null,marketing:order.marketing||null,thankYou:order.thankYou||null,
+    paid:!!order.paid,payMethod:order.payMethod||"",paidTotal:order.paidTotal||null,payment:order.payment||null,billReadyAt:order.billReadyAt||null,servedAt:order.servedAt||null,waiterCalledAt:order.waiterCalledAt||null,waiterAckAt:order.waiterAckAt||null,billRequestedAt:order.billRequestedAt||null,billAckAt:order.billAckAt||null,marketing:order.marketing||null,thankYou:order.thankYou||null,
     type:order.type||"table",address:order.address||"",landmark:order.landmark||"",geo:order.geo||{verified:false,distanceM:null}})},
   parseNotes(txt){try{const m=JSON.parse(txt||"");return m&&m.m24?m:{note:txt||""}}catch(e){return{note:txt||""}}},
   /* Prices live in Supabase menu_items/deals (seed: supabase/prices-seed.sql).
@@ -1697,6 +1832,17 @@ const DB={
       body:JSON.stringify({p_restaurant_id:c.restaurantId,p_client_ref:ref})});
     return Array.isArray(data)?(data[0]||null):data;
   },
+  async serviceRequest(order,kind){
+    if(!DB.live)return{ok:true,mode:"local"};
+    const c=CONFIG.supabase,ref=orderClientRef(order);
+    if(!ref)throw new Error("Order reference missing");
+    const data=await DB.rest("rpc/m24_service_request",{method:"POST",
+      headers:{"Authorization":"Bearer "+c.anonKey},
+      body:JSON.stringify({p_restaurant_id:c.restaurantId,p_client_ref:ref,p_kind:kind})});
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row||row.ok!==true)throw new Error("Staff alert was not accepted");
+    return row;
+  },
   async fetchOrders(){
     if(!DB.live)return orders();
     await DB.refreshSession().catch(()=>null);
@@ -1705,7 +1851,7 @@ const DB={
     return (rows||[]).map(r=>{const m=DB.parseNotes(r.notes);
       return{no:parseInt(((m.client_ref||"").split("-")[2]))||0,serverId:r.id,clientRef:m.client_ref||"",
       table:m.table!=null?String(m.table):"—",name:r.customer_name||"",phone:r.customer_phone||"",
-      note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,payment:m.payment||null,billReadyAt:m.billReadyAt||null,servedAt:m.servedAt||null,marketing:m.marketing||null,thankYou:m.thankYou||null,
+      note:m.note||"",paid:!!m.paid,payMethod:m.payMethod||"",paidTotal:m.paidTotal||null,payment:m.payment||null,billReadyAt:m.billReadyAt||null,servedAt:m.servedAt||null,waiterCalledAt:m.waiterCalledAt||null,waiterAckAt:m.waiterAckAt||null,billRequestedAt:m.billRequestedAt||null,billAckAt:m.billAckAt||null,marketing:m.marketing||null,thankYou:m.thankYou||null,
       type:m.type||"table",address:m.address||"",landmark:m.landmark||"",items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:i.name,q:i.qty||i.q||1,price:i.price,variant:i.variant,brand:i.brand,note:i.note})),
       total:r.total,status:r.status,geo:m.geo||{verified:false,distanceM:null},
       ts:new Date(r.created_at).getTime(),time:new Date(r.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}});
@@ -1716,12 +1862,16 @@ const DB={
     const tick=async()=>{ if(stopped)return;
       if(document.hidden){setTimeout(tick,10000);return}
       try{ const remote=await DB.fetchOrders();fails=0;delay=DB.authed?2500:15000;
-        const sig=JSON.stringify(remote.map(o=>[o.serverId,o.clientRef,o.status,o.paid,o.total,o.payment,o.billReadyAt]));
+        const sig=JSON.stringify(remote.map(o=>[o.serverId,o.clientRef,o.status,o.paid,o.total,o.payment,o.billReadyAt,o.waiterCalledAt,o.waiterAckAt,o.billRequestedAt,o.billAckAt]));
         if(sig!==lastSig){ lastSig=sig;
           /* Dedupe by serverId/clientRef: local copy of a just-placed
              order must merge INTO its remote row, not render beside it. */
-          const merged=mergeOrders(remote,orders());
-          saveOrders(merged); cb(merged);
+          const prevOrders=orders();
+          const merged=mergeOrders(remote,prevOrders);
+          saveOrders(merged);
+          if(_ordersPrimed&&typeof detectOrderAlerts==="function")detectOrderAlerts(prevOrders,merged);
+          _ordersPrimed=true;
+          cb(merged);
         }
       }catch(e){ if((e.status===401||e.status===403)&&DB.session()){DB.signOut();
           if(typeof paintAuthState==="function")paintAuthState();
@@ -2284,7 +2434,7 @@ function notifyOrderStatus(o,prev){
    "Order status: "+(FLOW_LABEL[o.status]||o.status);
  if(!["staff","cashier","owner"].includes(currentView)){
   toast(body);
-  if(navigator.vibrate)navigator.vibrate([60,40,60]);
+   sfx(o.status==="ready"?"ready":o.status==="served"?"served":o.status==="new"?"guest":"preparing");
  }
  if(!("Notification" in window)||Notification.permission!=="granted")return;
  const url=location.pathname+"?table="+encodeURIComponent(o.type==="delivery"?(TABLE||"1"):o.table)+"&v="+APP_VERSION+"#ticket";
@@ -2313,6 +2463,10 @@ function applyRemoteOrderStatus(o,data){
  if(data.payment!=null)next.payment=data.payment;
  if(data.bill_ready_at!=null)next.billReadyAt=data.bill_ready_at;
  if(data.served_at!=null)next.servedAt=data.served_at;
+  if(data.waiter_called_at!=null)next.waiterCalledAt=data.waiter_called_at;
+  if(data.waiter_ack_at!=null)next.waiterAckAt=data.waiter_ack_at;
+  if(data.bill_requested_at!=null)next.billRequestedAt=data.bill_requested_at;
+  if(data.bill_ack_at!=null)next.billAckAt=data.bill_ack_at;
  next.queued=false;delete next.queueError;
  all[i]=next;saveOrders(all);
  return JSON.stringify([cur.status,cur.paid,cur.total])!==JSON.stringify([next.status,next.paid,next.total]);
@@ -2577,7 +2731,8 @@ async function doPlaceOrderConfirmed(geo,opts){
  closeSheet("cartSheet");_ticketSig="";renderActiveOrderBanner();go("ticket");pollActiveOrderStatus(true);
  renderStaff(true);renderCart();
  const before=stamps();const after=Math.min(8,before+1);store.set("m24_stamps",after);renderStamps(after-1);
- toast(queuedOffline?("📴 Offline — order #"+no+" saved on this phone, will send to kitchen when internet returns")
+ sfx(queuedOffline?"pending":"orderPlaced");
+  toast(queuedOffline?("📴 Offline — order #"+no+" saved on this phone, will send to kitchen when internet returns")
        :isDelivery?("Delivery order #"+no+" saved — opening WhatsApp for confirmation")
                  :("Order #"+no+" → Kitchen + Cashier"+(after>before?" · Stamp "+after+"/8":"")));
  if(isDelivery){
@@ -2603,16 +2758,17 @@ function ticketHTML(o){
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
    <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} away · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} — waiter confirms</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
-   ${trackerHTML(o)}
+   ${serviceActive(o,"waiter")||serviceActive(o,"bill")?`<div class="routeBadges">${serviceActive(o,"waiter")?`<span>🙋 Waiter called — staff alerted</span>`:""}${serviceActive(o,"bill")?`<span>🧾 Bill requested — cashier alerted</span>`:""}</div>`:""}
+    ${trackerHTML(o)}
    <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
    <p class="ticketResumeNote">Close the screen anytime — reopen the same table QR/link and tap Track food to see this status again.</p>
-   <div class="ticketUtility"><button class="pressable" onclick="enableOrderNotifications()">${notificationLabel()}</button><button class="pressable" onclick="installM24App()">${installLabel()}</button></div>
-   <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">🙋 Call waiter</button>`}<button class="pressable" onclick="requestBill(${o.no})">🧾 Request bill</button></div></div>`;
+   <div class="ticketUtility"><button class="pressable" onclick="enableOrderNotifications()">${notificationLabel()}</button><button class="pressable" onclick="installM24App()">${installLabel()}</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">${sfxMuted()?"🔇 Sound off":"🔊 Sound on"}</button></div>
+   <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">${serviceActive(o,"waiter")?"🙋 Waiter called ✓":"🙋 Call waiter"}</button>`}<button class="pressable" onclick="requestBill(${o.no})">${serviceActive(o,"bill")?"🧾 Bill requested ✓":"🧾 Request bill"}</button></div></div>`;
 }
 let _ticketSig="";
 function refreshTicket(){
  const o=activeCustomerOrder(true);
- const sig=o?JSON.stringify([o.no,orderClientRef(o),o.status,o.paid,o.payMethod,o.payment,o.billReadyAt,o.total,o.items,o.queued,o.queueError,o.serverId,
+ const sig=o?JSON.stringify([o.no,orderClientRef(o),o.status,o.paid,o.payMethod,o.payment,o.billReadyAt,o.waiterCalledAt,o.waiterAckAt,o.billRequestedAt,o.billAckAt,sfxMuted(),o.total,o.items,o.queued,o.queueError,o.serverId,
   "Notification" in window?Notification.permission:"none",isStandaloneApp(),!!_deferredInstallPrompt]):"none";
  if(sig===_ticketSig)return;_ticketSig=sig;
  $("ticketBox").innerHTML=o?ticketHTML(o):`<div class="empty">No order yet.<br>Place one from the menu 🍕</div>`;
@@ -2622,6 +2778,7 @@ setInterval(()=>{if(document.hidden)return;
  else if(currentView==="staff"&&staffOK)renderStaff();
  else if(currentView==="cashier"&&staffOK)renderCashier()},4000);
 addEventListener("storage",e=>{if(e.key!=="m24_orders")return; /* other tab changed orders: repaint visible view only */
+ paintServiceAlerts();
  if(currentView==="ticket")refreshTicket();
  else if(currentView==="staff"&&staffOK)renderStaff();
  else if(currentView==="cashier"&&staffOK)renderCashier();
@@ -2635,8 +2792,38 @@ function orderWhatsApp(){
 }
 
 function upsellAdd(name,btn){if(name==="Cold Drink"){closeSheet('cartSheet');openDetail('Cold Drink');return}addItem(name,btn)}
-function callWaiter(no){toast("Waiter called for order #"+no+" 🙋");const o=orders().find(x=>x.no===no);if(o){o.waiterCalled=true;saveOrders(orders().map(x=>x.no===no?o:x))}}
-function requestBill(no){go('profile');toast("Bill ready in your profile — pay at counter 🧾")}
+async function serviceRequest(no,kind){
+ unlockSfx();
+ const all=orders(),o=all.find(x=>x.no===no);
+ if(!o){toast("Order not found on this phone");return}
+ if(o.paid){toast("Already paid — thank you!");return}
+ const atKey=kind==="waiter"?"waiterCalledAt":"billRequestedAt";
+ const ackKey=kind==="waiter"?"waiterAckAt":"billAckAt";
+ if(serviceActive(o,kind)&&Date.now()-(o[atKey]||0)<30000){
+  sfx(kind==="waiter"?"waiter":"bill");
+  toast(kind==="waiter"?"Waiter already called — staff alert is ringing":"Bill already requested — cashier alert is ringing");
+  return;
+ }
+ const prevAt=o[atKey]||null,prevAck=o[ackKey]||null;
+ o[atKey]=Date.now();o[ackKey]=null;if(kind==="waiter")o.waiterCalled=true;
+ saveOrders(all);_ticketSig="";refreshTicket();paintServiceAlerts();
+ sfx(kind==="waiter"?"waiter":"bill");
+ if(o.queued||!navigator.onLine){
+  toastError("No internet — staff could not be alerted. Please wave to the waiter or call "+CALL_NUMBER);
+  return;
+ }
+ try{
+  await DB.serviceRequest(o,kind);
+  toast(kind==="waiter"?"Waiter called — kitchen + cashier alerted with sound":"Bill requested — cashier alerted with sound");
+ }catch(e){
+  const cur=orders(),x=cur.find(y=>y.no===no);
+  if(x){x[atKey]=prevAt;x[ackKey]=prevAck;saveOrders(cur)}
+  _ticketSig="";refreshTicket();paintServiceAlerts();sfx("error");
+  toastError("Could not alert staff ("+String(e.message||e)+") — please wave to the waiter or call "+CALL_NUMBER);
+ }
+}
+function callWaiter(no){return serviceRequest(no,"waiter")}
+function requestBill(no){return serviceRequest(no,"bill")}
 function exportOwnerCSV(){
  const rows=[["order","table","customer","items","total","status","paid","time"]];
  (typeof ownerOrders==="function"?ownerOrders():orders()).forEach(o=>rows.push([o.no,o.table,o.name||"",o.items.map(i=>i.name+" x"+i.q).join("; "),o.total,o.status,o.paid?"yes":"no",o.time||""]));
@@ -2724,13 +2911,14 @@ function orderCard(o,btnHTML){
   <div style="margin:10px 0">${o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q}</span></div>`).join("")}</div>
   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${esc(o.note)}</p>`:""}
   <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>
+  ${serviceActive(o,"waiter")||serviceActive(o,"bill")?`<div class="routeBadges">${serviceActive(o,"waiter")?`<span class="serviceBadge">🙋 WAITER CALLED</span><button class="pressable" onclick="ackService(${o.no},'waiter')">✓ Got it</button>`:""}${serviceActive(o,"bill")?`<span class="serviceBadge">🧾 BILL REQUESTED</span><button class="pressable" onclick="ackService(${o.no},'bill')">✓ Got it</button>`:""}</div>`:""}
   <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} · unverified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
 }
 let _staffSig="";
 function renderStaff(force){
  if(!staffOK)return;
  const all=orders();
- const sig=JSON.stringify(all.map(o=>[o.serverId,o.clientRef,o.no,o.table,o.type,o.address,o.phone,o.name,o.status,o.paid,o.total,o.time,o.note,o.items,o.geo,o.payment,o.billReadyAt]));
+ const sig=JSON.stringify(all.map(o=>[o.serverId,o.clientRef,o.no,o.table,o.type,o.address,o.phone,o.name,o.status,o.paid,o.total,o.time,o.note,o.items,o.geo,o.payment,o.billReadyAt,o.waiterCalledAt,o.waiterAckAt,o.billRequestedAt,o.billAckAt]));
  if(!force&&sig===_staffSig)return;_staffSig=sig;
  const waiting=all.filter(o=>o.status==="waiting");
  $("waitCnt").textContent=waiting.length;
@@ -2745,6 +2933,7 @@ function renderStaff(force){
   return `<div class="kcol"><h3>${label} <span class="cnt">${list.length}</span></h3>`+
    (list.length?list.map(o=>orderCard(o,`<button class="btn ${st==="ready"?"gold":"green"} pressable" onclick="setStatus(${o.no},'${next}',this)">${btn}</button>`)).join("")
                :`<div class="emptyCol">Nothing here yet</div>`)+"</div>"}).join("");
+ paintServiceAlerts();
 }
 const payDraft={};
 let _cashierPrimed=false;const _cashierSeenReady=new Set(),_cashierFlash=new Set();
@@ -2756,19 +2945,9 @@ function billReadyInfo(list){
  return{served:served.length,allServed:list.length>0&&served.length===list.length,ready:served.length>0,readyAt:readyAt||null};
 }
 function paymentOf(list){return (list.find(o=>o.payment&&o.payment.state==="pending")||list[0]||{}).payment||{state:"unpaid"}}
-function cashierBell(){
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  cashierBell.ctx=cashierBell.ctx||new AC();const ctx=cashierBell.ctx;if(ctx.state==="suspended")ctx.resume();
-  [880,1174].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;
-   g.gain.setValueAtTime(.0001,ctx.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.16,ctx.currentTime+i*.18+.03);
-   g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.18+.34);o.connect(g);g.connect(ctx.destination);
-   o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.36)});
- }catch(e){}
- if(navigator.vibrate)navigator.vibrate([80,50,80]);
-}
+function cashierBell(){sfx("bill")} /* thank-you queue bell */
 function alertBillReady(t,total){
- _cashierFlash.add(billKey(t));cashierBell();
+ _cashierFlash.add(billKey(t));sfx("served");
  toast("Bill ready · Table "+t+" · "+rs(total)+" → Cashier");
  setTimeout(()=>{const el=document.querySelector('[data-bill-table="'+CSS.escape(String(t))+'"]');
   if(el){el.classList.add("billFlash");
@@ -3000,7 +3179,7 @@ function renderCashier(force){
  _cashierPrimed=true;
  const sig=JSON.stringify(tables.map(t=>[t,store.get("m24_tax_"+t,false),store.get("m24_svc_"+t,false),
    store.get("m24_pay_"+t,"Cash"),!!(payDraft[t]&&payDraft[t].declined),
-   byTable[t].map(o=>[o.no,o.table,o.name,o.phone,o.time,o.status,o.total,o.paid,o.payment,o.billReadyAt,o.servedAt,o.items,o.marketing])]));
+   byTable[t].map(o=>[o.no,o.table,o.name,o.phone,o.time,o.status,o.total,o.paid,o.payment,o.billReadyAt,o.servedAt,o.waiterCalledAt,o.waiterAckAt,o.billRequestedAt,o.billAckAt,o.items,o.marketing])]));
  if(!force&&sig===_cashierSig)return; /* polling with no change must not rebuild bills/inputs */
  const ae=document.activeElement;
  if(!force&&ae&&$("cashierArea").contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){
@@ -3045,6 +3224,7 @@ function renderCashier(force){
   return `<div class="billCard ${info.ready?"billReady":""} ${_cashierFlash.has(billKey(t))?"billFlash":""}" data-bill-table="${esc(t)}">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:22px">${String(t).startsWith("Delivery")?"🛵 "+esc(t):"Table "+esc(t)}</b><span>${list.length} order(s)</span></div>
    <div style="margin-top:9px">${state}</div>
+   ${list.filter(o=>serviceActive(o,"waiter")||serviceActive(o,"bill")).map(o=>`<div class="routeBadges" style="margin-top:9px">${serviceActive(o,"waiter")?`<span class="serviceBadge">🙋 WAITER CALLED · #${o.no}</span><button class="pressable" onclick="ackService(${o.no},'waiter')">✓ Got it</button>`:""}${serviceActive(o,"bill")?`<span class="serviceBadge">🧾 BILL REQUESTED · #${o.no}</span><button class="pressable" onclick="ackService(${o.no},'bill')">✓ Got it</button>`:""}</div>`).join("")}
    ${list.map(o=>`<p style="font-weight:900;margin-top:12px">Order #${o.no} · ${esc(o.time)}${o.name?" · "+esc(o.name):""} · ${FLOW_LABEL[o.status]}</p>`+
      o.items.map(i=>`<div class="tline"><span>${esc(i.name)} × ${i.q}</span><span>${rs(i.price*i.q)}</span></div>`).join("")).join("")}
    <div class="tline" style="margin-top:10px"><span>Subtotal</span><span>${rs(b.sub)}</span></div>
@@ -3058,6 +3238,7 @@ function renderCashier(force){
     <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="printBill('${esc(t)}')">🖨️ Print bill</button>
    </div></div>`}).join("")
   :`<div class="empty" style="padding:26px">No unpaid table bills. When kitchen marks food served, the bill appears here instantly with a sound.</div>`;
+ paintServiceAlerts();
 }
 function billCalc(t){const list=tableOrders(t);const sub=list.reduce((a,o)=>a+o.total,0);
  const tax=store.get("m24_tax_"+t,false)?Math.round(sub*.05):0,svc=store.get("m24_svc_"+t,false)?Math.round(sub*.05):0;
@@ -3083,7 +3264,8 @@ function finalizePayment(t,method,details,btn){
    if(ty)saveOrders(orders());
    syncPaymentOrders(orders().filter(o=>paidList.some(x=>x.no===o.no)),{paid:true,payMethod:method,paidTotal:b.total});
   delete payDraft[t];_cashierSeenReady.delete(billKey(t));_staffSig="";renderStaff(true);renderCashier();refreshTicket();
-  toast("Table "+t+" paid "+rs(b.total)+" · "+method+" ✓")};
+  sfx("payment");paintServiceAlerts();
+   toast("Table "+t+" paid "+rs(b.total)+" · "+method+" ✓")};
  if(btn&&!reduced){btn.dataset.busy="1";btnProgress(btn,"Recording payment…");
   setTimeout(()=>{btnSuccess(btn,"Paid · table cleared");setTimeout(finish,520)},560)}
  else finish();
@@ -3122,7 +3304,7 @@ function sendOnlineRequest(t,btn){
  const made=makeOnlinePending(t);if(!made)return;
  const phone=(made.contact&&made.contact.wa)||customerWhatsApp(made.b.list),text=encodeURIComponent(onlineRequestText(t,made.b,made.pay));
  open(phone?"https://wa.me/"+phone+"?text="+text:"https://wa.me/?text="+text,"_blank");
- toast("Online request pending · Table "+t+" · "+rs(made.b.total));
+ sfx("pending");toast("Online request pending · Table "+t+" · "+rs(made.b.total));
 }
 async function copyOnlineRequest(t){
  const made=makeOnlinePending(t);if(!made)return;
@@ -3158,13 +3340,15 @@ function setStatus(no,status,btn){
    if(!o.payment||o.payment.state!=="pending")o.payment={state:"unpaid"}}
   saveOrders(all);
   DB.updateStatus(no,status,{paid:!!o.paid,payMethod:o.payMethod||"",paidTotal:o.paidTotal||null,type:o.type||"table",address:o.address||"",landmark:o.landmark||"",phone:o.phone||"",name:o.name||"",
-     payment:o.payment||null,billReadyAt:o.billReadyAt||null,servedAt:o.servedAt||null}).catch(()=>{});
+     payment:o.payment||null,billReadyAt:o.billReadyAt||null,servedAt:o.servedAt||null,
+     waiterCalledAt:o.waiterCalledAt||null,waiterAckAt:o.waiterAckAt||null,billRequestedAt:o.billRequestedAt||null,billAckAt:o.billAckAt||null}).catch(()=>{});
   renderStaff(true);if(staffOK)renderCashier();refreshTicket();
   if(status==="served"&&!o.paid){
     const b=billCalc(o.table);alertBillReady(o.table,b.total);
     toast("Served · Bill Table "+o.table+" "+rs(b.total)+" sent to Cashier");
-  }else toast({new:"Order #"+no+" sent to kitchen 👨‍🍳",preparing:"Order #"+no+" preparing 🔥",
-         ready:"Order #"+no+" ready ✅",served:"Order #"+no+" served 🎉"}[status]||"Updated")};
+  }else{sfx(status==="new"?"guest":status==="preparing"?"preparing":status==="ready"?"ready":"served");
+    toast({new:"Order #"+no+" sent to kitchen 👨‍🍳",preparing:"Order #"+no+" preparing 🔥",
+         ready:"Order #"+no+" ready ✅",served:"Order #"+no+" served 🎉"}[status]||"Updated")}};
  if(btn&&!reduced){btn.dataset.busy="1";
   btnProgress(btn,status==="new"?"Confirming guest…":"Updating…");
   setTimeout(()=>{btnSuccess(btn,status==="new"?"Guest confirmed":"Done");setTimeout(finish,480)},540)}
@@ -3830,7 +4014,7 @@ const _su=$("staffUrl"),_ou=$("ownerUrl");
 if(_su)_su.textContent="?staff=1";
 if(_ou)_ou.textContent="?owner=1";
 
-paintAuthState();paintDebug();if(FRESH_START)setTimeout(()=>toast("Fresh link ✓ order limit cleared on this phone"),600);autoUnlockFromSession();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();renderActiveOrderBanner();pollActiveOrderStatus(true);
+paintAuthState();paintDebug();paintSfxToggles();paintServiceAlerts();if(FRESH_START)setTimeout(()=>toast("Fresh link ✓ order limit cleared on this phone"),600);autoUnlockFromSession();syncGpsRadiusUI();renderPopular();renderStamps();updateCartBar();renderProfile();refreshPrices();renderActiveOrderBanner();pollActiveOrderStatus(true);
 setTimeout(()=>document.body.classList.add("settled"),1200); /* entrance animations play once, never replay on click/nav */
 checkThankYouQueue();
 if(store.get("m24_settings",{offers:false}).offers)startNearbyWatch(false);
