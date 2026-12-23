@@ -1510,7 +1510,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final11";
+const APP_VERSION="final12";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -1869,12 +1869,12 @@ const DB={
     localStorage.setItem("m24_auth",JSON.stringify(sess));return sess;
   },
   signOut(){localStorage.removeItem("m24_auth")},
-  async rest(path,opts){
+  async rest(path,opts,timeoutMs){
     const c=CONFIG.supabase;
     /* Timeout: a hung fetch must never freeze checkout forever (was: location
        confirmed, then nothing — no order, no toast). */
     const ctl=("AbortController" in window)?new AbortController():null;
-    const timer=ctl?setTimeout(()=>ctl.abort(),10000):null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),timeoutMs||10000):null;
     let r;
     /* BUG FIX 2026-12-23: Object.assign({headers:merged},opts) let
        opts.headers ({Prefer:...}) REPLACE apikey/Authorization, so every
@@ -1900,10 +1900,15 @@ const DB={
   async fetchPrices(){
     if(!DB.live)return null;
     const c=CONFIG.supabase;
-    const [items,deals]=await Promise.all([
-      DB.rest("menu_items?restaurant_id=eq."+c.restaurantId+"&select=id,name,price,variants,item_key,is_available"),
-      DB.rest("deals?restaurant_id=eq."+c.restaurantId+"&select=id,title,price,variants,item_key,is_active")]);
-    return {items:items||[],deals:deals||[]};
+    /* final12: one slow table must not kill all prices (menu_items timed
+       out live while deals answered -> editor had no search/rows). */
+    const rs=await Promise.allSettled([
+      DB.rest("menu_items?restaurant_id=eq."+c.restaurantId+"&select=id,name,price,variants,item_key,is_available",null,25000),
+      DB.rest("deals?restaurant_id=eq."+c.restaurantId+"&select=id,title,price,variants,item_key,is_active",null,25000)]);
+    if(rs.every(r=>r.status==="rejected"))throw rs[0].reason;
+    return {items:rs[0].status==="fulfilled"?(rs[0].value||[]):[],
+            deals:rs[1].status==="fulfilled"?(rs[1].value||[]):[],
+            partial:rs.some(r=>r.status==="rejected")};
   },
   async updatePrice(table,id,patch){
     /* RLS: only owner@m24.local authenticated may update prices.
@@ -2294,7 +2299,7 @@ function applyDbPrices(data){
     try{localStorage.setItem("m24_prices_cache",JSON.stringify({ts:Date.now(),data}))}catch(e){}}
   return n; /* 0 = DB prices already on screen: caller must not re-render (was flickering menu/photos) */
 }
-let _pricesAt=0;
+let _pricesAt=0,_priceLoadErr="";
 async function refreshPrices(force){
   if(!force&&Date.now()-_pricesAt<20000)return; /* API throttle: max 1 price fetch / 20s */
   _pricesAt=Date.now();
@@ -2303,10 +2308,11 @@ async function refreshPrices(force){
   const paint=()=>{renderPopular();if(menuRendered)renderMenu();renderCart();updateCartBar();
     if(typeof renderPriceEditor==="function"&&ownerOK)renderPriceEditor()};
   try{const cache=JSON.parse(localStorage.getItem("m24_prices_cache")||"null");
-      if(cache&&cache.data&&applyDbPrices(cache.data))paint()}catch(e){}
+      if(cache&&cache.data){applyDbPrices(cache.data);paint()}}catch(e){}
   try{const fresh=await DB.fetchPrices();
-      if(fresh&&applyDbPrices(fresh))paint();
-  }catch(e){/* offline / seed not run yet: keep fallback prices */}
+      if(fresh){applyDbPrices(fresh);_priceLoadErr=fresh.partial?"Some prices could not load — tap Retry":"";paint()}
+  }catch(e){_priceLoadErr="Database prices could not load (slow internet?) — search still works, tap Retry";
+    if(ownerOK&&typeof renderPriceEditor==="function"){_priceEdSig="";renderPriceEditor()}}
 }
 const sizeSel={};
 const selSize=it=>sizeSel[it[0]]||(it[5]?it[5][Math.min(1,it[5].length-1)][0]:null);
@@ -3817,7 +3823,8 @@ function unlockOwner(){
  else{toast(RATE.fail("pin:owner","owner PIN"));
   const el=$("ownerPin");el.animate&&el.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:320})}
 }
-let _priceEdSig="",_priceSearch="";
+let _priceEdSig="",_priceSearch="";const _priceDrafts={};
+function priceDraft(k,v){_priceDrafts[k]=v}
 function priceOwnerLogin(btn){
  const em=$("priceOwnerEmail"),pw=$("priceOwnerPass");
  if(em)$("ownerEmail").value=em.value.trim()||"owner@m24.local";
@@ -3833,17 +3840,19 @@ function priceOwnerLogin(btn){
  }).catch(()=>{if(btn)btnRestore(btn)});
 }
 function filterPriceRows(q){
- _priceSearch=(q||"").trim().toLowerCase();
+ _priceSearch=(q||"").trim().toLowerCase();let shown=0;
  document.querySelectorAll("#priceEditor .priceEditRow").forEach(r=>{
-  r.style.display=!_priceSearch||(r.dataset.priceName||"").includes(_priceSearch)?"":"none"});
+  const hit=!_priceSearch||(r.dataset.priceName||"").includes(_priceSearch);
+  r.style.display=hit?"":"none";if(hit)shown++});
  document.querySelectorAll("#priceEditor .priceCatHead").forEach(h=>{
   let el=h.nextElementSibling,any=false;
   while(el&&el.classList.contains("priceEditRow")){if(el.style.display!=="none")any=true;el=el.nextElementSibling}
   h.style.display=any?"":"none"});
+ const c=$("priceSearchCount");if(c)c.textContent=_priceSearch?(shown?shown+" item(s) found":"No item found — check spelling"):"";
 }
 function renderPriceEditor(){
  const box=$("priceEditor");if(!box)return;
- const sess=DB.session();const isOwner=!!(sess&&sess.access_token&&(sess.email||"").toLowerCase()==="owner@m24.local");
+ const sess=DB.session();const isOwner=!!(sess&&sess.access_token&&(!sess.expires_at||sess.expires_at>Date.now())&&(sess.email||"").toLowerCase()==="owner@m24.local");
  const sig=JSON.stringify([pricesFromDb,isOwner,PRICE_ROWS,MENU.map(c=>c.items.map(it=>[it[0],it[2],it[5]||null]))]);
  if(sig===_priceEdSig&&box.children.length)return;
  const ae=document.activeElement;
@@ -3854,24 +3863,29 @@ function renderPriceEditor(){
   +'<div class="plGrid"><label>Owner email<input id="priceOwnerEmail" type="email" autocomplete="username" value="owner@m24.local"></label>'
   +'<label>Password<input id="priceOwnerPass" type="password" autocomplete="current-password" placeholder="Owner password" onkeydown="if(event.key===\'Enter\')priceOwnerLogin()"></label>'
   +'<button class="btn gold pressable" onclick="priceOwnerLogin(this)">Sign in to edit</button></div></div>';
- if(!pricesFromDb){
-  box.innerHTML=loginBox+'<p class="sub2">Loading database prices… if this stays, check internet and tap retry.</p>'
-   +'<button class="btn gold pressable" onclick="_priceEdSig=\'\';refreshPrices(true);renderPriceEditor()">Retry loading prices</button>';
-  refreshPrices();return}
- box.innerHTML=loginBox
-  +'<div class="priceSearch">'+'<svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>'+'<input type="search" placeholder="Search item to edit price…" value="'+esc(_priceSearch)+'" oninput="filterPriceRows(this.value)" aria-label="Search menu item"></div>'
+ /* final12: search + rows ALWAYS render (built-in prices first), even
+    while DB prices load/fail — before, a slow fetch = no search at all. */
+ const loadBanner=pricesFromDb&&!_priceLoadErr?"":'<div class="priceLogin"><b>'+(_priceLoadErr?esc(_priceLoadErr):"Loading database prices…")+'</b>'
+  +'<p class="sub2" style="margin:6px 0 10px">Search works now. Save unlocks when database rows load and owner is signed in.</p>'
+  +'<button class="btn gold pressable" onclick="_priceEdSig=\'\';refreshPrices(true)">Retry loading prices</button></div>';
+ if(!pricesFromDb)refreshPrices();
+ box.innerHTML=loginBox+loadBanner
+  +'<div class="priceSearch">'+'<svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>'+'<input type="search" placeholder="Search item to edit price…" value="'+esc(_priceSearch)+'" oninput="filterPriceRows(this.value)" aria-label="Search menu item"></div><p class="sub2" id="priceSearchCount" style="margin:8px 2px 0"></p>'
   +MENU.map(c=>'<h4 class="priceCatHead" style="margin:16px 0 8px">'+esc(c.title)+'</h4>'+c.items.map(it=>{
    const row=PRICE_ROWS[it[0]];
-   const vars=(it[5]||[]).map((v,vi)=>'<label class="priceVar">'+esc(v[0])+' <input type="number" min="0" step="1" value="'+v[1]+'" data-price-var="'+esc(it[0])+'" data-vi="'+vi+'" '+(isOwner&&row?"":"disabled")+'></label>').join("");
+   const vars=(it[5]||[]).map((v,vi)=>{const dk=it[0]+"|"+vi;return '<label class="priceVar">'+esc(v[0])+' <input type="number" min="0" step="1" inputmode="numeric" value="'+esc(_priceDrafts[dk]!=null?_priceDrafts[dk]:v[1])+'" data-price-var="'+esc(it[0])+'" data-vi="'+vi+'" oninput="priceDraft(\''+esc(dk).replace(/'/g,"\\'")+'\',this.value)" '+(isOwner&&row?"":"disabled")+'></label>'}).join("");
    return '<div class="priceEditRow" data-price-name="'+esc(it[0].toLowerCase())+'"><span class="priceName">'+esc(it[0])+(row?"":" <small>(not in DB)</small>")+'</span>'
-    +'<span class="priceVars">'+(it[5]?vars:'<label class="priceVar">Rs <input type="number" min="0" step="1" value="'+it[2]+'" data-price-base="'+esc(it[0])+'" '+(isOwner&&row?"":"disabled")+'></label>')+'</span>'
-    +(row?'<button class="pressable priceSave" '+(isOwner?"":"disabled")+' onclick="savePrice(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Save</button>':"")+'</div>'}).join("")).join("");
+    +'<span class="priceVars">'+(it[5]?vars:'<label class="priceVar">Rs <input type="number" min="0" step="1" inputmode="numeric" value="'+esc(_priceDrafts[it[0]+"|base"]!=null?_priceDrafts[it[0]+"|base"]:it[2])+'" data-price-base="'+esc(it[0])+'" oninput="priceDraft(\''+esc(it[0]).replace(/'/g,"\\'")+'|base\',this.value)" '+(isOwner&&row?"":"disabled")+'></label>')+'</span>'
+    +(row?'<button class="pressable priceSave" '+(isOwner?"":"disabled title=\"Sign in as owner to save\"")+' onclick="savePrice(\''+esc(it[0]).replace(/'/g,"\\'")+'\',this)">Save</button>':"")+'</div>'}).join("")).join("");
  if(_priceSearch)filterPriceRows(_priceSearch);
 }
 async function savePrice(name,btn){
+ if(btn)btnProgress(btn,"Saving…");
+ await DB.refreshSession().catch(()=>null);
  const sess=DB.session();
- if(!sess||(sess.email||"").toLowerCase()!=="owner@m24.local"){
-  toastError("Sign in as owner@m24.local above to save prices");_priceEdSig="";renderPriceEditor();return}
+ if(!sess||!sess.access_token||(sess.expires_at&&sess.expires_at<=Date.now())||(sess.email||"").toLowerCase()!=="owner@m24.local"){
+  if(btn)btnRestore(btn);
+  toastError("Owner session expired / not signed in — sign in as owner@m24.local above, your typed price is kept");_priceEdSig="";renderPriceEditor();return}
  const row=PRICE_ROWS[name];if(!row){toast("Item not in database yet");return}
  const it=MENU.flatMap(c=>c.items).find(x=>x[0]===name);if(!it)return;
  const patch={};
@@ -3880,12 +3894,15 @@ async function savePrice(name,btn){
    patch.variants=vars;patch.price=vars[Math.min(1,vars.length-1)].price}
  else{const inp=document.querySelector('[data-price-base="'+CSS.escape(name)+'"]');
    patch.price=Math.max(0,Math.round(+inp.value||0))}
- try{if(btn)btnProgress(btn,"Saving…");
+ const allPrices=patch.variants?patch.variants.map(v=>v.price):[patch.price];
+ if(allPrices.some(v=>!isFinite(v)||v<=0)){if(btn)btnRestore(btn);toastError("Enter a price above Rs 0");return}
+ try{
   await DB.updatePrice(row.table,row.id,patch);
+  Object.keys(_priceDrafts).forEach(k=>{if(k.startsWith(name+"|"))delete _priceDrafts[k]});
   await refreshPrices(true);
   if(btn)btnSuccess(btn,"Saved ✓");setTimeout(()=>btn&&btnRestore(btn),900);
   toast(name+" price saved to database ✓");
- }catch(e){if(btn)btnRestore(btn);toast("Save failed: "+e.message+" (owner login required)")}
+ }catch(e){if(btn)btnRestore(btn);toastError("Save failed: "+e.message)}
 }
 let _dashRefreshAt=0;
 function refreshOwner(){const w=5-Math.floor((Date.now()-_dashRefreshAt)/1000);
@@ -4177,7 +4194,7 @@ function dashNav(section,btn){
  const target={overview:"dashOverview",monthly:"monthlyCard",orders:"recentCard",categories:"catCard",
   customers:"customersCard",marketing:"marketingCard",menu:"priceCard",settings:"accessCard"}[section];
  const el=target&&$(target);
- if(section==="menu"){renderPriceEditor();refreshPrices()}
+ if(section==="menu"){renderPriceEditor();refreshPrices(true)}
  if(el){el.classList.remove("dashReveal");el.classList.add("in");
   el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
   setTimeout(()=>{el.classList.add("in");
