@@ -584,7 +584,15 @@ body[data-view="staff"] .wrap{max-width:1040px}
 .accessCard h3{color:#fff;margin-bottom:8px}
 .accessCard code{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--gold);font-weight:800;word-break:break-all}
 .accessBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.accessBtns button{flex:1;min-width:150px;padding:12px;border-radius:13px;font-weight:900;background:rgba(242,215,173,.09);border:1.5px solid var(--line);color:var(--cream)}
+.accessBtns button{flex:1 1 140px;min-width:0;padding:12px;border-radius:13px;font-weight:900;background:rgba(242,215,173,.09);border:1.5px solid var(--line);color:var(--cream);white-space:normal;line-height:1.35;overflow-wrap:break-word;height:auto}
+.accessCard{overflow-wrap:break-word;min-width:0}
+.accessCard p{overflow-wrap:break-word;line-height:1.65}
+.accessCard code{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;vertical-align:bottom}
+#staffSyncBanner>div,#cashierSyncBanner>div{overflow-wrap:break-word;line-height:1.5}
+@media(max-width:430px){.accessBtns{flex-direction:column}.accessBtns button{flex:1 1 auto;width:100%}}
+/* GPS sheet MUST sit above cart sheet: it is earlier in DOM, same
+   z-index meant cart painted over it = silent reset in video. */
+#gpsSheet{z-index:90}
 @media(max-width:980px){.dashMid{grid-template-columns:1fr 1fr}.dashMid .revCard{grid-column:1/-1}.dashFlavours{grid-template-columns:1fr 1fr}.dashFlavours .flavCard{grid-column:1/-1}}
 @media(max-width:760px){
  .dashShell{grid-template-columns:1fr}
@@ -1122,9 +1130,9 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 <div class="modal" id="gpsSheet" onclick="if(event.target===this)closeSheet('gpsSheet')"><div class="sheet">
 <div class="grab"></div><h3 id="gpsTitle">📍 Location check</h3><p id="gpsMsg"></p>
 <div style="height:16px"></div>
-<button class="btn gold pressable" onclick="closeSheet('gpsSheet');setOrderType('delivery');openSheet('cartSheet')">🛵 Order delivery instead</button>
+<button class="btn gold pressable" id="gpsFallbackBtn" onclick="closeSheet('gpsSheet');placeOrderConfirmed({verified:false,distanceM:null,reason:'denied'})">I'm at the table — waiter will confirm</button>
 <div style="height:10px"></div>
-<button class="btn pressable" id="gpsFallbackBtn" onclick="closeSheet('gpsSheet');placeOrderConfirmed({verified:false,distanceM:null,reason:'denied'})">I'm at the table — waiter will confirm</button>
+<button class="btn pressable" onclick="closeSheet('gpsSheet');setOrderType('delivery');openSheet('cartSheet')">🛵 Order delivery instead</button>
 <div style="height:10px"></div>
 <div style="border-top:1px dashed var(--line);margin-top:16px;padding-top:14px">
  <b style="font-size:14.5px">Staff demo bypass (pitching)</b>
@@ -1238,11 +1246,11 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== final1 fresh-start (2026-12-23) =====
    Route parser only reads table/staff/cashier/owner, so extra params
-   (v=, fresh=) never break routing. Opening a ?v=final1 link ONCE on a
+   (v=, fresh=) never break routing. Opening a ?v=final2 link ONCE on a
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final1";
+const APP_VERSION="final2";
 let FRESH_START=false;
 try{
  if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
@@ -2070,6 +2078,10 @@ function fmtDist(m){return m==null?"":m<1000?m+"m":(m/1000).toFixed(1)+"km"}
 function gpsBlock(title,msg,allowFallback){
  $("gpsTitle").textContent=title;$("gpsMsg").textContent=msg;
  $("gpsFallbackBtn").style.display=allowFallback?"flex":"none";
+ const m=$("gpsSheet");m.style.zIndex="90";
+ if(sheetStack.includes("gpsSheet")){ /* already open behind cart: force front */
+  clearTimeout(m._closeT);m.style.display="flex";
+  requestAnimationFrame(()=>m.classList.add("on"));return}
  openSheet("gpsSheet")}
 let orderType="table";
 function setOrderType(t){orderType=t==="delivery"?"delivery":"table";
@@ -2092,24 +2104,30 @@ function placeOrder(){
    "Your phone could not share location. No problem — place the order and our waiter will confirm you are at the table (Guest is here). Or order delivery on WhatsApp.",true);return}
  const btn=$("placeOrderBtn");btnProgress(btn,"Checking you are at M24…");
  let gpsDone=false;
- const done=()=>{if(!gpsDone){gpsDone=true;btnRestore(btn)}};
- /* Watchdog: some phones never call back (permission UI dismissed etc).
-    Never leave the button spinning silently. */
- setTimeout(()=>{if(gpsDone)return;gpsDone=true;btnRestore(btn);
+ /* Watchdog 7s: Android "Location Accuracy / No thanks" can dismiss the
+    system dialog with NO callback at all. Never silent-reset: always
+    open the location sheet (waiter-confirm + PIN bypass + delivery). */
+ const watchdog=setTimeout(()=>{if(gpsDone)return;gpsDone=true;btnRestore(btn);
   gpsBlock("📍 Location check timed out",
-   "We could not check your location. You can still order — our waiter will confirm you are at the table (Guest is here). Or order delivery on WhatsApp.",true)},12000);
- navigator.geolocation.getCurrentPosition(pos=>{
-  if(gpsDone)return;gpsDone=true;
-  const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
-  const acc=Math.round(pos.coords.accuracy||0);
-  if(d-acc<=radius){placeOrderConfirmed({verified:true,distanceM:d,accuracyM:acc})}
-  else{btnRestore(btn);gpsBlock("📍 You seem far from M24 Pizza",
-   "You are about "+fmtDist(d)+" away — table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery on WhatsApp instead 🍕",false)}
- },err=>{
-  if(gpsDone)return;gpsDone=true;btnRestore(btn);
-  gpsBlock("📍 Location permission off",
-   "We could not check your location. You can still order — our waiter will confirm you are at the table (Guest is here), and the order will be flagged location-unverified. Or order delivery on WhatsApp.",true);
- },{enableHighAccuracy:true,timeout:9000,maximumAge:30000});
+   "We could not check your location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here). Staff can use the demo PIN, or order delivery instead.",true)},7000);
+ const failSheet=(title,msg)=>{if(gpsDone)return;gpsDone=true;clearTimeout(watchdog);btnRestore(btn);gpsBlock(title,msg,true)};
+ try{
+  navigator.geolocation.getCurrentPosition(pos=>{
+   if(gpsDone)return;gpsDone=true;clearTimeout(watchdog);
+   const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
+   const acc=Math.round(pos.coords.accuracy||0);
+   if(d-acc<=radius){placeOrderConfirmed({verified:true,distanceM:d,accuracyM:acc})}
+   else{btnRestore(btn);gpsBlock("📍 You seem far from M24 Pizza",
+    "You are about "+fmtDist(d)+" away — table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery instead 🍕 Staff demo PIN is below for pitching.",false)}
+  },err=>{
+   const denied=err&&err.code===1, timedOut=err&&err.code===3;
+   failSheet(denied?"📍 Location permission off":timedOut?"📍 Location check timed out":"📍 Location unavailable",
+    "We could not check your location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here), flagged location-unverified. Staff can use the demo PIN, or order delivery instead.");
+  },{enableHighAccuracy:false,timeout:6000,maximumAge:60000});
+ }catch(e){
+  failSheet("📍 Location unavailable",
+   "Your phone could not share location. You can still order — tap below and our waiter will confirm you are at the table (Guest is here). Staff can use the demo PIN, or order delivery instead.");
+ }
 }
 function gpsDemoBypass(){
  if(RATE.locked("pin:gps","staff PIN"))return;
