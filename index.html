@@ -1076,9 +1076,9 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <div class="accessCard"><h3>🔑 Kitchen access</h3>
    <p>Bookmark this page as <code>?staff=1</code> (or <code>#kitchen</code>) on the kitchen tablet. Cashier is separate: <code>?cashier=1</code>, then Add to Home Screen. Customers scanning the table QR never see this link. Owner dashboard is separate: <code>?owner=1</code> with the owner PIN — staff PIN cannot open revenue. Live version: Supabase staff login replaces the demo PIN.</p>
    <div class="accessBtns"><button class="pressable" onclick="copyAccessLink('staff')">Copy kitchen link</button><button class="pressable" onclick="copyAccessLink('cashier')">Copy cashier link</button><button class="pressable" onclick="authSignOut()">Sign out live</button></div></div>
-  <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">500</span>m</b>
-   <input type="range" id="gpsRadius" min="200" max="500" step="50" value="500" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
-   <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200–500m) of the confirmed M24 pin. Phone GPS accuracy is shown as ± metres: a large accuracy circle is never hard-blocked — waiter confirms guest, flagged unverified.</p></div>
+  <div class="card" style="margin-bottom:16px"><b>📍 GPS order radius: <span id="gpsRadiusLabel">2km</span></b>
+   <input type="range" id="gpsRadius" min="200" max="2000" step="100" value="2000" style="width:100%;margin-top:12px;accent-color:var(--gold)" oninput="setGpsRadius(this.value)">
+   <p style="color:var(--muted);font-size:13px;margin-top:6px">Table orders allowed only within this distance (200m–2km, default 2km) of the confirmed M24 pin. Phone GPS accuracy is shown as ± metres: a large accuracy circle is never hard-blocked — waiter confirms guest, flagged unverified.</p></div>
   <button class="btn ghost pressable" style="margin-bottom:12px" onclick="clearWaitingOrders(this)">🧹 Clear all waiting orders (test cleanup)</button>
   <div class="waitHead">⏳ Waiting for guest <span class="cnt" id="waitCnt" style="background:var(--red);color:var(--cream);border-radius:99px;padding:2px 11px;font-size:13px">0</span></div>
   <div id="waitList"></div>
@@ -1188,7 +1188,7 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
   <div id="debugStatus" style="margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--muted);word-break:break-word"></div>
   <div id="orderStatus" role="alert" style="display:none;margin:0 0 12px;padding:13px 15px;border-radius:14px;background:rgba(216,48,48,.16);border:1.5px solid var(--red);color:var(--cream);font-weight:800;font-size:14.5px;line-height:1.45"></div>
   <button class="btn pressable" id="placeOrderBtn" onclick="placeOrder()">Place table order → Kitchen</button>
-  <p id="gpsHint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">500</span>m of M24 Pizza — we check your location at checkout.</p>
+  <p id="gpsHint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">2km</span> of M24 Pizza — we check your location at checkout.</p>
   <div style="height:10px"></div>
   <button class="btn ghost pressable" onclick="orderWhatsApp()">Order on WhatsApp instead</button>
  </div>
@@ -1225,7 +1225,8 @@ const GOOGLE_REVIEW_URL="https://www.google.com/maps/search/?api=1&query=M24+Piz
 const RESTAURANT_LAT=33.538783,RESTAURANT_LNG=73.065928;
 const RESTAURANT_PIN_UNCERTAINTY_M=30; /* shop-front tolerance */
 const GPS_LARGE_ACCURACY_M=200; /* cell/Wi-Fi fixes are often ±200m or worse */
-const GPS_RADIUS_DEFAULT=500; /* configurable 200-500m in Staff view */
+const GPS_RADIUS_DEFAULT=2000; /* ordering range: default 2km, staff-configurable 200m-2km */
+const NEARBY_RADIUS_M=500; /* nearby deal alerts stay 500m */
 const FREE_ITEM="Free small pizza";
 /* ============================================================
    DATABASE CONFIG — Supabase connected (publishable key, RLS).
@@ -1250,11 +1251,11 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== final1 fresh-start (2026-12-23) =====
    Route parser only reads table/staff/cashier/owner, so extra params
-   (v=, fresh=) never break routing. Opening a ?v=final3 link ONCE on a
+   (v=, fresh=) never break routing. Opening a ?v=final4 link ONCE on a
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final3";
+const APP_VERSION="final4";
 let FRESH_START=false;
 try{
  if(params.get("v")===APP_VERSION&&localStorage.getItem("m24_fresh_"+APP_VERSION)!=="1"){
@@ -1264,6 +1265,7 @@ try{
   const rate=JSON.parse(localStorage.getItem("m24_rate")||"{}");
   Object.keys(rate).forEach(k=>{if(k.indexOf("order:")===0)delete rate[k]});
   localStorage.setItem("m24_rate",JSON.stringify(rate));
+  localStorage.setItem("m24_gps_radius",JSON.stringify(GPS_RADIUS_DEFAULT)); /* final4: ordering range now 2km, drop old stored 500m */
   localStorage.setItem("m24_fresh_"+APP_VERSION,"1");FRESH_START=true;
  }
  localStorage.setItem("m24_app_version",APP_VERSION);
@@ -2067,13 +2069,14 @@ function orders(){return dedupeOrders(store.get("m24_orders",[]))}
 function saveOrders(all){store.set("m24_orders",dedupeOrders(all))}
 let myOrderNo=store.get("m24_my_order",null);
 
-/* ---------- GPS guard (500m table-order fence) ---------- */
-function gpsRadius(){return Math.max(200,Math.min(500,store.get("m24_gps_radius",GPS_RADIUS_DEFAULT)))}
-function setGpsRadius(v){v=Math.max(200,Math.min(500,+v));store.set("m24_gps_radius",v);syncGpsRadiusUI()}
+/* ---------- GPS guard (2km default table-order fence) ---------- */
+function gpsRadius(){return Math.max(200,Math.min(2000,store.get("m24_gps_radius",GPS_RADIUS_DEFAULT)))}
+function fmtRadius(r){return r>=1000?((r/1000).toFixed(r%1000?1:0)+"km"):(r+"m")}
+function setGpsRadius(v){v=Math.max(200,Math.min(2000,+v));store.set("m24_gps_radius",v);syncGpsRadiusUI()}
 function syncGpsRadiusUI(){const r=gpsRadius();
  const sl=$("gpsRadius");if(sl)sl.value=r;
- const lb=$("gpsRadiusLabel");if(lb)lb.textContent=r;
- document.querySelectorAll(".gpsRadiusTxt").forEach(e=>e.textContent=r)}
+ const lb=$("gpsRadiusLabel");if(lb)lb.textContent=fmtRadius(r);
+ document.querySelectorAll(".gpsRadiusTxt").forEach(e=>e.textContent=fmtRadius(r))}
 function haversineM(lat1,lng1,lat2,lng2){
  /* Formula audited 2026-12-23: standard haversine, Earth radius in metres,
     lat/lng order correct. The "wrong 1km" was the old pin sitting 1,055m
@@ -2170,7 +2173,7 @@ function placeOrder(){
     gpsBlock("📍 Your location is approximate",
      gpsRangeText(dec)+" If you are at the table, tap below — our waiter will confirm you are here (Guest is here) before the kitchen cooks. You can also order delivery instead.",true,geo)}
    else{btnRestore(btn);gpsBlock("📍 You seem far from M24 Pizza",
-     gpsRangeText(dec)+" Table orders work within "+radius+"m of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery instead 🍕 Staff demo PIN is below for pitching.",false,geo)}
+     gpsRangeText(dec)+" Table orders work within "+fmtRadius(radius)+" of the restaurant, so kitchen only cooks for real table guests. Hungry at home? Order delivery instead 🍕 Staff demo PIN is below for pitching.",false,geo)}
   },err=>{
    const denied=err&&err.code===1, timedOut=err&&err.code===3;
    failSheet(denied?"📍 Location permission off":timedOut?"📍 Location check timed out":"📍 Location unavailable",
@@ -2641,7 +2644,7 @@ function startNearbyWatch(firstFixAlert){
  _nearbyWatch=navigator.geolocation.watchPosition(pos=>{
   const d=haversineM(pos.coords.latitude,pos.coords.longitude,RESTAURANT_LAT,RESTAURANT_LNG);
   const acc=Math.round(pos.coords.accuracy||0);
-  const dec=gpsDecision(d,acc,500);
+  const dec=gpsDecision(d,acc,NEARBY_RADIUS_M);
   /* Alert on verified OR uncertain-near; never claim an exact distance. */
   const inside=dec.state!=="far",st=nearbyState(),was=st.inside;
   st.inside=inside;st.distanceM=d;st.accuracyM=acc;st.updatedAt=Date.now();store.set("m24_nearby_state",st);
