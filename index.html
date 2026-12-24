@@ -856,6 +856,15 @@ nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button,.d
 .offlineBar{display:none;position:sticky;top:8px;z-index:90;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#5a3a12;color:#ffe9bd;border:1.5px solid #DE994E;font-weight:800;font-size:14px;line-height:1.45;box-shadow:var(--shadow)}
 .offlineBar.on{display:block}
 .offlineBar small{display:block;font-weight:600;opacity:.88;margin-top:2px}
+/* final15: gentle update prompt (never forced mid-order) */
+.updatePrompt{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:120;max-width:520px;margin:0 auto;padding:15px 16px;border-radius:18px;background:#fff8ec;color:#3C1518;border:1.5px solid #DE994E;box-shadow:0 22px 48px rgba(0,0,0,.5);display:none}
+.updatePrompt.on{display:block;animation:rise .45s var(--ease) both}
+.updatePrompt b{display:block;font-size:16px}
+.updatePrompt p{margin:4px 0 12px;font-size:13.5px;font-weight:650;line-height:1.45;color:rgba(60,21,24,.78)}
+.updatePrompt .row{display:flex;gap:9px}
+.updatePrompt button{flex:1;min-height:48px;border-radius:13px;font-weight:900;padding:11px}
+.updatePrompt .updNow{background:#D83030;color:#fff}
+.updatePrompt .updLater{background:rgba(60,21,24,.08);color:#3C1518;border:1.5px solid rgba(60,21,24,.18)}
 
 /* ===== final5: resume tracker + clean ticket/access + overflow guard ===== */
 html,body{width:100%;max-width:100%;overflow-x:clip!important}
@@ -1071,6 +1080,11 @@ button .ico,h2 .ico,h3 .ico,b .ico{margin-right:.35em}
 </style></head><body>
 <div class="wrap">
 <div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
+<div class="updatePrompt" id="updatePrompt" role="status" aria-live="polite">
+ <b>Update available</b>
+ <p>A new version of M24 Pizza is ready. Updating is safe — your cart, order and login stay saved on this phone.</p>
+ <div class="row"><button type="button" class="updLater" id="updateLater">Later</button><button type="button" class="updNow" id="updateNow">Update now</button></div>
+</div>
 
 <!-- ================= HUB ================= -->
 <div class="view on" id="view-hub">
@@ -1551,7 +1565,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final14";
+const APP_VERSION="final15";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -1808,18 +1822,74 @@ async function flushOrderQueue(){
 }
 addEventListener("offline",paintOfflineBar);
 addEventListener("online",()=>{paintOfflineBar();toast("Back online ✓");flushOrderQueue()});
+/* ===== final15: cache safety / gentle updates =====
+   A deploy while a customer is on the site must never white-screen
+   them or force a reload mid-order. The new service worker waits.
+   We only show the update prompt when it is safe: cart empty, no
+   queued order, no live (unserved) order, and the customer is not
+   typing. "Update now" is the only thing that reloads the page;
+   a manual refresh / new navigation also picks the new version up.
+   Old caches are kept for 24 hours by sw.js (see cleanup there). */
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
  addEventListener("load",()=>{
   const hadController=!!navigator.serviceWorker.controller;
+  let waitingWorker=null,updateTimer=null,consented=false,lastCheck=0;
+  const prompt=document.getElementById("updatePrompt");
+  function ls(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+  function updateSafe(){
+   try{
+    const c=ls("m24_cart",{});if(Object.values(c).some(q=>q>0))return false; /* cart has items */
+    if((ls("m24_order_queue",[])||[]).length)return false;                 /* order waiting to send */
+    const rec=ls("m24_active_order",null);
+    if(rec&&rec.no!=null){
+     const o=(ls("m24_orders",[])||[]).find(x=>String(x.no)===String(rec.no));
+     const st=(o&&o.status)||rec.lastStatus||"";
+     if(st&&!["served","cancelled"].includes(st))return false;             /* food still coming */
+    }
+    const a=document.activeElement;
+    if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return false;    /* typing something */
+   }catch(e){}
+   return true;
+  }
+  function maybeShowPrompt(){
+   if(!waitingWorker||consented)return;
+   try{if(sessionStorage.getItem("m24_update_later")==="1")return}catch(e){}
+   if(updateSafe()){if(prompt)prompt.classList.add("on")}
+   else{clearTimeout(updateTimer);updateTimer=setTimeout(maybeShowPrompt,20000)} /* re-check after order/cart clears */
+  }
+  function watchWorker(w){
+   if(!w)return;
+   w.addEventListener("statechange",()=>{
+    if(w.state==="installed"&&navigator.serviceWorker.controller){waitingWorker=w;maybeShowPrompt()}
+    if(w.state==="activated"&&consented)location.reload();
+   });
+  }
+  const laterBtn=document.getElementById("updateLater"),nowBtn=document.getElementById("updateNow");
+  if(laterBtn)laterBtn.addEventListener("click",()=>{
+   if(prompt)prompt.classList.remove("on");
+   try{sessionStorage.setItem("m24_update_later","1")}catch(e){}
+  });
+  if(nowBtn)nowBtn.addEventListener("click",()=>{
+   consented=true;if(prompt)prompt.classList.remove("on");
+   if(waitingWorker){watchWorker(waitingWorker);waitingWorker.postMessage({type:"SKIP_WAITING"});
+    setTimeout(()=>location.reload(),3500)} /* fallback if activation event is missed */
+   else location.reload();
+  });
+  /* Reload only when the customer tapped Update now. A new worker
+     taking over on its own must never interrupt an order. */
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(consented)location.reload()});
   navigator.serviceWorker.register("sw.js?v="+APP_VERSION,{updateViaCache:"none"})
-   .then(reg=>reg.update().catch(()=>{})).catch(()=>{});
-  /* New SW took over an already-controlled page = stale code was running.
-     Reload once so fixes (like the order-header fix) apply immediately. */
-  let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-   if(!hadController||reloaded)return;reloaded=true;
-   try{if(sessionStorage.getItem("m24_sw_reloaded"))return;sessionStorage.setItem("m24_sw_reloaded","1")}catch(e){}
-   location.reload()});
+   .then(reg=>{
+    if(reg.waiting&&hadController){waitingWorker=reg.waiting;maybeShowPrompt()}
+    reg.addEventListener("updatefound",()=>watchWorker(reg.installing));
+    const check=()=>{const n=Date.now();if(n-lastCheck<60000)return;lastCheck=n;reg.update().catch(()=>{})};
+    check();
+    setInterval(check,30*60*1000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden){check();maybeShowPrompt()}});
+    addEventListener("pageshow",e=>{if(e.persisted){check();maybeShowPrompt()}});
+    /* Ask the worker to drop caches older than 24h (it keeps the rest). */
+    if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:"CLEANUP_OLD_CACHES"});
+   }).catch(()=>{});
  });
 }
 
