@@ -1,4 +1,4 @@
-/* M24 Pizza cache safety (final15).
+/* M24 Pizza cache safety (final16).
  *
  * Problem this solves: we deploy an update while a customer is on the
  * site (not refreshed). They tap another view / branch / link, the old
@@ -21,8 +21,8 @@
  *    a half-finished deploy never replaces a good cached file.
  * 5. Supabase/API and cross-origin requests are never cached.
  */
-const VERSION = "final15";
-const CACHE = "m24-menu-v18-" + VERSION;
+const VERSION = "final16";
+const CACHE = "m24-menu-v19-" + VERSION;
 const CACHE_PREFIX = "m24-menu-";
 const META_CACHE = "m24-cache-meta-v1";
 const META_KEY = "./__m24_cache_meta__";
@@ -196,7 +196,7 @@ self.addEventListener("fetch", (e) => {
 /* Order-status notifications: tap opens/focuses the restored ticket. */
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const target = (e.notification.data && e.notification.data.url) || "./?v=final15#ticket";
+  const target = (e.notification.data && e.notification.data.url) || "./?v=final16#ticket";
   e.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {

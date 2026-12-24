@@ -435,6 +435,26 @@ nav.tabs button{transition:all .45s var(--ease2)}
 .nearbyBanner{position:fixed;left:14px;right:14px;bottom:92px;z-index:96;max-width:520px;margin:auto;padding:16px;border-radius:20px;background:linear-gradient(140deg,#323832,#3C1518);border:2px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.6);color:var(--cream);display:none}
 .nearbyBanner.show{display:block;animation:rise .55s var(--ease) both}.nearbyBanner b{color:#fff}.nearbyBanner p{font-size:13.5px;color:rgba(242,215,173,.85);margin:5px 0 11px;line-height:1.45}
 .nearbyBanner .thankActions button{min-width:100px}
+.payBillBox{margin-top:16px;padding:16px;border-radius:18px;background:rgba(222,153,78,.14);border:1.5px dashed rgba(60,21,24,.35);color:var(--maroon);text-align:left}
+.payBillBox h4{margin:0 0 6px;font-size:17px}.payBillBox p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:rgba(60,21,24,.8)}
+.payBillBox .exactTotal{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:950;padding:10px 0;border-top:1px dashed rgba(60,21,24,.3);border-bottom:1px dashed rgba(60,21,24,.3);margin:10px 0}
+.payBillBox .exactTotal b{color:var(--red);font-size:23px}
+.provRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.provRow button{padding:13px 6px;border-radius:15px;font-weight:900;border:2px solid rgba(60,21,24,.2);background:rgba(255,255,255,.55);color:var(--maroon);min-height:52px}
+.provRow button.on{background:var(--green);color:var(--cream);border-color:var(--green)}
+.payNumRow{display:flex;gap:9px;align-items:stretch;margin:10px 0}
+.payNumRow .payNum{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 14px;border-radius:14px;background:#fff;border:1.5px solid rgba(60,21,24,.25);font-size:21px;font-weight:950;letter-spacing:.04em}
+.payNumRow .payNum small{font-size:11.5px;font-weight:800;color:rgba(60,21,24,.6);letter-spacing:0}
+.payNumRow button{flex:0 0 auto;padding:0 18px;border-radius:14px;font-weight:900;background:var(--maroon);color:var(--cream);min-height:56px}
+.payBillBox .paidBtn{width:100%;min-height:56px;border-radius:16px;font-weight:950;font-size:16px;background:var(--red);color:#fff;margin-top:8px}
+.payBillBox .paidBtn[disabled]{background:#f59e0b;color:#fff;opacity:1}
+.payState{font-weight:950;border-radius:14px;padding:12px 14px;margin-top:10px;line-height:1.45;font-size:14px}
+.payState.pending{background:rgba(245,158,11,.2);border:1.5px solid #f59e0b}
+.payState.paid{background:rgba(46,125,50,.16);border:1.5px solid #2e7d32}
+.payState.cod{background:rgba(50,56,50,.1);border:1.5px solid rgba(50,56,50,.35)}
+.delPayRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.delPayRow button{padding:13px 8px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.55);font-weight:900;font-size:14.5px;cursor:pointer;color:var(--maroon);min-height:52px}
+.delPayRow button.on{background:var(--maroon);color:var(--cream);border-color:var(--gold)}
 .paidBadge{display:inline-block;background:var(--green);color:var(--cream);font-weight:900;padding:8px 15px;border-radius:99px;transform:rotate(-2deg)}
 @media print{body>*{display:none!important}#printBill{display:block!important;color:#000;background:#fff;padding:24px;font-family:monospace}}
 #printBill{display:none}
@@ -1475,6 +1495,12 @@ button .ico,h2 .ico,h3 .ico,b .ico{margin-right:.35em}
     <input id="delAddress" placeholder="House / street / area" autocomplete="street-address">
     <label class="fl" for="delLandmark">Nearest landmark (optional)</label>
     <input id="delLandmark" placeholder="e.g. Near Farooq-e-Azam Masjid">
+    <label class="fl">Delivery payment</label>
+    <div class="delPayRow" role="group" aria-label="Delivery payment">
+     <button type="button" id="delPayCodBtn" class="on" onclick="setDeliveryPayMethod('cod')">💵 Cash on delivery</button>
+     <button type="button" id="delPayOnlineBtn" onclick="setDeliveryPayMethod('online')">📱 Pay online advance</button>
+    </div>
+    <p id="delPayHint" style="color:var(--muted);font-size:12.5px;margin-top:2px">Pay cash / JazzCash / Easypaisa to the rider when food arrives.</p>
     <p style="color:var(--muted);font-size:12.5px;margin-top:8px">🛵 Free delivery within 3 km · Minimum order Rs 800. After placing, WhatsApp opens with your order — M24 will confirm on WhatsApp.</p>
    </div>
   <label class="fl" for="custNote">Note for kitchen (optional)</label>
@@ -1543,13 +1569,22 @@ const TABLE=(params.get("table")||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,6);
    Orders carry branch in notes JSON; kitchen/cashier filter to their branch,
    owner can view All / each branch. Same menu/prices database for demo. */
 const BRANCHES={
- gulshanabad:{id:"gulshanabad",name:"Gulshanabad",label:"Branch 1 · Gulshanabad",addr:"Shop #3 Mehboob Plaza, Sector 2, Gulshanabad",phone:"0315-2582709",lat:33.538783,lng:73.065928},
- scheme3:{id:"scheme3",name:"Scheme 3",label:"Branch 2 · Scheme 3",addr:"Street 26, Opposite Jan Shadi Hall, Nayyar Colony, Scheme 3",phone:"0327-9841073",lat:null,lng:null}};
+ gulshanabad:{id:"gulshanabad",name:"Gulshanabad",label:"Branch 1 · Gulshanabad",addr:"Shop #3 Mehboob Plaza, Sector 2, Gulshanabad",phone:"0315-2582709",lat:33.538783,lng:73.065928,pay:{jazzcash:"0300-0000000",easypaisa:"0300-0000000"}},
+ scheme3:{id:"scheme3",name:"Scheme 3",label:"Branch 2 · Scheme 3",addr:"Street 26, Opposite Jan Shadi Hall, Nayyar Colony, Scheme 3",phone:"0327-9841073",lat:null,lng:null,pay:{jazzcash:"0300-0000000",easypaisa:"0300-0000000"}}};
 const _bp=(params.get("branch")||"").toLowerCase();
 const BRANCH=_bp==="scheme3"||_bp==="2"||_bp==="scheme-3"?"scheme3":"gulshanabad";
 const BR=BRANCHES[BRANCH];
 function branchName(id){return (BRANCHES[id]||BRANCHES.gulshanabad).name}
 function orderBranch(o){return o&&o.branch==="scheme3"?"scheme3":"gulshanabad"}
+/* final16 online payment: JazzCash/Easypaisa numbers are PLACEHOLDERS
+   per branch until the owner confirms the real merchant/personal
+   numbers. The website cannot see a JazzCash/Easypaisa transaction by
+   itself: customer tap "I have paid" only creates a PENDING claim,
+   cashier checks the actual account and taps "Money received" — only
+   then is the order Paid. Fake paid stays pending. */
+function payAccount(branchId,provider){const b=BRANCHES[branchId]||BRANCHES.gulshanabad;
+ return (b.pay&&b.pay[provider])||"0300-0000000"}
+function providerLabel(p){return p==="easypaisa"?"Easypaisa":"JazzCash"}
 function setBranch(id){const u=new URL(location.href);u.searchParams.set("branch",id);u.searchParams.set("v",APP_VERSION);location.href=u.toString()}
 function branchURL(kind,branch,table){const u=new URL(location.origin+location.pathname);
  if(kind==="customer"){u.searchParams.set("table",table||TABLE||"1")}else{u.searchParams.set(kind,"1")}
@@ -1565,7 +1600,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final15";
+const APP_VERSION="final16";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -1653,12 +1688,18 @@ function paintServiceAlerts(){
  const staff=(typeof staffOK!=="undefined"&&staffOK);
  if(!staff){box.className="serviceAlert";box.innerHTML="";return}
  const reqs=[];
- orders().forEach(o=>{["waiter","bill"].forEach(kind=>{
-  if(serviceActive(o,kind))reqs.push({o,kind,at:kind==="waiter"?o.waiterCalledAt:o.billRequestedAt})})});
- reqs.sort((a,b)=>(a.kind===b.kind?b.at-a.at:a.kind==="waiter"?-1:1)); /* waiter outranks bill */
+  orders().forEach(o=>{
+   if(!o.paid&&o.payment&&o.payment.state==="pending"&&o.payment.claimedAt&&o.payment.claimedAt>(o.payment.ackAt||0))
+    reqs.push({o,kind:"payment",at:o.payment.claimedAt});
+   ["waiter","bill"].forEach(kind=>{
+    if(serviceActive(o,kind)&&!(kind==="bill"&&o.payment&&o.payment.state==="pending"))
+     reqs.push({o,kind,at:kind==="waiter"?o.waiterCalledAt:o.billRequestedAt})})});
+  const rank=k=>k==="payment"?0:k==="waiter"?1:2;
+  reqs.sort((a,b)=>(rank(a.kind)-rank(b.kind))||(b.at-a.at)); /* payment claim outranks waiter/bill */
  if(!reqs.length){box.className="serviceAlert";box.innerHTML="";return}
  const top=reqs[0],o=top.o;
- const title=top.kind==="waiter"?"🙋 WAITER CALLED — Table "+esc(o.table):"🧾 BILL REQUESTED — Table "+esc(o.table);
+ const title=top.kind==="payment"?("📱 ONLINE PAYMENT PENDING — "+(o.type==="delivery"?"Delivery":"Table "+esc(o.table))+" · "+providerLabel(o.payment.provider)+" "+rs(o.payment.amount||o.total)+" — check account, then Money received")
+   :top.kind==="waiter"?"🙋 WAITER CALLED — Table "+esc(o.table):"🧾 BILL REQUESTED — Table "+esc(o.table);
  const more=reqs.length>1?" · +"+(reqs.length-1)+" more waiting":"";
  box.innerHTML="<b>"+title+"</b><p>Order #"+o.no+(o.name?" · "+esc(o.name):"")+" · "+esc(FLOW_LABEL[o.status]||o.status)+more+"</p>"
   +'<div class="saRow"><button class="pressable" onclick="ackService('+o.no+",'"+top.kind+'\')">✓ Got it — going</button>'
@@ -1666,13 +1707,15 @@ function paintServiceAlerts(){
  box.className="serviceAlert show";
 }
 function ackService(no,kind){
- const all=orders(),o=all.find(x=>x.no===no);if(!o)return;
- if(kind==="waiter")o.waiterAckAt=Date.now();else o.billAckAt=Date.now();
+  const all=orders(),o=all.find(x=>x.no===no);if(!o)return;
+  if(kind==="payment"){if(o.payment)o.payment.ackAt=Date.now()}
+  else if(kind==="waiter")o.waiterAckAt=Date.now();else o.billAckAt=Date.now();
  saveOrders(all);sfx("guest");
  DB.updateStatus(no,o.status,{waiterCalledAt:o.waiterCalledAt||null,waiterAckAt:o.waiterAckAt||null,
-  billRequestedAt:o.billRequestedAt||null,billAckAt:o.billAckAt||null}).catch(()=>{});
+   billRequestedAt:o.billRequestedAt||null,billAckAt:o.billAckAt||null,payment:o.payment||null,
+   paid:!!o.paid,payMethod:o.payMethod||""}).catch(()=>{});
  _staffSig="";_cashierSig="";renderStaff(true);renderCashier();paintServiceAlerts();refreshTicket();
- toast((kind==="waiter"?"Waiter call":"Bill request")+" acknowledged · Table "+o.table);
+ toast((kind==="payment"?"Payment claim seen — still pending until Money received":kind==="waiter"?"Waiter call":"Bill request")+" acknowledged · Table "+o.table);
 }
 /* Remote-change alerts: compare previous local list with the freshly
    polled/merged list. Own local actions already updated prev, so they
@@ -1689,7 +1732,9 @@ function detectOrderAlerts(prev,next){
    }
    return;
   }
-  if((o.waiterCalledAt||0)>(b.waiterCalledAt||0)&&serviceActive(o,"waiter")){
+   if(o.payment&&o.payment.state==="pending"&&o.payment.claimedAt&&(!(b.payment&&b.payment.state==="pending")||o.payment.claimedAt>(b.payment.claimedAt||0))){
+    sfx("bill");toast("Online payment pending · "+(o.type==="delivery"?"Delivery":"Table "+o.table)+" · "+providerLabel(o.payment.provider)+" "+rs(o.payment.amount||o.total)+" — cashier check account");
+   }else if((o.waiterCalledAt||0)>(b.waiterCalledAt||0)&&serviceActive(o,"waiter")){
    sfx("waiter");toast("Waiter called · Table "+o.table+" · Order #"+o.no);
   }else if((o.billRequestedAt||0)>(b.billRequestedAt||0)&&serviceActive(o,"bill")){
    sfx("bill");toast("Bill requested · Table "+o.table+" · Order #"+o.no);
@@ -1751,8 +1796,9 @@ function mergeTwoOrders(a,b){
  const rank=o=>_FLOW_RANK[o.status]!=null?_FLOW_RANK[o.status]:0;
  out.status=rank(a)>=rank(b)?a.status:b.status; /* never go backwards */
  out.paid=!!(a.paid||b.paid);
- const pay=o=>o.payment&&o.payment.state&&o.payment.state!=="unpaid"?o.payment:null;
- out.payment=(a.paid&&pay(a))||(b.paid&&pay(b))||pay(a)||pay(b)||out.payment||{state:"unpaid"};
+  const pay=o=>o.payment&&o.payment.state&&o.payment.state!=="unpaid"?o.payment:null;
+  const payAt=o=>{const q=o.payment||{};return Math.max(q.paidAt||0,q.claimedAt||0,q.requestedAt||0,q.cancelledAt||0)};
+  out.payment=(a.paid&&pay(a))||(b.paid&&pay(b))||(payAt(a)>=payAt(b)?(a.payment||pay(b)):(b.payment||pay(a)))||out.payment||{state:"unpaid"};
  out.payMethod=(a.paid?a.payMethod:"")||(b.paid?b.payMethod:"")||out.payMethod||"";
  out.paidTotal=a.paidTotal||b.paidTotal||null;
  out.billReadyAt=Math.max(a.billReadyAt||0,b.billReadyAt||0)||null;
@@ -1845,6 +1891,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
      const o=(ls("m24_orders",[])||[]).find(x=>String(x.no)===String(rec.no));
      const st=(o&&o.status)||rec.lastStatus||"";
      if(st&&!["served","cancelled"].includes(st))return false;             /* food still coming */
+     if(o&&!o.paid&&st!=="cancelled")return false;                          /* bill/payment pending */
     }
     const a=document.activeElement;
     if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return false;    /* typing something */
@@ -2105,6 +2152,21 @@ const DB={
       body:JSON.stringify({p_restaurant_id:c.restaurantId,p_client_ref:ref,p_kind:kind})});
     const row=Array.isArray(data)?data[0]:data;
     if(!row||row.ok!==true)throw new Error("Staff alert was not accepted");
+    return row;
+  },
+  async paymentClaim(order,provider){
+    /* Narrow RPC (supabase/online-payment-claim.sql): exact client_ref,
+       sets payment PENDING only — never paid. Amount is the server
+       order total, so a customer cannot claim a different amount.
+       Cashier confirmation is the only path to Paid. */
+    if(!DB.live)return{ok:true,mode:"local",state:"pending",provider,amount:order.total};
+    const c=CONFIG.supabase,ref=orderClientRef(order);
+    if(!ref)throw new Error("Order reference missing");
+    const data=await DB.rest("rpc/m24_payment_claim",{method:"POST",
+      headers:{"Authorization":"Bearer "+c.anonKey},
+      body:JSON.stringify({p_restaurant_id:c.restaurantId,p_client_ref:ref,p_provider:provider})});
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row||row.ok!==true)throw new Error("Payment claim was not accepted"+(row&&row.error?" ("+row.error+")":""));
     return row;
   },
   async fetchOrders(){
@@ -2660,7 +2722,7 @@ function renderActiveOrderBanner(){
   notifyOrderStatus(o,prev);
  }
  if(!o){if(!box.hidden){box.hidden=true;box.innerHTML="";_activeBannerSig=""}return}
- const sig=JSON.stringify([o.no,orderClientRef(o),o.table,o.status,o.paid,o.queued,
+ const sig=JSON.stringify([o.no,orderClientRef(o),o.table,o.status,o.paid,o.payment,o.queued,
   "Notification" in window?Notification.permission:"none",isStandaloneApp(),!!_deferredInstallPrompt]);
  if(sig===_activeBannerSig&&!box.hidden)return;
  _activeBannerSig=sig;box.hidden=false;
@@ -2740,7 +2802,7 @@ function applyRemoteOrderStatus(o,data){
   if(data.bill_ack_at!=null)next.billAckAt=data.bill_ack_at;
  next.queued=false;delete next.queueError;
  all[i]=next;saveOrders(all);
- return JSON.stringify([cur.status,cur.paid,cur.total])!==JSON.stringify([next.status,next.paid,next.total]);
+ return JSON.stringify([cur.status,cur.paid,cur.total,cur.payment,cur.billRequestedAt,cur.billAckAt])!==JSON.stringify([next.status,next.paid,next.total,next.payment,next.billRequestedAt,next.billAckAt]);
 }
 async function pollActiveOrderStatus(force){
  const now=Date.now();
@@ -2751,7 +2813,10 @@ async function pollActiveOrderStatus(force){
  _activePollBusy=true;_activePollLast=now;_activePollNext=now+5000;
  try{
   const data=await DB.fetchOrderStatus(o);
-  if(data&&applyRemoteOrderStatus(o,data)){
+   const wasPaid=!!o.paid;
+   if(data&&applyRemoteOrderStatus(o,data)){
+    const nowO=orders().find(x=>orderClientRef(x)===orderClientRef(o)||x.no===o.no);
+    if(nowO&&!wasPaid&&nowO.paid){sfx("payment");toast("Paid confirmed by cashier — thank you!")}
    _ticketSig="";refreshTicket();
    if(currentView==="profile"){_profSig="";renderProfile()}
   }
@@ -2850,6 +2915,14 @@ function gpsBlock(title,msg,allowFallback,geo){
   requestAnimationFrame(()=>m.classList.add("on"));return}
  openSheet("gpsSheet")}
 let orderType="table";
+let deliveryPayMethod="cod"; /* COD is the delivery default; online advance is optional */
+function setDeliveryPayMethod(m){deliveryPayMethod=m==="online"?"online":"cod";
+  const c=$("delPayCodBtn"),o=$("delPayOnlineBtn"),h=$("delPayHint");
+  if(c)c.classList.toggle("on",deliveryPayMethod==="cod");
+  if(o)o.classList.toggle("on",deliveryPayMethod==="online");
+  if(h)h.textContent=deliveryPayMethod==="online"
+   ?"After placing, your ticket shows the branch JazzCash/Easypaisa number. Pay, tap I have paid, cashier confirms money received."
+   :"Pay cash / JazzCash / Easypaisa to the rider when food arrives."}
 function setOrderType(t){orderType=t==="delivery"?"delivery":"table";
  $("typeTableBtn").classList.toggle("on",orderType==="table");
  $("typeDeliveryBtn").classList.toggle("on",orderType==="delivery");
@@ -2953,11 +3026,14 @@ function placeDeliveryOrder(){
     it is pointed at the message only after the order is saved. */
  let waWin=null;try{waWin=window.open("","_blank")}catch(e){}
  placeOrderConfirmed({verified:false,distanceM:null,delivery:true},
-   {type:"delivery",name,phone:phone.local,address,landmark,waWin});
+   {type:"delivery",name,phone:phone.local,address,landmark,waWin,payChoice:deliveryPayMethod});
 }
 function deliveryWhatsAppURL(o){
  const lines=o.items.map(i=>`• ${i.name} × ${i.q} — ${rs(i.price*i.q)}`).join("\n");
- const msg=`Assalam o Alaikum M24 Pizza! New DELIVERY order #${o.no}\n${lines}\nTotal: ${rs(o.total)}\nName: ${o.name}\nMobile: ${o.phone}\nAddress: ${o.address}${o.landmark?"\nLandmark: "+o.landmark:""}${o.note?"\nNote: "+o.note:""}\nPlease confirm my order and delivery time. Thank you!`;
+  const payLine=o.payment&&o.payment.state==="pending"?("Payment: Online "+providerLabel(o.payment.provider)+" — customer says paid, cashier please confirm money received")
+   :o.payMethod==="Online"?"Payment: Online advance (JazzCash/Easypaisa) — cashier confirms after customer taps I have paid"
+   :"Payment: Cash on delivery (COD)";
+  const msg=`Assalam o Alaikum M24 Pizza! New DELIVERY order #${o.no}\n${lines}\nTotal: ${rs(o.total)}\n${payLine}\nName: ${o.name}\nMobile: ${o.phone}\nAddress: ${o.address}${o.landmark?"\nLandmark: "+o.landmark:""}${o.note?"\nNote: "+o.note:""}\nPlease confirm my order and delivery time. Thank you!`;
  return "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);
 }
 async function doPlaceOrderConfirmed(geo,opts){
@@ -2972,7 +3048,10 @@ async function doPlaceOrderConfirmed(geo,opts){
   table:isDelivery?("Delivery #"+no):(TABLE||"—"),
   name:opts.name||$("custName").value.trim()||prof.name||"",
   phone:opts.phone||prof.phone||"",address:opts.address||"",landmark:opts.landmark||"",
-  branch:BRANCH,note:$("custNote").value.trim(),paid:false,payMethod:"",payment:{state:"unpaid"},billReadyAt:null,servedAt:null,
+  branch:BRANCH,note:$("custNote").value.trim(),paid:false,
+   payMethod:isDelivery?(opts.payChoice==="online"?"Online":"COD"):"",
+   payment:isDelivery?(opts.payChoice==="online"?{state:"unpaid",method:"Online",advance:true}:{state:"cod",method:"COD"}):{state:"unpaid"},
+   billReadyAt:null,servedAt:null,
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
   ts:Date.now(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
@@ -3014,6 +3093,95 @@ async function doPlaceOrderConfirmed(geo,opts){
  scheduleReviewPrompt(no);
  return true;
 }
+/* ===== final16: customer bill + online payment claim (no waiter) ===== */
+function billBoxOpen(o){
+ if(!o||o.paid)return false;
+ if(o.payment&&(o.payment.state==="pending"||o.payment.advance))return true;
+ if(o.type==="delivery")return true; /* COD default + optional online advance */
+ if(o.status==="served"||serviceActive(o,"bill"))return true;
+ try{return sessionStorage.getItem("m24_bill_open_"+o.no)==="1"}catch(e){return false}
+}
+function selectedPayProvider(o){
+ const p=(o.payment&&o.payment.provider)||store.get("m24_pay_provider_"+o.no,"jazzcash");
+ return p==="easypaisa"?"easypaisa":"jazzcash";
+}
+function setPayProvider(no,provider){
+ store.set("m24_pay_provider_"+no,provider==="easypaisa"?"easypaisa":"jazzcash");
+ _ticketSig="";refreshTicket();
+}
+async function copyPayNumber(no){
+ const o=orders().find(x=>x.no===no);if(!o)return;
+ const provider=selectedPayProvider(o),num=payAccount(orderBranch(o),provider);
+ try{await navigator.clipboard.writeText(num);toast(providerLabel(provider)+" number copied: "+num)}
+ catch(e){const ta=document.createElement("textarea");ta.value=num;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast(providerLabel(provider)+" number copied: "+num)}
+  catch(_){toast("Copy failed — number is "+num)}ta.remove()}
+}
+function customerBillHTML(o){
+ if(o.paid)return `<div class="payBillBox"><h4>Payment complete</h4>
+   <div class="payState paid">✓ Paid ${rs(o.paidTotal||o.total)}${o.payMethod?" · "+esc(o.payMethod):""}${o.payment&&o.payment.provider?" · "+providerLabel(o.payment.provider):""} — thank you!</div></div>`;
+ if(!billBoxOpen(o))return "";
+ const provider=selectedPayProvider(o),num=payAccount(orderBranch(o),provider);
+ const pending=o.payment&&o.payment.state==="pending";
+ const cod=o.type==="delivery"&&o.payment&&o.payment.state==="cod"&&!pending;
+ return `<div class="payBillBox" id="payBillBox">
+  <h4>${o.type==="delivery"?"Delivery payment":"Your bill — pay online, no waiter needed"}</h4>
+  ${cod?`<div class="payState cod">💵 Cash on delivery is selected — pay <b>${rs(o.total)}</b> to the rider when food arrives. Or pay online advance below.</div>`:""}
+  <div class="exactTotal"><span>Exact total to pay</span><b>${rs(o.total)}</b></div>
+  <p>1) Choose JazzCash or Easypaisa. 2) Send exactly <b>${rs(o.total)}</b> to the ${esc(branchName(orderBranch(o)))} branch number. 3) Tap <b>I have paid</b>. Cashier checks the actual account and confirms — only then this shows Paid.</p>
+  <div class="provRow" role="group" aria-label="Payment app">
+   <button type="button" class="${provider==="jazzcash"?"on":""}" onclick="setPayProvider(${o.no},'jazzcash')">JazzCash</button>
+   <button type="button" class="${provider==="easypaisa"?"on":""}" onclick="setPayProvider(${o.no},'easypaisa')">Easypaisa</button>
+  </div>
+  <div class="payNumRow"><div class="payNum">${esc(num)}<small>${providerLabel(provider)} · ${esc(branchName(orderBranch(o)))} branch · placeholder — owner to confirm real number</small></div>
+   <button type="button" class="pressable" onclick="copyPayNumber(${o.no})">Copy number</button></div>
+  ${pending
+   ?`<div class="payState pending">⏳ Payment pending — cashier is checking the ${providerLabel(o.payment.provider)} account for ${rs(o.payment.amount||o.total)}. This is not Paid yet. If money did not arrive, it stays pending.</div>
+     ${o.payment.claimSent===false?`<button type="button" class="paidBtn pressable" onclick="claimOnlinePayment(${o.no},this)">Tap again to alert cashier</button>`
+       :`<button type="button" class="paidBtn" disabled>Waiting for cashier confirmation…</button>`}`
+   :`<button type="button" class="paidBtn pressable" onclick="claimOnlinePayment(${o.no},this)">✓ I have paid ${rs(o.total)}</button>`}
+ </div>`;
+}
+async function claimOnlinePayment(no,btn){
+ unlockSfx();
+ const all=orders(),o=all.find(x=>x.no===no);
+ if(!o){toast("Order not found on this phone");return}
+ if(o.paid){toast("Already paid — thank you!");return}
+ if(o.queued){toastError("Order is still offline — payment claim will work after the order sends. Do not pay yet.");return}
+ const provider=selectedPayProvider(o);
+ const prev=o.payment||{state:"unpaid"};
+ if(prev.state==="pending"&&prev.claimSent!==false&&prev.provider===provider){
+  toast("Already pending — cashier is checking the account");return}
+ const now=Date.now();
+ o.payMethod="Online";
+ o.payment=Object.assign({},prev,{state:"pending",method:"Online",provider,amount:o.total,
+  claimedAt:prev.state==="pending"&&prev.provider===provider?(prev.claimedAt||now):now,
+  requestId:prev.requestId||("M24-"+(o.type==="delivery"?"D":"T"+o.table)+"-"+now.toString(36).toUpperCase()),
+  source:"customer",claimSent:false,ackAt:null});
+ o.billRequestedAt=now;o.billAckAt=null;
+ saveOrders(all);_ticketSig="";refreshTicket();paintServiceAlerts();sfx("pending");
+ if(btn)btnProgress(btn,"Alerting cashier…");
+ let sent=false,fallback=false;
+ try{
+  if(!navigator.onLine)throw new Error("offline");
+  const row=await DB.paymentClaim(o,provider);
+  if(row&&row.amount!=null&&isFinite(+row.amount))o.payment.amount=+row.amount;
+  if(row&&row.request_id)o.payment.requestId=row.request_id;
+  sent=true;
+ }catch(e){
+  /* Until online-payment-claim.sql is run, the existing bill alert
+     still reaches cashier/kitchen with sound. Provider/pending then
+     lives on this phone + cashier sees BILL REQUESTED and can confirm
+     in Online panel. Never mark Paid here. */
+  try{await DB.serviceRequest(o,"bill");sent=true;fallback=true}catch(_){}
+ }
+ const cur=orders(),x=cur.find(y=>y.no===no);
+ if(x&&x.payment){x.payment.claimSent=sent;saveOrders(cur)}
+ _ticketSig="";refreshTicket();paintServiceAlerts();
+ if(sent)toast("Cashier alerted — payment pending until money is confirmed in account");
+ else toastError("Could not alert cashier — check internet and tap again. Payment is NOT confirmed yet.");
+ if(btn)btnRestore(btn);
+}
 function trackerHTML(o){
  const idx=FLOW.indexOf(o.status);
  const labels=["Placed","Kitchen","Preparing","Ready","Served"];
@@ -3028,13 +3196,14 @@ function ticketHTML(o){
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${FLOW_LABEL[o.status]}${o.status==="waiting"?" · "+o.time:""}</span>
-   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?"Online payment pending":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} away · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} — waiter confirms</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
+   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?("Online payment pending · "+providerLabel(o.payment.provider)):o.payment&&o.payment.state==="cod"?"Cash on delivery":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} away · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} — waiter confirms</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${serviceActive(o,"waiter")||serviceActive(o,"bill")?`<div class="routeBadges">${serviceActive(o,"waiter")?`<span>🙋 Waiter called — staff alerted</span>`:""}${serviceActive(o,"bill")?`<span>🧾 Bill requested — cashier alerted</span>`:""}</div>`:""}
     ${trackerHTML(o)}
    <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
-   <p class="ticketResumeNote">Close the screen anytime — reopen the same table QR/link and tap Track food to see this status again.</p>
+    ${customerBillHTML(o)}
+    <p class="ticketResumeNote">Close the screen anytime — reopen the same table QR/link and tap Track food to see this status again.</p>
    <div class="ticketUtility"><button class="pressable" onclick="enableOrderNotifications()">${notificationLabel()}</button><button class="pressable" onclick="installM24App()">${installLabel()}</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">${sfxMuted()?"🔇 Sound off":"🔊 Sound on"}</button></div>
-   <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">${serviceActive(o,"waiter")?"🙋 Waiter called ✓":"🙋 Call waiter"}</button>`}<button class="pressable" onclick="requestBill(${o.no})">${serviceActive(o,"bill")?"🧾 Bill requested ✓":"🧾 Request bill"}</button></div></div>`;
+   <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no})">${serviceActive(o,"waiter")?"🙋 Waiter called ✓":"🙋 Call waiter"}</button>`}<button class="pressable" onclick="requestBill(${o.no})">${o.paid?"✓ Paid":billBoxOpen(o)?"🧾 Bill shown ✓":"🧾 Request bill / Pay online"}</button></div></div>`;
 }
 let _ticketSig="";
 function refreshTicket(){
@@ -3094,7 +3263,17 @@ async function serviceRequest(no,kind){
  }
 }
 function callWaiter(no){return serviceRequest(no,"waiter")}
-function requestBill(no){return serviceRequest(no,"bill")}
+async function requestBill(no){
+ const o=orders().find(x=>x.no===no);
+ if(o&&o.paid){toast("Already paid — thank you!");return}
+ try{sessionStorage.setItem("m24_bill_open_"+no,"1")}catch(e){}
+ _ticketSig="";refreshTicket();
+ setTimeout(()=>{const el=document.getElementById("payBillBox");
+  if(el)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"})},80);
+ /* Alert cashier directly; customer pays from the bill box on their
+    own phone — no waiter involvement. */
+ return serviceRequest(no,"bill");
+}
 function exportOwnerCSV(){
  const rows=[["order","table","customer","items","total","status","paid","time"]];
  (typeof ownerOrders==="function"?ownerOrders():orders()).forEach(o=>rows.push([o.no,o.table,o.name||"",o.items.map(i=>i.name+" x"+i.q).join("; "),o.total,o.status,o.paid?"yes":"no",o.time||""]));
@@ -3208,7 +3387,7 @@ function orderCard(o,btnHTML){
   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${esc(o.note)}</p>`:""}
   <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>
   ${serviceActive(o,"waiter")||serviceActive(o,"bill")?`<div class="routeBadges">${serviceActive(o,"waiter")?`<span class="serviceBadge">🙋 WAITER CALLED</span><button class="pressable" onclick="ackService(${o.no},'waiter')">✓ Got it</button>`:""}${serviceActive(o,"bill")?`<span class="serviceBadge">🧾 BILL REQUESTED</span><button class="pressable" onclick="ackService(${o.no},'bill')">✓ Got it</button>`:""}</div>`:""}
-  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} · unverified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
+  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":o.payment&&o.payment.state==="pending"?(" · Online pending "+providerLabel(o.payment.provider)):o.payment&&o.payment.state==="cod"?" · COD":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} · unverified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
 }
 let _staffSig="";
 function renderStaff(force){
@@ -3258,8 +3437,9 @@ function setPayDraft(t,k,v){payDraft[t]=payDraft[t]||{};payDraft[t][k]=v;
   if(el){const got=parseFloat(v)||0;el.textContent=got?("Change: "+rs(Math.max(0,got-b.total))+(got<b.total?" · still short "+rs(b.total-got):"")):""}}}
 function onlineRequestText(t,b,pay){
  const link=location.origin+location.pathname+"?table="+encodeURIComponent(t);
- return "Assalam o Alaikum, M24 Pizza bill payment request\nTable: "+t+"\nAmount: "+rs(b.total)+
-  "\nRequest ID: "+pay.requestId+"\nPlease pay online using the restaurant payment details, then reply with screenshot / transaction reference.\nYour table page: "+link+"\nThank you!";
+  return "Assalam o Alaikum, M24 Pizza bill payment request\n"+(String(t).startsWith("Delivery")?t:"Table: "+t)+"\nBranch: "+BR.label+"\nAmount: "+rs(b.total)+
+   "\nJazzCash: "+payAccount(BRANCH,"jazzcash")+"\nEasypaisa: "+payAccount(BRANCH,"easypaisa")+" (placeholder numbers — owner to confirm)"+
+   "\nRequest ID: "+pay.requestId+"\nPlease pay exact amount, then tap I have paid on your ticket. Cashier confirms after checking account.\nYour page: "+link+"\nThank you!";
 }
 
 /* ---------- Card/Online contact capture, marketing + thank-you queue ---------- */
@@ -3486,7 +3666,7 @@ function renderCashier(force){
   const method=pay.state==="pending"?"Online":b.method;
   const readyTime=info.readyAt?new Date(info.readyAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
   const state=pay.state==="pending"
-    ?`<span class="billState pending">⏳ Online payment pending${pay.requestId?" · "+esc(pay.requestId):""}</span>`
+    ?`<span class="billState pending">⏳ Online payment pending · ${providerLabel(pay.provider)} ${rs(pay.amount||b.total)} — check account</span>`
     :info.allServed?`<span class="billState ready">🧾 BILL READY · Served ${readyTime}</span>`
     :info.ready?`<span class="billState ready">🧾 BILL READY · ${info.served}/${list.length} served</span>`
     :`<span class="billState">🍳 In kitchen · bill will appear here when served</span>`;
@@ -3505,16 +3685,16 @@ function renderCashier(force){
     ${contactPanel(t,list,"Card")}
     <div class="payActions"><button class="btn green pressable wide" onclick="confirmCard('${esc(t)}',this)">✓ Card charged · Mark paid · Clear table</button></div></div>`;
   }else{
-   panel=`<div class="payPanel"><h4>📱 Online payment</h4><p>Send a payment request for <b>${rs(b.total)}</b> (Table ${esc(t)}). It stays <b>pending</b> until you confirm the money arrived.</p>
-    ${pay.state==="pending"?`<p><b>Request ${esc(pay.requestId||"")}</b> sent ${pay.requestedAt?new Date(pay.requestedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""} · waiting for customer.</p>`:""}
+    panel=`<div class="payPanel"><h4>📱 Online payment — JazzCash / Easypaisa</h4><p>Bill total <b>${rs(b.total)}</b> (${String(t).startsWith("Delivery")?esc(t):"Table "+esc(t)}). Customer tap “I have paid” only makes it <b>pending</b> — check the actual ${pay.provider?providerLabel(pay.provider):"JazzCash/Easypaisa"} account. Screenshot alone is not proof.</p>
+     ${pay.state==="pending"?`<p><b>⏳ Customer says paid:</b> ${providerLabel(pay.provider)} ${rs(pay.amount||b.total)}${pay.claimedAt?" · "+new Date(pay.claimedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}${pay.requestId?" · "+esc(pay.requestId):""}. ${(+pay.amount&&+pay.amount!==b.total)?"<b>Claimed amount differs from bill total — check difference before confirming.</b>":"Check account history, then tap Money received."}</p>`:""}
     ${contactPanel(t,list,"Online")}
     <div class="payActions">
      <button class="btn gold pressable" onclick="sendOnlineRequest('${esc(t)}',this)">${pay.state==="pending"?"↻ Resend WhatsApp request":"📱 Send WhatsApp request"}</button>
      <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="copyOnlineRequest('${esc(t)}')">Copy payment request</button>
      ${pay.state==="pending"
-       ?`<button class="btn green pressable" onclick="confirmOnline('${esc(t)}',this)">✓ Payment received · Clear table</button>
+        ?`<button class="btn green pressable" onclick="confirmOnline('${esc(t)}',this)">✓ Money received · Clear table</button>
          <button class="btn ghost pressable" style="color:var(--red);border-color:rgba(216,48,48,.4)" onclick="cancelOnline('${esc(t)}')">Cancel pending request</button>`
-       :`<button class="btn green pressable wide" onclick="confirmOnline('${esc(t)}',this)">✓ Already received · Mark paid</button>`}
+        :`<button class="btn green pressable wide" onclick="confirmOnline('${esc(t)}',this)">✓ Money received in account · Mark paid</button>`}
     </div></div>`;
   }
   return `<div class="billCard ${info.ready?"billReady":""} ${_cashierFlash.has(billKey(t))?"billFlash":""}" data-bill-table="${esc(t)}">
@@ -3527,7 +3707,7 @@ function renderCashier(force){
    <div class="toggleRow"><span>GST 5% ${b.tax?"· "+rs(b.tax):""}</span><button class="switch ${store.get("m24_tax_"+t,false)?"on":""}" aria-label="Toggle GST" onclick="toggleBill('${esc(t)}','tax')"></button></div>
    <div class="toggleRow"><span>Service 5% ${b.svc?"· "+rs(b.svc):""}</span><button class="switch ${store.get("m24_svc_"+t,false)?"on":""}" aria-label="Toggle service" onclick="toggleBill('${esc(t)}','svc')"></button></div>
    <div class="ttotal"><span>Total bill</span><span>${rs(b.total)}</span></div>
-   <div class="payRow">${["Cash","Card","Online"].map(m=>`<button class="${method===m?"on":""}" onclick="setPay('${esc(t)}','${m}',this)">${m==="Cash"?"💵":m==="Card"?"💳":"📱"} ${m}</button>`).join("")}</div>
+   <div class="payRow">${["Cash","Card","Online"].map(m=>`<button class="${method===m?"on":""}" onclick="setPay('${esc(t)}','${m}',this)">${m==="Cash"?"💵":m==="Card"?"💳":"📱"} ${m==="Cash"&&String(t).startsWith("Delivery")?"COD":m}</button>`).join("")}</div>
    ${panel}
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
     <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="shareBill('${esc(t)}')">WhatsApp bill</button>
@@ -3581,8 +3761,9 @@ function makeOnlinePending(t){
  const b=billCalc(t);if(!b.list.length)return null;
  const contact=captureContact(t,"Online",b.total);if(!contact)return null;
  const existing=paymentOf(b.list);
- const pay={state:"pending",method:"Online",amount:b.total,subtotal:b.sub,tax:b.tax,service:b.svc,
-   requestId:existing.requestId||("M24-T"+t+"-"+Date.now().toString(36).toUpperCase()),requestedAt:Date.now()};
+  const pay=Object.assign({},existing,{state:"pending",method:"Online",amount:b.total,subtotal:b.sub,tax:b.tax,service:b.svc,
+    requestId:existing.requestId||("M24-T"+t+"-"+Date.now().toString(36).toUpperCase()),
+    requestedAt:existing.requestedAt||Date.now(),source:existing.source||"cashier"});
  const all=orders(),changed=[];
   all.forEach(o=>{if(String(o.table)===String(t)&&!o.paid){o.payMethod="Online";o.payment=pay;
     if(contact&&!contact.declined){o.phone=contact.phone;o.marketing=contact}changed.push(o)}});
@@ -3610,16 +3791,33 @@ async function copyOnlineRequest(t){
   try{document.execCommand("copy");toast("Payment request copied")}catch(_){toast("Copy failed — use WhatsApp request")}ta.remove()}
 }
 function confirmOnline(t,btn){
- const b=billCalc(t),pay=paymentOf(b.list);
- const contact=captureContact(t,"Online",b.total);if(!contact)return;
- finalizePayment(t,"Online",{requestId:pay.requestId||null,requestedAt:pay.requestedAt||null,contact},btn);
-}
+  const b=billCalc(t),pay=paymentOf(b.list);
+  /* Customer-claimed payment must not be blocked by marketing-number
+     capture: use a number already on the order if present, else record
+     declined. Cashier confirming actual money received is the gate. */
+  let contact=null;
+  if(pay.state==="pending"&&pay.source==="customer"){
+   const existing=b.list.find(o=>o.phone);
+   const norm=existing?normalizePkPhone(existing.phone):null;
+   contact=norm?{name:(b.list.find(o=>o.name)||{}).name||"",phone:norm.local,wa:norm.wa,consent:false,declined:false}
+               :{declined:true,phone:"",consent:false,name:(b.list.find(o=>o.name)||{}).name||""};
+  }else if(payDraftVal(t,"phone")||b.list.some(o=>o.phone)||(payDraft[t]&&payDraft[t].declined)){
+   contact=captureContact(t,"Online",b.total);if(!contact)return;
+  }else{
+   /* No number given: confirming money received must not be blocked. */
+   contact={declined:true,phone:"",consent:false,name:(b.list.find(o=>o.name)||{}).name||""};
+  }
+  finalizePayment(t,"Online",{provider:pay.provider||null,requestId:pay.requestId||null,
+   requestedAt:pay.requestedAt||null,claimedAt:pay.claimedAt||null,claimedAmount:pay.amount||null,
+   confirmedBy:"cashier",contact},btn);
+ }
 function cancelOnline(t){
  const all=orders(),changed=[];
  all.forEach(o=>{if(String(o.table)===String(t)&&!o.paid&&o.payment&&o.payment.state==="pending"){
-   o.payment={state:"unpaid"};changed.push(o)}});
+    o.payment={state:o.type==="delivery"?"cod":"unpaid",method:o.type==="delivery"?"COD":"Online",
+     provider:o.payment.provider||null,cancelledAt:Date.now(),cancelledBy:"cashier"};changed.push(o)}});
  saveOrders(all);syncPaymentOrders(changed,{paid:false,payMethod:"Online",paidTotal:null});
- _staffSig="";renderCashier();toast("Online request cancelled · Table "+t);
+ _staffSig="";renderCashier();toast("Online claim cancelled — still unpaid · "+t);
 }
 function markPaid(t,btn){const b=billCalc(t);
  if(b.method==="Card")return confirmCard(t,btn);
