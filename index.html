@@ -1244,6 +1244,72 @@ button{min-height:40px}
  .payTick .tickCircle,.payTick .tickMark{animation:none!important;stroke-dashoffset:0}
 }
 
+/* ===== final20: hero dots/branch fix + visible animation speed =====
+   Root cause of huge vertical dots: final18 button{min-height:40px}
+   stretched the 9px carousel dots to 40px tall. Dots are exempt now,
+   small + horizontal, in reserved space below the CTA (slide bottom
+   padding), never overlapping the button. */
+.carousel{min-height:0}
+.slide{padding:30px 24px 66px;min-height:340px}
+.slide h1{font-size:clamp(36px,10.5vw,44px);max-width:min(320px,72vw);overflow-wrap:break-word}
+.slide .sub{max-width:min(300px,68vw);line-height:1.45}
+.slide .branch{max-width:min(262px,64vw);line-height:1.5}
+.slide .cta{margin-top:16px;max-width:100%}
+.dots{left:24px;bottom:20px;gap:6px;align-items:center;padding:7px 10px;border-radius:99px;background:rgba(10,6,5,.45);backdrop-filter:blur(4px)}
+.dots button{min-height:0!important;height:8px;width:8px;flex:0 0 auto;padding:0;border:0}
+.dots button.on{width:26px;height:8px}
+.progress{height:3px}
+/* branch selector: label on its own row, two equal branch cards below
+   (was: label orphaned at left, cards squeezed/wrapped beside it) */
+.branchBar{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:stretch}
+.branchBar .blab{grid-column:1/-1}
+.branchBar button{min-width:0;width:100%;line-height:1.4;overflow-wrap:break-word}
+.branchBar button small{display:block;margin-top:3px;font-weight:650;opacity:.88;line-height:1.4}
+#branchBar{min-height:0}
+/* animation speed: smooth and actually visible (350-600ms), not blink-fast.
+   Hero auto-slide also slower: 6.8s per slide (timer in JS matches). */
+.view.on{animation:viewInSoft .55s var(--ease)}
+.rise{animation:rise .65s var(--ease) both}
+.pressable{transition:transform .45s var(--ease2),box-shadow .5s,background .45s,border-color .45s}
+.item,.popCard,.row,.socialCard,.catTile{transition:transform .55s var(--ease),border-color .45s,box-shadow .55s}
+.chip,.catTile,nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button{transition:all .45s var(--ease)}
+.toast{transition:opacity .45s ease,transform .55s var(--ease)}
+.toast.on{animation:pillIn .6s cubic-bezier(.22,1.35,.36,1)}
+.modal{transition:opacity .45s ease}
+.modal .sheet{transition:transform .55s var(--ease),opacity .45s ease}
+.searchSuggest{transition:opacity .4s ease,transform .55s var(--ease),visibility 0s linear .55s}
+.search.expanded .searchSuggest{transition:opacity .4s ease,transform .55s var(--ease)}
+.glidePill.ready{transition:transform .6s cubic-bezier(.22,1.25,.36,1),width .6s cubic-bezier(.22,1.25,.36,1),height .5s ease,opacity .35s ease}
+.trackSlides{transition:transform 1.05s var(--ease)}
+.slide .art .photo{animation:kenburns 9s var(--ease) both}
+.progress.run{animation:prog 6.8s linear forwards}
+.dots button{transition:width .55s var(--ease),background-color .45s ease}
+body.settled .slide.active .kick,body.settled .slide.active h1,
+body.settled .slide.active .sub,body.settled .slide.active .cta{animation:slideText .75s var(--ease) both!important}
+body.settled .slide.active h1{animation-delay:.1s!important}
+body.settled .slide.active .sub{animation-delay:.2s!important}
+body.settled .slide.active .cta{animation-delay:.3s!important}
+.wordFade .w{animation-duration:.7s}
+.tilt{transition:transform .5s var(--ease)}
+.payTick .tickCard{animation-duration:.6s}
+.payTick .tickCircle{animation-duration:.75s}
+.payTick .tickMark{animation-duration:.55s;animation-delay:.5s}
+.ripple{animation-duration:.7s}
+@media(max-width:430px){
+ .slide{padding:26px 20px 64px;min-height:352px}
+ .dots{left:20px;bottom:18px}
+ .branchBar{grid-template-columns:1fr 1fr}
+}
+@media(max-width:360px){
+ .slide h1{font-size:34px}
+ .branchBar{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .view.on,.rise,.toast.on,body.settled .slide.active .kick,body.settled .slide.active h1,
+ body.settled .slide.active .sub,body.settled .slide.active .cta{animation:none!important}
+ .trackSlides,.pressable,.item,.popCard,.row,.modal .sheet{transition:none!important}
+}
+
 </style></head><body>
 <div class="wrap">
 <div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
@@ -1805,7 +1871,7 @@ function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeou
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final19";
+const APP_VERSION="final20";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -2532,7 +2598,7 @@ function wordFadeIn(root){
   const words=h.textContent.trim().split(/\s+/).filter(Boolean);
   if(words.length<2||words.length>10)return;
   h.dataset.wordFaded="1";h.classList.add("wordFade");
-  h.innerHTML=words.map((w,i)=>`<span class="w" style="animation-delay:${i*70}ms">${esc(w)}</span>`).join(" ");
+  h.innerHTML=words.map((w,i)=>`<span class="w" style="animation-delay:${i*90}ms">${esc(w)}</span>`).join(" ");
  });
 }
 /* grow-from-card: remember tapped card, detail sheet grows from it */
@@ -2553,7 +2619,7 @@ openSheet=function(id){
  sh.animate([
   {transform:`translate(${dx*.35}px,${Math.max(40,dy*.45)}px) scale(.82)`,opacity:.35,borderRadius:"34px"},
   {transform:"translate(0,0) scale(1)",opacity:1}
- ],{duration:460,easing:"cubic-bezier(.22,1.15,.36,1)"});
+ ],{duration:600,easing:"cubic-bezier(.22,1.15,.36,1)"});
 };
 /* 3d tilt: fine-pointer hover only, so touch scrolling is never hijacked */
 if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!reduced){
@@ -4387,7 +4453,7 @@ function showSlide(i,manual){
  document.querySelectorAll("#dots button").forEach((el,j)=>el.classList.toggle("on",j===slideIdx));
  const prog=$("slideProg");prog.classList.remove("run");void prog.offsetWidth;if(!reduced)prog.classList.add("run");
  clearInterval(slideTimer);
- if(!reduced)slideTimer=setInterval(()=>{if(!document.hidden&&$("view-hub").classList.contains("on")&&!document.querySelector(".search.expanded"))showSlide(slideIdx+1)},4600);
+ if(!reduced)slideTimer=setInterval(()=>{if(!document.hidden&&$("view-hub").classList.contains("on")&&!document.querySelector(".search.expanded"))showSlide(slideIdx+1)},6800);
 }
 showSlide(0);
 (function(){let x0=null;const c=$("carousel");
