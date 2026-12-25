@@ -1209,6 +1209,41 @@ button{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){.skeleton::after{animation:none}.cartbar{transition:none}}
 
+/* ===== final19: animation polish (glide/roll/burst/tick/tilt/pill/grow/word-fade) ===== */
+.glidePill.ready{transition:transform .55s cubic-bezier(.22,1.25,.36,1),width .55s cubic-bezier(.22,1.25,.36,1),height .45s ease,opacity .25s ease}
+.ownerBranchRow .glidePill,.branchBar .glidePill{background:var(--red);border-radius:13px}
+.ownerBranchRow.glideHost>button.on,.branchBar.glideHost>button.on{color:#fff}
+.toast{border-radius:99px!important;display:flex;align-items:center;gap:9px;justify-content:center;text-align:center;
+ box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);border:1px solid rgba(242,215,173,.28)}
+.toast::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--gold);
+ box-shadow:0 0 0 0 rgba(222,153,78,.55);animation:pillPulse 1.6s ease-out infinite}
+.toast.on{animation:pillIn .45s cubic-bezier(.22,1.35,.36,1)}
+@keyframes pillIn{0%{transform:translate(-50%,-14px) scale(.9)}60%{transform:translate(-50%,3px) scale(1.02)}100%{transform:translate(-50%,0) scale(1)}}
+@keyframes pillPulse{0%{box-shadow:0 0 0 0 rgba(222,153,78,.5)}100%{box-shadow:0 0 0 9px rgba(222,153,78,0)}}
+.likeBurst{position:fixed;z-index:120;pointer-events:none;width:6px;height:6px;border-radius:50%}
+.payTick{position:fixed;inset:0;z-index:130;display:grid;place-items:center;pointer-events:none;background:rgba(20,5,7,.28)}
+.payTick .tickCard{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:28px;
+ padding:26px 34px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.5);animation:tickCardIn .45s cubic-bezier(.22,1.35,.36,1)}
+.payTick svg{width:84px;height:84px}
+.payTick .tickCircle{stroke:var(--gold);stroke-width:3;fill:none;stroke-dasharray:290;stroke-dashoffset:290;animation:tickDraw .6s ease forwards}
+.payTick .tickMark{stroke:#7ee2a0;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;
+ stroke-dasharray:60;stroke-dashoffset:60;animation:tickDraw .45s .4s ease forwards}
+.payTick b{display:block;font-size:22px;margin-top:8px}.payTick small{color:var(--muted);font-weight:800}
+@keyframes tickCardIn{from{transform:scale(.8) translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tickDraw{to{stroke-dashoffset:0}}
+.tilt{transform-style:preserve-3d;transition:transform .35s var(--ease);will-change:transform}
+.tiltReset{transition:transform .5s cubic-bezier(.22,1.25,.36,1)}
+.wordFade .w{display:inline-block;opacity:0;transform:translateY(.45em);animation:wordUp .55s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes wordUp{to{opacity:1;transform:none}}
+.rollNum{font-variant-numeric:tabular-nums}
+.detailSheet.growFromCard{transform-origin:50% 100%}
+@media(prefers-reduced-motion:reduce){
+ .glidePill.ready,.tilt,.tiltReset{transition:none!important}
+ .toast.on,.toast::before,.payTick .tickCard,.wordFade .w{animation:none!important}
+ .wordFade .w{opacity:1;transform:none}
+ .payTick .tickCircle,.payTick .tickMark{animation:none!important;stroke-dashoffset:0}
+}
+
 </style></head><body>
 <div class="wrap">
 <div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
@@ -1770,7 +1805,7 @@ function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeou
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final18";
+const APP_VERSION="final19";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -2426,6 +2461,123 @@ const DB={
   }
 };
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ===== final19 animation helpers ===== */
+const _rollPrev=new Map();
+function rollNumber(el,to,fmt){
+ if(!el)return;to=+to||0;fmt=fmt||(v=>Math.round(v).toLocaleString("en-PK"));
+ const key=el.id||el;const from=_rollPrev.has(key)?_rollPrev.get(key):to;
+ _rollPrev.set(key,to);el.classList.add("rollNum");
+ if(reduced||from===to||!el.animate){el.textContent=fmt(to);return}
+ const t0=performance.now(),dur=550;
+ cancelAnimationFrame(el._rollRaf);
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+  el.textContent=fmt(from+(to-from)*e);
+  if(k<1)el._rollRaf=requestAnimationFrame(step);else el.textContent=fmt(to)};
+ el._rollRaf=requestAnimationFrame(step);
+}
+function rollMoney(el,v){rollNumber(el,v,x=>rs(Math.round(x)))}
+function rollKpis(root){
+ if(!root)return;
+ root.querySelectorAll(".kpi b").forEach((b,i)=>{
+  const txt=b.textContent.trim();const num=parseFloat(txt.replace(/[^0-9.\-]/g,""));
+  if(!isFinite(num))return;
+  const label=(b.closest(".kpi")?.querySelector("small")?.textContent||"kpi"+i).trim();
+  const isRs=/Rs/.test(txt),isPct=/%/.test(txt);
+  /* seed previous from map keyed by label so rebuilds still roll */
+  const mapKey="kpi:"+label;
+  {const prev=_rollPrev.get(mapKey);
+   if(prev!=null&&prev!==num&&!reduced){
+     const from=prev;_rollPrev.set(mapKey,num);const t0=performance.now();
+     const step=t=>{const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3),v=from+(num-from)*e;
+      b.textContent=isRs?rs(Math.round(v)):Math.round(v).toLocaleString("en-PK")+(isPct?"%":"");
+      if(k<1)requestAnimationFrame(step)};
+     requestAnimationFrame(step);return}}
+  _rollPrev.set(mapKey,num);
+ });
+}
+function likeBurst(btn){
+ if(reduced||!btn)return;const r=btn.getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const colors=["#D83030","#DE994E","#F2D7AD","#ff7a8a","#7ee2a0"];
+ for(let i=0;i<12;i++){
+  const d=document.createElement("span");d.className="likeBurst";
+  d.style.background=colors[i%colors.length];d.style.left=cx+"px";d.style.top=cy+"px";
+  if(i%3===0){d.style.borderRadius="2px";d.style.width="5px";d.style.height="8px"}
+  document.body.appendChild(d);
+  const a=(i/12)*Math.PI*2+Math.random()*.4,dist=34+Math.random()*30;
+  d.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},
+   {transform:`translate(${Math.cos(a)*dist-3}px,${Math.sin(a)*dist-14}px) scale(.2) rotate(${Math.random()*160-80}deg)`,opacity:0}],
+   {duration:620+Math.random()*220,easing:"cubic-bezier(.22,1,.36,1)"}).onfinish=()=>d.remove();
+ }
+}
+let _payTickT=null;
+function showPayTick(t,total,method){
+ document.querySelectorAll(".payTick").forEach(x=>x.remove());clearTimeout(_payTickT);
+ const o=document.createElement("div");o.className="payTick";o.setAttribute("role","status");
+ o.innerHTML=`<div class="tickCard"><svg viewBox="0 0 100 100" aria-hidden="true">
+  <circle class="tickCircle" cx="50" cy="50" r="46"/>
+  <path class="tickMark" d="M32 52 L45 65 L70 38"/></svg>
+  <b>Paid ${rs(total)}</b><small>${String(t).startsWith("Delivery")?esc(t):"Table "+esc(t)} · ${esc(method)}</small></div>`;
+ document.body.appendChild(o);
+ _payTickT=setTimeout(()=>{if(reduced){o.remove();return}
+  o.animate([{opacity:1},{opacity:0}],{duration:280,easing:"ease"}).onfinish=()=>o.remove()},1500);
+}
+function wordFadeIn(root){
+ if(!root||reduced)return;
+ root.querySelectorAll("h1,h2").forEach(h=>{
+  if(h.dataset.wordFaded)return;
+  /* only split plain-text headings: nested markup/icons stay untouched */
+  if(h.children.length)return;
+  const words=h.textContent.trim().split(/\s+/).filter(Boolean);
+  if(words.length<2||words.length>10)return;
+  h.dataset.wordFaded="1";h.classList.add("wordFade");
+  h.innerHTML=words.map((w,i)=>`<span class="w" style="animation-delay:${i*70}ms">${esc(w)}</span>`).join(" ");
+ });
+}
+/* grow-from-card: remember tapped card, detail sheet grows from it */
+let _lastCardRect=null;
+document.addEventListener("pointerdown",e=>{
+ const card=e.target.closest&&e.target.closest(".item,.popCard,.nyCard");
+ if(card)_lastCardRect=card.getBoundingClientRect();
+},true);
+const _openSheet19=openSheet;
+openSheet=function(id){
+ _openSheet19(id);
+ if(id!=="detailSheet"||reduced||!_lastCardRect)return;
+ const sh=document.querySelector("#detailSheet .sheet");if(!sh||!sh.animate)return;
+ const r=_lastCardRect,sr=sh.getBoundingClientRect();
+ const dx=(r.left+r.width/2)-(sr.left+sr.width/2);
+ const dy=(r.top+r.height/2)-(sr.top+sr.height/2);
+ sh.classList.add("growFromCard");
+ sh.animate([
+  {transform:`translate(${dx*.35}px,${Math.max(40,dy*.45)}px) scale(.82)`,opacity:.35,borderRadius:"34px"},
+  {transform:"translate(0,0) scale(1)",opacity:1}
+ ],{duration:460,easing:"cubic-bezier(.22,1.15,.36,1)"});
+};
+/* 3d tilt: fine-pointer hover only, so touch scrolling is never hijacked */
+if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!reduced){
+ let tiltEl=null,tiltRaf=0;
+ document.addEventListener("pointermove",e=>{
+  const card=e.target.closest&&e.target.closest(".popCard,.item,.kpi,.nyCard,.dashCard");
+  if(card!==tiltEl){
+   if(tiltEl){tiltEl.classList.add("tiltReset");tiltEl.style.transform="";const old=tiltEl;
+    setTimeout(()=>old.classList.remove("tilt","tiltReset"),520)}
+   tiltEl=card;if(tiltEl)tiltEl.classList.add("tilt");
+  }
+  if(!tiltEl||tiltRaf)return;
+  const x=e.clientX,y=e.clientY;
+  tiltRaf=requestAnimationFrame(()=>{tiltRaf=0;if(!tiltEl)return;
+   const r=tiltEl.getBoundingClientRect();
+   const px=(x-r.left)/r.width-.5,py=(y-r.top)/r.height-.5;
+   tiltEl.style.transform=`perspective(900px) rotateX(${(-py*5).toFixed(2)}deg) rotateY(${(px*6).toFixed(2)}deg) translateY(-2px)`;
+  });
+ },{passive:true});
+ document.addEventListener("pointerleave",()=>{
+  if(tiltEl){tiltEl.style.transform="";tiltEl=null}
+ },true);
+}
+wordFadeIn(document.querySelector(".view.on"));
 /* table shown in carousel/profile */
 $("wifiName").textContent=WIFI_NAME;
 paintOfflineBar();setTimeout(flushOrderQueue,1200);setInterval(()=>{paintOfflineBar();if(navigator.onLine)flushOrderQueue()},15000);
@@ -2467,7 +2619,7 @@ function showView(view){
  if(view===currentView&&$("view-"+view).classList.contains("on"))return; /* re-showing same view restarted its animation */
  const prev=$("view-"+currentView);if(prev)prev.classList.remove("on");
  currentView=view;document.body.dataset.view=view;
- $("view-"+view).classList.add("on");
+ $("view-"+view).classList.add("on");if(typeof wordFadeIn==="function")wordFadeIn($("view-"+view));
  window.scrollTo({top:0,behavior:"instant"});updateCartBar();
  if(view==="menu"&&!menuRendered){renderMenu();setTimeout(()=>{if(typeof refreshGlides==="function")refreshGlides("nav.tabs")},60)}
  if(view==="staff")renderStaff();
@@ -2774,7 +2926,7 @@ function toggleLove(name,btn){
  btn.textContent=loved.has(name)?"♥":"♡";btn.classList.toggle("loved",loved.has(name));
  if(loved.has(name)&&!reduced&&btn.animate)btn.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
  _popSig=""; /* heart state is already painted above; next full render must not be skipped */
- if(loved.has(name))toast("Saved to favourites ♥");
+ if(loved.has(name)){likeBurst(btn);toast("Saved to favourites ♥")}
 }
 
 /* menu list */
@@ -2815,8 +2967,8 @@ function renderCart(){
    <span class="qty" style="margin:0"><button aria-label="Remove one" onclick="setQty('${esc(name)}',${q-1},this)">−</button><span class="n">${q}</span><button aria-label="Add one" onclick="setQty('${esc(name)}',${q+1},this)">+</button></span>
    <span>${rs(priceOf(name)*q)}</span></div>`).join("")
   :`<p style="color:var(--muted);padding:14px 0">Your cart is empty — add something tasty 🍕</p>`;
- $("cartTotal").textContent=rs(cartTotal());
- const bs=$("billSub");if(bs)bs.textContent=rs(cartTotal());
+ rollMoney($("cartTotal"),cartTotal());
+ const bs=$("billSub");if(bs)rollMoney(bs,cartTotal());
  const up=$("upsellBox");
  if(up){const names=Object.keys(cart).join(" ").toLowerCase();
   const sug=[["Cold Drink","🥤 Add a drink","from Rs 80",!names.includes("drink")&&!names.includes("pepsi")],
@@ -2830,7 +2982,7 @@ function updateCartBar(pop){
  const show=n>0&&currentView!=="staff"&&currentView!=="owner"&&currentView!=="cashier";
  if(bar.classList.contains("on")!==show)bar.classList.toggle("on",show);
  const badge=$("cartBadge");if(badge.textContent!==String(n))badge.textContent=n;
- const tot=rs(cartTotal());if($("cartBarTotal").textContent!==tot)$("cartBarTotal").textContent=tot;
+ rollMoney($("cartBarTotal"),cartTotal());
  if(pop&&!reduced&&badge.animate)badge.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
 }
 function syncBuy(name){
@@ -4013,7 +4165,7 @@ function finalizePayment(t,method,details,btn){
   if(ty)saveOrders(orders());
  delete payDraft[t];_cashierSeenReady.delete(billKey(t));_staffSig="";renderStaff(true);renderCashier(true);refreshTicket();
  sfx("payment");paintServiceAlerts();
- toast("Table "+t+" paid "+rs(b.total)+" · "+method+" ✓");
+ toast("Table "+t+" paid "+rs(b.total)+" · "+method+" ✓");showPayTick(t,b.total,method);
  optimisticSync(snap,syncPaymentOrders(orders().filter(o=>paidList.some(x=>x.no===o.no)),{paid:true,payMethod:method,paidTotal:b.total}),
   "Payment not synced — table restored as unpaid")
   .catch(()=>{saveThankQueue(snapThank);if(snapDraft)payDraft[t]=snapDraft;_staffSig="";renderCashier(true)});
@@ -4641,7 +4793,7 @@ function renderMonthly(){
      <span class="mLab">${x.label}${x.current?" · now":""}</span></div>`).join("")}
   </div>
   <table class="monthTable"><thead><tr><th>Month</th><th>Earning</th><th>Orders</th><th>Avg order</th></tr></thead>
-  <tbody>${months.slice().reverse().map(x=>`<tr class="${x.current?"current":""}"><td>${x.full}${x.current?" (so far)":""}</td><td>${rs(x.rev)}</td><td>${x.orders}</td><td>${rs(x.avg)}</td></tr>`).join("")}</tbody></table>`;
+  <tbody>${months.slice().reverse().map(x=>`<tr class="${x.current?"current":""}"><td>${x.full}${x.current?" (so far)":""}</td><td>${rs(x.rev)}</td><td>${x.orders}</td><td>${rs(x.avg)}</td></tr>`).join("")}</tbody></table>`;rollKpis(box);
 }
 let _ownerSig="";
 document.addEventListener("focusout",e=>{
@@ -4673,7 +4825,7 @@ function renderOwner(force){
   ["Avg. order value",rs(avg),deltaTxt(avg,prevAvg,prevLabel)],
   ["Preparing",preparing,deltaTxt(preparing,prevPrep,prevLabel)]]
   .map(([l,v,d])=>`<div class="kpi"><small>${l}</small><b>${v}</b><span class="delta ${d.startsWith("▼")?"down":""}">${d}</span></div>`).join("");
- $("ownerKpis").removeAttribute("aria-busy");renderMonthly();
+ $("ownerKpis").removeAttribute("aria-busy");rollKpis($("ownerKpis"));renderMonthly();
  /* order preparation queue */
  const queue=list.filter(o=>["waiting","new","preparing","ready"].includes(o.status)).slice(0,5);
  $("prepQueue").innerHTML=queue.length?queue.map(o=>`<div class="queueRow">
@@ -4905,7 +5057,7 @@ function btnRestore(btn){if(!btn)return;
  btn.classList.remove("is-progress","is-success")}
 
 /* tap pill glide */
-const GLIDE_HOSTS="nav.tabs,.drinkBrands,#ownerRange,.payRow"; /* .sizes chips keep their gold fill: no pill in 25 menu cards */
+const GLIDE_HOSTS="nav.tabs,.drinkBrands,#ownerRange,.payRow,.ownerBranchRow,.branchBar"; /* .sizes chips keep their gold fill: no pill in 25 menu cards */
 function refreshGlides(only){
  const hosts=typeof only==="string"?[...document.querySelectorAll(only)]
    :only&&only.nodeType?[only]:[...document.querySelectorAll(GLIDE_HOSTS)];
@@ -4992,6 +5144,8 @@ function initSearch(inputId,isHub){
 }
 initSearch("hubSearch",true);initSearch("menuSearch",false);
 refreshGlides("nav.tabs");setTimeout(()=>refreshGlides("nav.tabs"),350);
+
+
 
 observeLazyImages(document);
 applyAccessRoute();
