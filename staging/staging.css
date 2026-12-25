@@ -1,0 +1,64 @@
+/* M24 STAGING only. WEBSITE.md: keep M24 colours/fonts, one clear action,
+   errors next to the field, touch targets >=44px, focus visible, motion
+   only to confirm a tap. New effects on this page: staging banner,
+   toast type change, screenshot preview fade. Nothing else. */
+:root{--staging-h:46px}
+body{padding-top:var(--staging-h)}
+.stagingBar{position:fixed;inset:0 0 auto 0;height:var(--staging-h);z-index:9999;
+ display:flex;align-items:center;gap:10px;padding:0 12px;
+ background:#F2D7AD;color:#3C1518;font:700 13px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ border-bottom:3px solid #D83030}
+.stagingBar b{letter-spacing:.06em}
+.stagingBar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.stagingBar button{min-height:38px;padding:8px 14px;border-radius:99px;background:#3C1518;color:#F2D7AD;font-weight:800}
+.stagingBar button:focus-visible,.stagingPanel button:focus-visible,
+.shotBox button:focus-visible,.shotBox input:focus-visible{outline:3px solid #D83030;outline-offset:2px}
+.stagingPanel{position:fixed;inset:var(--staging-h) 0 auto 0;z-index:9998;max-height:calc(100dvh - var(--staging-h));
+ overflow:auto;background:#2c1013;color:#F2D7AD;padding:18px 16px 24px;border-bottom:2px solid rgba(242,215,173,.25);
+ font:400 15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.stagingPanel[hidden]{display:none}
+.stagingPanel h2{font-size:20px;margin:0 0 6px}
+.stagingPanel p{color:rgba(242,215,173,.78);max-width:65ch;margin:0 0 14px}
+.flagRow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(242,215,173,.16)}
+.flagRow div{flex:1;min-width:0}
+.flagRow b{display:block}
+.flagRow small{color:rgba(242,215,173,.68)}
+.flagRow button{min-width:76px;min-height:44px;border-radius:99px;padding:10px 14px;font-weight:900;
+ background:rgba(242,215,173,.12);color:#F2D7AD;border:1.5px solid rgba(242,215,173,.35)}
+.flagRow button[aria-pressed="true"]{background:#DE994E;color:#3C1518;border-color:#DE994E}
+.stagingPanel .panelBtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stagingPanel .panelBtns button{min-height:44px;padding:11px 16px;border-radius:14px;font-weight:800;
+ background:rgba(242,215,173,.12);color:#F2D7AD;border:1.5px solid rgba(242,215,173,.35)}
+.stagingPanel pre{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.35);
+ border:1px solid rgba(242,215,173,.2);border-radius:14px;padding:12px;font-size:12.5px;max-height:220px;overflow:auto}
+/* Toast types: colour is never the only signal — staging.js adds a
+   text label (Done / Problem / Note) before the message. */
+.toast{border:2px solid transparent}
+.toast.t-success{border-color:#7fb069}
+.toast.t-error{border-color:#D83030;background:#fff1f1;color:#5b1010}
+.toast.t-warn{border-color:#DE994E}
+.toast.t-info{border-color:rgba(242,215,173,.55)}
+/* Payment screenshot field, inside the existing bill box */
+.shotBox{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(60,21,24,.35);text-align:left}
+.shotBox h5{margin:0 0 4px;font-size:15.5px;color:#3C1518}
+.shotBox p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:rgba(60,21,24,.82)}
+.shotBox label{display:block;font-weight:800;font-size:14px;color:#3C1518;margin-bottom:6px}
+.shotBox input[type=file]{width:100%;min-height:48px;padding:10px;border:1.5px solid rgba(60,21,24,.4);
+ border-radius:14px;background:#fff;color:#3C1518;font:inherit;font-size:15px}
+.shotErr{display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff1f1;
+ border:1.5px solid #D83030;color:#7a1212;font-size:14px;font-weight:700;line-height:1.45}
+.shotErr.on{display:block}
+.shotOk{display:none;margin-top:10px;gap:12px;align-items:center}
+.shotOk.on{display:flex}
+.shotOk img{width:84px;height:84px;object-fit:cover;border-radius:14px;border:1.5px solid rgba(60,21,24,.3);
+ aspect-ratio:1/1;animation:shotIn .35s ease-out}
+@keyframes shotIn{from{opacity:0}to{opacity:1}}
+.shotOk div{flex:1;min-width:0;font-size:13.5px;color:rgba(60,21,24,.85)}
+.shotBtns{display:flex;flex-wrap:wrap;gap:9px;margin-top:11px}
+.shotBtns button{min-height:46px;padding:11px 15px;border-radius:14px;font-weight:900;font-size:14.5px;
+ background:#3C1518;color:#F2D7AD}
+.shotBtns button.secondary{background:transparent;color:#3C1518;border:1.5px solid rgba(60,21,24,.45)}
+.shotBtns button[disabled]{opacity:.55}
+.verifyState{margin-top:10px;font-size:14px;font-weight:700;color:rgba(60,21,24,.88);line-height:1.5}
+@media(max-width:430px){.stagingBar span{display:none}.stagingBar b{flex:1}}
+@media(prefers-reduced-motion:reduce){.shotOk img{animation:none}.toast{transition:none}}

@@ -1,0 +1,19 @@
+{
+  "background_color": "#3C1518",
+  "description": "M24 Pizza staging test page. Not for customers.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "name": "M24 Pizza STAGING \u2014 test only",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "M24 Staging",
+  "start_url": "./?v=staging1",
+  "theme_color": "#3C1518"
+}
