@@ -1356,6 +1356,25 @@ button.is-success .bpBar i{transition:width .45s var(--ease)}
  button.is-progress .bpLabel,button.is-success .bpLabel,.bpCheck{animation:none!important}
 }
 
+/* ===== final23: payment screenshot ===== */
+.shotBox{margin-top:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.5);border:1.5px solid rgba(60,21,24,.22)}
+.shotBox b{display:block;font-size:15px}.shotBox small{display:block;margin-top:3px;color:rgba(60,21,24,.72);line-height:1.45}
+.shotPick{width:100%;min-height:54px;margin-top:10px;border-radius:14px;border:2px dashed rgba(216,48,48,.55);background:#fff;color:var(--red);font-weight:950;font-size:15px}
+.shotPreview{display:flex;gap:12px;align-items:center;margin-top:10px}
+.shotPreview img,.shotThumb{width:76px;height:96px;object-fit:cover;border-radius:12px;border:2px solid rgba(60,21,24,.25);background:#fff;cursor:pointer}
+.shotPreview .shotMeta{flex:1;font-size:13px;line-height:1.45;font-weight:800}
+.shotActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.shotActions button{min-height:48px;border-radius:13px;font-weight:900;border:2px solid rgba(60,21,24,.25);background:#fff;color:var(--maroon)}
+.shotActions button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.shotState{margin-top:10px;font-weight:900;font-size:13.5px;line-height:1.45}
+.shotState.ok{color:#2e7d32}.shotState.warn{color:#9a5b00}
+.staffShot{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px;border-radius:16px;background:rgba(222,153,78,.16);border:1.5px solid rgba(60,21,24,.22)}
+.staffShot .shotMeta{flex:1;font-size:13.5px;line-height:1.5}
+.shotViewer{position:fixed;inset:0;z-index:999;background:rgba(20,5,7,.94);display:none;align-items:center;justify-content:center;padding:18px}
+.shotViewer.on{display:flex}
+.shotViewer img{max-width:100%;max-height:88vh;border-radius:16px;background:#fff}
+.shotViewer button{position:absolute;top:16px;right:16px;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;font-size:24px;font-weight:950}
+@media (prefers-reduced-motion:reduce){.shotPick,.shotActions button{transition:none!important}}
 /* ===== final22: 19 expensive-app rules, focused 2-3 effects/page =====
    Colours/fonts unchanged. Motion explains: where it came from, that a
    tap worked, or that a number/order changed. Reduced motion at end. */
@@ -1989,7 +2008,7 @@ function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeou
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final22";
+const APP_VERSION="final23";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -2571,6 +2590,30 @@ const DB={
     const row=Array.isArray(data)?data[0]:data;
     if(!row||row.ok!==true)throw new Error("Payment claim was not accepted"+(row&&row.error?" ("+row.error+")":""));
     return row;
+  },
+  async paymentClaimScreenshot(order,provider,shot){
+    /* final23 RPC (supabase/payment-screenshot.sql): validates exact
+       client_ref + unpaid order, stores re-encoded JPEG in private
+       payment_screenshots table (staff/owner read only), sets payment
+       PENDING + screenshotAt. Can never set paid. */
+    if(!DB.live)return{ok:true,mode:"local",state:"pending",provider,amount:order.total,screenshot:true};
+    const c=CONFIG.supabase,ref=orderClientRef(order);
+    if(!ref)throw new Error("Order reference missing");
+    const data=await DB.rest("rpc/m24_payment_claim_screenshot",{method:"POST",
+      headers:{"Authorization":"Bearer "+c.anonKey},
+      body:JSON.stringify({p_restaurant_id:c.restaurantId,p_client_ref:ref,p_provider:provider,
+        p_image_data:shot.dataUrl,p_width:shot.width,p_height:shot.height})});
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row||row.ok!==true)throw new Error("Screenshot was not accepted"+(row&&row.error?" ("+row.error+")":""));
+    return row;
+  },
+  async fetchScreenshot(clientRef){
+    /* Staff/owner only: RLS on payment_screenshots. Anon gets nothing. */
+    if(!DB.live||!clientRef)return null;
+    await DB.refreshSession().catch(()=>null);
+    const rows=await DB.rest("payment_screenshots?restaurant_id=eq."+CONFIG.supabase.restaurantId+
+      "&client_ref=eq."+encodeURIComponent(clientRef)+"&select=image_data,width,height,created_at&limit=1");
+    return Array.isArray(rows)&&rows[0]?rows[0]:null;
   },
   async fetchOrders(limit,offset){
     if(!DB.live)return orders();
@@ -3725,6 +3768,148 @@ async function copyPayNumber(no){
   try{document.execCommand("copy");toast(providerLabel(provider)+" number copied: "+num)}
   catch(_){toast("Copy failed — number is "+num)}ta.remove()}
 }
+
+/* ===== final23: payment screenshot (customer -> cashier/owner) =====
+   Validate by content, re-encode to clean JPEG (strips EXIF), send with
+   the pending claim. Screenshot is evidence only, never proof: cashier
+   still checks the account and taps Money received. */
+const SHOT_MAX_BYTES=3*1024*1024, SHOT_MAX_DATA=280000;
+const _shotDraft={}; /* order no -> {dataUrl,width,height,bytes,name,sent} */
+function validateShotMeta(name,type,size,head){
+ const parts=String(name||"").toLowerCase().split(".");
+ if(parts.length!==2)return{ok:false,error:"Choose one JPG, PNG or WebP screenshot (double extensions like .jpg.php are blocked)"};
+ const ext=parts[1],types={"image/jpeg":["jpg","jpeg"],"image/png":["png"],"image/webp":["webp"]};
+ if(!types[type]||!types[type].includes(ext))return{ok:false,error:"Only JPG, PNG or WebP screenshots allowed — SVG and other files are blocked"};
+ if(!(size>100))return{ok:false,error:"Screenshot file is empty or damaged"};
+ if(size>SHOT_MAX_BYTES)return{ok:false,error:"Screenshot too large — max 3 MB. Crop it and try again"};
+ if(head&&head.length>=12){
+  const jpg=head[0]===0xff&&head[1]===0xd8&&head[2]===0xff;
+  const png=head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47;
+  const webp=String.fromCharCode(head[0],head[1],head[2],head[3])==="RIFF"&&String.fromCharCode(head[8],head[9],head[10],head[11])==="WEBP";
+  const ok=(type==="image/jpeg"&&jpg)||(type==="image/png"&&png)||(type==="image/webp"&&webp);
+  if(!ok)return{ok:false,error:"File content is not a real JPG/PNG/WebP image"};
+ }
+ return{ok:true};
+}
+async function processShotFile(file){
+ const head=new Uint8Array(await file.slice(0,16).arrayBuffer());
+ const v=validateShotMeta(file.name,file.type,file.size,head);
+ if(!v.ok)throw new Error(v.error);
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Screenshot could not be opened — choose another image"));i.src=url});
+  const iw=img.naturalWidth,ih=img.naturalHeight;
+  if(iw<80||ih<80||iw>10000||ih>10000)throw new Error("Screenshot size looks wrong — choose the payment app screenshot");
+  /* Re-encode: strips EXIF/location, fixes type to JPEG, shrinks upload */
+  let scale=Math.min(1,1000/Math.max(iw,ih)),dataUrl="";
+  for(let q=.8;q>=.45;q-=.12){
+   const w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
+   const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+   const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);
+   dataUrl=cv.toDataURL("image/jpeg",q);
+   if(dataUrl.length<=SHOT_MAX_DATA)return{dataUrl,width:w,height:h,bytes:Math.round(dataUrl.length*3/4),name:file.name};
+   scale*=.8;
+  }
+  throw new Error("Screenshot is too detailed to send — crop to the payment success part and try again");
+ }finally{URL.revokeObjectURL(url)}
+}
+function shotDraft(no){
+ if(_shotDraft[no])return _shotDraft[no];
+ try{const d=JSON.parse(localStorage.getItem("m24_shot_"+no)||"null");if(d&&d.dataUrl){_shotDraft[no]=d;return d}}catch(e){}
+ return null;
+}
+function saveShotDraft(no,d){
+ _shotDraft[no]=d;
+ try{if(d)localStorage.setItem("m24_shot_"+no,JSON.stringify(d));else localStorage.removeItem("m24_shot_"+no)}catch(e){}
+}
+async function pickShot(no,input){
+ const file=input.files&&input.files[0];input.value="";
+ if(!file)return;
+ toast("Checking screenshot…");
+ try{
+  const shot=await processShotFile(file);
+  saveShotDraft(no,Object.assign({},shot,{sent:false,at:Date.now()}));
+  _ticketSig="";refreshTicket();
+  toast("Screenshot ready — tap I have paid to send it to cashier");
+ }catch(e){sfx("error");toastError(e.message||"Screenshot rejected")}
+}
+function removeShot(no){saveShotDraft(no,null);delete _shotDraft[no];_ticketSig="";refreshTicket()}
+function viewShotData(dataUrl){
+ let v=document.getElementById("shotViewer");
+ if(!v){v=document.createElement("div");v.id="shotViewer";v.className="shotViewer";
+  v.innerHTML='<button type="button" aria-label="Close screenshot" onclick="closeShotViewer()">×</button><img alt="Payment screenshot">';
+  v.addEventListener("click",e=>{if(e.target===v)closeShotViewer()});document.body.appendChild(v)}
+ v.querySelector("img").src=dataUrl;v.classList.add("on");
+}
+function closeShotViewer(){const v=document.getElementById("shotViewer");if(v){v.classList.remove("on");v.querySelector("img").removeAttribute("src")}}
+function viewShotDraft(no){const d=shotDraft(no);if(d)viewShotData(d.dataUrl)}
+async function shareShotWhatsApp(no){
+ const d=shotDraft(no);if(!d){toast("Choose a screenshot first");return}
+ try{
+  const blob=await (await fetch(d.dataUrl)).blob();
+  const file=new File([blob],"m24-payment-screenshot.jpg",{type:"image/jpeg"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"M24 payment screenshot",text:"M24 order #"+no+" payment screenshot"});return;
+  }
+ }catch(e){if(e&&e.name==="AbortError")return}
+ toast("Share not available here — screenshot is saved on this phone, show it to cashier");
+}
+function customerShotHTML(o,pending){
+ const d=shotDraft(o.no),sent=!!(o.payment&&o.payment.screenshotAt)||!!(d&&d.sent);
+ return `<div class="shotBox">
+  <b>Payment screenshot ${pending?"":"(recommended)"}</b>
+  <small>After paying, add the JazzCash/Easypaisa success screenshot. Cashier and owner can view it here. JPG/PNG/WebP, max 3 MB. Screenshot alone is not proof — cashier still checks the account.</small>
+  ${d?`<div class="shotPreview"><img src="${d.dataUrl}" alt="Your payment screenshot" onclick="viewShotDraft(${o.no})">
+    <div class="shotMeta">${sent?"✓ Screenshot sent to cashier + owner":"Screenshot ready to send"}<br><small>${d.width}×${d.height} · tap image to view full</small></div></div>
+    <div class="shotActions">
+     <label class="shotPick" style="display:flex;align-items:center;justify-content:center;margin:0">Change<input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden onchange="pickShot(${o.no},this)"></label>
+     <button type="button" onclick="removeShot(${o.no})">Remove</button>
+    </div>
+    ${pending&&!sent?`<div class="shotState warn">Screenshot not sent yet — tap Send screenshot. If it still fails, share it on WhatsApp.</div>
+    <div class="shotActions"><button type="button" class="primary" onclick="sendShotOnly(${o.no},this)">Send screenshot</button>
+     <button type="button" onclick="shareShotWhatsApp(${o.no})">Share on WhatsApp</button></div>`:""}`
+   :sent?`<div class="shotState ok">✓ Screenshot sent — cashier and owner can view it. Payment is still pending until cashier confirms money in account.</div>`
+   :`<label class="shotPick" style="display:flex;align-items:center;justify-content:center">Add payment screenshot<input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden onchange="pickShot(${o.no},this)"></label>`}
+ </div>`;
+}
+async function sendShotOnly(no,btn){
+ const o=orders().find(x=>x.no===no),d=shotDraft(no);
+ if(!o||!d){toast("Choose a screenshot first");return}
+ if(btn)btnProgress(btn,"Sending screenshot…");
+ try{
+  const row=await DB.paymentClaimScreenshot(o,selectedPayProvider(o),d);
+  const cur=orders(),x=cur.find(y=>y.no===no);
+  if(x){x.payment=Object.assign({},x.payment,{state:"pending",screenshotAt:Date.now(),claimSent:true});saveOrders(cur)}
+  saveShotDraft(no,Object.assign({},d,{sent:true}));
+  _ticketSig="";refreshTicket();toast("Screenshot sent — cashier + owner can view it. Still pending until money confirmed");
+ }catch(e){
+  sfx("error");toastError("Screenshot could not send yet — it is saved on this phone. Share it on WhatsApp, or try Send again later.");
+  if(btn)btnRestore(btn);
+ }
+}
+/* Cashier/owner thumbnail: loads only when staff page shows it */
+const _shotCache={};
+function staffShotHTML(o){
+ if(!o||!o.payment||!o.payment.screenshotAt)
+  return o&&o.payment&&o.payment.state==="pending"?`<div class="staffShot"><div class="shotMeta"><b>No payment screenshot attached.</b><br>Check the account history before confirming.</div></div>`:"";
+ const ref=orderClientRef(o);
+ return `<div class="staffShot" data-shot-ref="${esc(ref)}">
+   <img class="shotThumb" alt="Customer payment screenshot" style="display:none" onclick="viewStaffShot('${esc(ref)}')">
+   <div class="shotMeta"><b>Payment screenshot attached</b><br><span class="shotLoad">Loading…</span><br><small>Screenshot is not proof — check account, then Money received.</small></div></div>`;
+}
+async function hydrateStaffShots(root){
+ const boxes=(root||document).querySelectorAll("[data-shot-ref]");
+ for(const box of boxes){
+  const ref=box.dataset.shotRef;if(!ref||box.dataset.loaded)continue;box.dataset.loaded="1";
+  try{
+   if(!_shotCache[ref])_shotCache[ref]=await DB.fetchScreenshot(ref);
+   const row=_shotCache[ref],img=box.querySelector("img"),lab=box.querySelector(".shotLoad");
+   if(row&&row.image_data){img.src=row.image_data;img.style.display="block";if(lab)lab.textContent="Tap thumbnail to view full screenshot"}
+   else if(lab)lab.textContent="Screenshot record not found — ask customer to send again";
+  }catch(e){const lab=box.querySelector(".shotLoad");if(lab)lab.textContent="Could not load — sign in as staff/owner and refresh"}
+ }
+}
+function viewStaffShot(ref){const row=_shotCache[ref];if(row&&row.image_data)viewShotData(row.image_data)}
 function customerBillHTML(o){
  if(o.paid)return `<div class="payBillBox"><h4>Payment complete</h4>
    <div class="payState paid">✓ Paid ${rs(o.paidTotal||o.total)}${o.payMethod?" · "+esc(o.payMethod):""}${o.payment&&o.payment.provider?" · "+providerLabel(o.payment.provider):""} — thank you!</div></div>`;
@@ -3736,13 +3921,14 @@ function customerBillHTML(o){
   <h4>${o.type==="delivery"?"Delivery payment":"Your bill — pay online, no waiter needed"}</h4>
   ${cod?`<div class="payState cod">💵 Cash on delivery is selected — pay <b>${rs(o.total)}</b> to the rider when food arrives. Or pay online advance below.</div>`:""}
   <div class="exactTotal"><span>Exact total to pay</span><b>${rs(o.total)}</b></div>
-  <p>1) Choose JazzCash or Easypaisa. 2) Send exactly <b>${rs(o.total)}</b> to the ${esc(branchName(orderBranch(o)))} branch number. 3) Tap <b>I have paid</b>. Cashier checks the actual account and confirms — only then this shows Paid.</p>
+  <p>1) Choose JazzCash or Easypaisa. 2) Send exactly <b>${rs(o.total)}</b> to the ${esc(branchName(orderBranch(o)))} branch number. 3) Add payment screenshot. 4) Tap <b>I have paid</b>. Cashier checks the actual account and confirms — only then this shows Paid.</p>
   <div class="provRow" role="group" aria-label="Payment app">
    <button type="button" class="${provider==="jazzcash"?"on":""}" onclick="setPayProvider(${o.no},'jazzcash')">JazzCash</button>
    <button type="button" class="${provider==="easypaisa"?"on":""}" onclick="setPayProvider(${o.no},'easypaisa')">Easypaisa</button>
   </div>
   <div class="payNumRow"><div class="payNum">${esc(num)}<small>${providerLabel(provider)} · ${esc(branchName(orderBranch(o)))} branch · placeholder — owner to confirm real number</small></div>
    <button type="button" class="pressable" onclick="copyPayNumber(${o.no})">Copy number</button></div>
+  ${customerShotHTML(o,pending)}
   ${pending
    ?`<div class="payState pending">⏳ Payment pending — cashier is checking the ${providerLabel(o.payment.provider)} account for ${rs(o.payment.amount||o.total)}. This is not Paid yet. If money did not arrive, it stays pending.</div>
      ${o.payment.claimSent===false?`<button type="button" class="paidBtn pressable" onclick="claimOnlinePayment(${o.no},this)">Tap again to alert cashier</button>`
@@ -3776,7 +3962,10 @@ async function claimOnlinePayment(no,btn){
  let sent=false,fallback=false;
  try{
   if(!navigator.onLine)throw new Error("offline");
-  const row=await DB.paymentClaim(o,provider);
+  const shot=shotDraft(no);
+  const row=shot&&!shot.sent?await DB.paymentClaimScreenshot(o,provider,shot):await DB.paymentClaim(o,provider);
+  if(shot&&row&&row.screenshot){saveShotDraft(no,Object.assign({},shot,{sent:true}));
+   o.payment.screenshotAt=Date.now()}
   if(row&&row.amount!=null&&isFinite(+row.amount))o.payment.amount=+row.amount;
   if(row&&row.request_id)o.payment.requestId=row.request_id;
   sent=true;
@@ -3785,7 +3974,8 @@ async function claimOnlinePayment(no,btn){
      still reaches cashier/kitchen with sound. Provider/pending then
      lives on this phone + cashier sees BILL REQUESTED and can confirm
      in Online panel. Never mark Paid here. */
-  try{await DB.serviceRequest(o,"bill");sent=true;fallback=true}catch(_){}
+  try{await DB.paymentClaim(o,provider);sent=true;fallback=true}catch(_){
+   try{await DB.serviceRequest(o,"bill");sent=true;fallback=true}catch(__){}}
  }
  if(sent){
   const cur=orders(),x=cur.find(y=>y.no===no);
@@ -3793,7 +3983,8 @@ async function claimOnlinePayment(no,btn){
   _ticketSig="";refreshTicket();paintServiceAlerts();
   const _pb=document.querySelector("#ticketBox .paidBtn");
   if(_pb){btnSuccess(_pb,"Cashier alerted ✓");setTimeout(()=>{_ticketSig="";refreshTicket()},850)}
-  toast("Cashier alerted — payment pending until money is confirmed in account");
+  const _d=shotDraft(no);
+  toast(_d&&!_d.sent?"Cashier alerted, but screenshot did not send — tap Send screenshot in your bill":"Cashier alerted — payment pending until money is confirmed in account");
  }else{
   /* final18 rollback: neither RPC nor fallback reached cashier, so
      restore the exact pre-tap payment state instead of leaving a
@@ -4321,6 +4512,7 @@ function renderCashier(force){
   }else{
     panel=`<div class="payPanel"><h4>📱 Online payment — JazzCash / Easypaisa</h4><p>Bill total <b>${rs(b.total)}</b> (${String(t).startsWith("Delivery")?esc(t):"Table "+esc(t)}). Customer tap “I have paid” only makes it <b>pending</b> — check the actual ${pay.provider?providerLabel(pay.provider):"JazzCash/Easypaisa"} account. Screenshot alone is not proof.</p>
      ${pay.state==="pending"?`<p><b>⏳ Customer says paid:</b> ${providerLabel(pay.provider)} ${rs(pay.amount||b.total)}${pay.claimedAt?" · "+new Date(pay.claimedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}${pay.requestId?" · "+esc(pay.requestId):""}. ${(+pay.amount&&+pay.amount!==b.total)?"<b>Claimed amount differs from bill total — check difference before confirming.</b>":"Check account history, then tap Money received."}</p>`:""}
+    ${list.filter(o=>o.payment&&(o.payment.state==="pending"||o.payment.screenshotAt)).map(o=>staffShotHTML(o)).join("")}
     ${contactPanel(t,list,"Online")}
     <div class="payActions">
      <button class="btn gold pressable" onclick="sendOnlineRequest('${esc(t)}',this)">${pay.state==="pending"?"↻ Resend WhatsApp request":"📱 Send WhatsApp request"}</button>
@@ -4348,7 +4540,7 @@ function renderCashier(force){
     <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="printBill('${esc(t)}')">🖨️ Print bill</button>
    </div></div>`}).join("")
   :`<div class="empty" style="padding:26px">No unpaid table bills. When kitchen marks food served, the bill appears here instantly with a sound.</div>`;
- paintServiceAlerts();
+ paintServiceAlerts();hydrateStaffShots($("cashierArea"));
 }
 function billCalc(t){const list=tableOrders(t);const sub=list.reduce((a,o)=>a+o.total,0);
  const tax=store.get("m24_tax_"+t,false)?Math.round(sub*.05):0,svc=store.get("m24_svc_"+t,false)?Math.round(sub*.05):0;
@@ -5040,7 +5232,7 @@ function renderOwner(force){
  renderPriceEditor();
  if(!ownerOK)return;
  const sig=JSON.stringify([ownerRange,ownerBranch,_recentLimit,_custLimit,_mktLimit,pricesFromDb,PRICE_ROWS,marketingList(),
-   orders().map(o=>[o.no,o.table,o.name,o.phone,o.status,o.paid,o.paidTotal,o.total,o.ts,o.items,o.marketing])]);
+   orders().map(o=>[o.no,o.table,o.name,o.phone,o.status,o.paid,o.paidTotal,o.total,o.ts,o.items,o.marketing,o.payment&&o.payment.screenshotAt,o.payment&&o.payment.state])]);
  if(!force&&sig===_ownerSig)return; /* polling with no change must not rebuild the dashboard */
  const ae=document.activeElement;
  if(!force&&ae&&$("view-owner").contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
@@ -5196,11 +5388,11 @@ function renderOwner(force){
   <td>${o.items.map(i=>esc(i.name)+" ×"+i.q).join("<br>")}</td>
   <td><b>${rs(o.paidTotal||o.total)}</b></td>
   <td><span class="stPill ${o.status==="served"?"ok":""}">${FLOW_LABEL[o.status]||o.status}</span></td>
-  <td>${esc(o.time||"")}</td></tr>`).join("");
+  <td>${esc(o.time||"")}${o.payment&&o.payment.screenshotAt?staffShotHTML(o):""}</td></tr>`).join("");
  const _rm=$("recentMore");if(_rm)_rm.innerHTML=list.length>_recentLimit
   ?`<button class="showMoreBtn pressable" onclick="showMoreDash('recent')">Show more orders (${list.length-_recentLimit} more)</button>`
   :(list.length?`<p class="catNote">Showing all ${list.length} order(s) in this range</p>`:"");
- initDashMotion();
+ initDashMotion();hydrateStaffShots($("recentBody"));
 }
 
 /* ---------- Dashboard sidebar + hidden access routes ---------- */
