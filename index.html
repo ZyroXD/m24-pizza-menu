@@ -1355,6 +1355,79 @@ button.is-success .bpBar i{transition:width .45s var(--ease)}
  .qty.bpPulse::after,.payTick .tickSync i{animation:none!important}
  button.is-progress .bpLabel,button.is-success .bpLabel,.bpCheck{animation:none!important}
 }
+
+/* ===== final22: 19 expensive-app rules, focused 2-3 effects/page =====
+   Colours/fonts unchanged. Motion explains: where it came from, that a
+   tap worked, or that a number/order changed. Reduced motion at end. */
+:root{--ease-io:cubic-bezier(.65,0,.35,1);--ease-out:cubic-bezier(.22,1,.36,1);
+ --ease-spring:cubic-bezier(.22,1.25,.36,1);--t-fast:250ms;--t:380ms;--t-slow:500ms}
+/* 9 slow in/out + 14 timing 250-500ms visible (hero carousel stays slow) */
+.view.on{animation:viewInSoft var(--t) var(--ease-io)}
+.rise{animation-duration:var(--t-slow)}
+.pressable{transition:transform var(--t-fast) var(--ease-spring),box-shadow var(--t) ease,background var(--t-fast) ease,border-color var(--t-fast) ease}
+.item,.popCard,.row,.socialCard,.catTile{transition:transform var(--t) var(--ease-io),border-color var(--t-fast) ease,box-shadow var(--t) ease}
+.chip,nav.tabs button,.sizes button,.payRow button,.rangeRow button,.dashNav button{transition:all var(--t-fast) var(--ease-io)}
+.modal{transition:opacity var(--t-fast) ease}
+.modal .sheet{transition:transform var(--t) var(--ease-io),opacity var(--t-fast) ease;transform-origin:50% 100%}
+.searchSuggest{transform-origin:50% 0;transition:opacity var(--t-fast) ease,transform var(--t) var(--ease-io),visibility 0s linear var(--t)}
+.search.expanded .searchSuggest{transition:opacity var(--t-fast) ease,transform var(--t) var(--ease-io)}
+.glidePill.ready{transition:transform var(--t) var(--ease-spring),width var(--t) var(--ease-spring),height var(--t-fast) ease,opacity 200ms ease}
+.toast{transition:opacity var(--t-fast) ease,transform var(--t) var(--ease-spring);transform-origin:50% 0}
+.toast.on{animation:pillIn var(--t) var(--ease-spring)}
+.wordFade .w{animation-duration:var(--t)}
+/* 6 Doherty: feedback starts in the same tap, well under 400ms */
+.pressable:active,.chip:active,.cta:active,.addBtn:active{transition-duration:90ms}
+/* 4 squash & stretch + 7 anticipation (slight pull-back before action) */
+.pressable:active,.cta:active{transform:scale(1.015,.94)}
+.addBtn:active,.qty button:active{transform:scale(1.12,.86)}
+.catTile:active{transform:scale(.97,1.02)}
+.cta .arr{transition:transform var(--t-fast) var(--ease-spring)}
+.cta:active .arr{transform:translateX(-3px)}
+@keyframes squashPop{0%{transform:scale(1,1)}35%{transform:scale(1.28,.78)}65%{transform:scale(.92,1.14)}100%{transform:scale(1,1)}}
+.qty .n.bump,.cartbar .badge.pop{animation:squashPop var(--t) var(--ease-spring)}
+/* 1 exaggeration: error shake you cannot miss, transform only */
+@keyframes errShake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-11px) rotate(-1.2deg)}35%{transform:translateX(10px) rotate(1.1deg)}55%{transform:translateX(-7px)}75%{transform:translateX(5px)}90%{transform:translateX(-2px)}}
+.errShake{animation:errShake 480ms var(--ease-io)!important;border-color:var(--red)!important}
+#orderStatus.errShake{box-shadow:0 0 0 3px rgba(216,48,48,.4)}
+/* 8 Fitts: big targets, primary action biggest */
+.btn{min-height:54px}
+.addBtn{width:46px;height:46px;flex:0 0 46px}
+.popCard .addBtn{flex:0 0 46px}
+.popCard .heart{width:42px;height:42px}
+.qty button{width:40px;height:40px}
+nav.tabs button{min-height:48px}
+.chip{min-height:44px}
+.cartbar button,.showMoreBtn{min-height:50px}
+/* 13 Von Restorff: one popular card stands out, rest stay quiet */
+#popRow .popCard:first-child{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(222,153,78,.22),0 22px 44px rgba(0,0,0,.5)}
+#popRow .popCard:first-child .price{color:var(--gold)}
+/* 17 solid drawing: layered depth, inset top light, grounded shadow */
+.item,.popCard,.row{box-shadow:inset 0 1px 0 rgba(242,215,173,.14),0 18px 36px rgba(0,0,0,.42)}
+.btn.gold,.addBtn,.cta{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(60,21,24,.22),0 14px 28px rgba(0,0,0,.38)}
+.item .thumb,.popCard .pic{box-shadow:inset 0 -18px 28px rgba(60,21,24,.35)}
+/* 16 secondary action: photo answers the card tap, price stays primary */
+.item:active .photo,.popCard:active .photo{transform:scale(1.06)}
+.item .photo,.popCard .photo{transition:transform var(--t-slow) var(--ease-io)}
+/* 5 rubber banding: overscroll contained, settle springs back */
+html{overscroll-behavior-y:contain}
+.modal .sheet,.searchSuggest,#popRow,nav.tabs{overscroll-behavior:contain}
+@keyframes rubberSettle{0%{transform:scale(1.22,.82)}45%{transform:scale(.94,1.08)}75%{transform:scale(1.04,.97)}100%{transform:scale(1,1)}}
+.rubber{animation:rubberSettle var(--t-slow) var(--ease-spring)}
+/* 11 follow-through: exits keep moving the way they came */
+.modal:not(.on) .sheet{transition:transform 300ms var(--ease-io),opacity 220ms ease}
+/* 18 frequency: repeat views/renders do not replay entrance motion */
+.view.on.seen{animation:none}
+.noStagger .item,.noStagger .popCard,.noStagger .catTile{animation:none!important}
+/* 19 peak-end: success is the remembered moment */
+@keyframes peakEnd{0%{transform:scale(.92);opacity:.4}55%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.peakEnd{animation:peakEnd var(--t-slow) var(--ease-spring)}
+.payTick .tickCard{animation:peakEnd var(--t-slow) var(--ease-spring)}
+@media(prefers-reduced-motion:reduce){
+ .errShake,.rubber,.peakEnd,.qty .n.bump,.cartbar .badge.pop,.payTick .tickCard{animation:none!important}
+ .pressable:active,.cta:active,.addBtn:active,.qty button:active,.catTile:active{transform:none!important}
+ .view.on,.rise,.toast.on,.wordFade .w{animation:none!important}
+ .item,.popCard,.row,.modal .sheet,.searchSuggest,.glidePill.ready,.toast,.pressable{transition:none!important}
+}
 </style></head><body>
 <div class="wrap">
 <div class="offlineBar" id="offlineBar" role="alert">📴 You are offline — menu is saved on this phone.<small id="offlineMsg">Scan the Wi-Fi QR on your table standee (Step 1) to connect, then orders will send automatically.</small></div>
@@ -1822,7 +1895,7 @@ const CONFIG={
 };
 /* ====================== */
 const params=new URLSearchParams(location.search);
-const TABLE=(params.get("table")||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,6);
+const TABLE=(params.get("table")||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,5);
 /* final14: two branches, one system. branch=gulshanabad|scheme3 (aliases 1|2).
    Orders carry branch in notes JSON; kitchen/cashier filter to their branch,
    owner can view All / each branch. Same menu/prices database for demo. */
@@ -1916,7 +1989,7 @@ function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeou
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final21";
+const APP_VERSION="final22";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -2661,7 +2734,7 @@ openSheet=function(id){
  const r=_lastCardRect,sr=sh.getBoundingClientRect();
  const dx=(r.left+r.width/2)-(sr.left+sr.width/2);
  const dy=(r.top+r.height/2)-(sr.top+sr.height/2);
- sh.classList.add("growFromCard");
+ sh.classList.add("growFromCard");sh.style.transformOrigin=(50+dx/Math.max(1,sr.width)*40)+"% 100%";
  sh.animate([
   {transform:`translate(${dx*.35}px,${Math.max(40,dy*.45)}px) scale(.82)`,opacity:.35,borderRadius:"34px"},
   {transform:"translate(0,0) scale(1)",opacity:1}
@@ -2719,9 +2792,10 @@ function pumpToast(){if(toastBusy||!toastQ.length)return;toastBusy=true;const t=
  setTimeout(()=>{t.classList.remove("on");setTimeout(()=>{toastBusy=false;pumpToast()},300)},ms)}
 /* Errors must never be silent or blink-and-miss: long toast that jumps the
    queue + a persistent red box inside the cart sheet above the button. */
-function toastError(msg){toastQ=[{msg:String(msg),ms:6500}];if(!toastBusy)pumpToast();
+function shakeEl(el){if(!el||reduced)return;el.classList.remove("errShake");void el.offsetWidth;el.classList.add("errShake");setTimeout(()=>el.classList.remove("errShake"),520)}
+function toastError(msg){toastQ=[{msg:String(msg),ms:6500}];if(!toastBusy)pumpToast();shakeEl($("toast"));
  const b=document.getElementById("orderStatus");
- if(b){b.textContent="⚠️ "+msg;b.style.display="block";b.scrollIntoView&&b.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+ if(b){b.textContent="⚠️ "+msg;b.style.display="block";shakeEl(b);b.scrollIntoView&&b.scrollIntoView({block:"nearest",behavior:"smooth"})}}
 function clearOrderError(){const b=document.getElementById("orderStatus");if(b){b.style.display="none";b.textContent=""}}
 /* ---------- Navigation history: one back = one layer back inside the site ---------- */
 let currentView="hub";const sheetStack=[];
@@ -2731,7 +2805,7 @@ function showView(view){
  if(view===currentView&&$("view-"+view).classList.contains("on"))return; /* re-showing same view restarted its animation */
  const prev=$("view-"+currentView);if(prev)prev.classList.remove("on");
  currentView=view;document.body.dataset.view=view;
- $("view-"+view).classList.add("on");if(typeof wordFadeIn==="function")wordFadeIn($("view-"+view));
+ const _vv=$("view-"+view);if(_vv.dataset.seen)_vv.classList.add("seen");_vv.classList.add("on");_vv.dataset.seen="1";if(typeof wordFadeIn==="function")wordFadeIn(_vv);
  window.scrollTo({top:0,behavior:"instant"});updateCartBar();
  if(view==="menu"&&!menuRendered){renderMenu();setTimeout(()=>{if(typeof refreshGlides==="function")refreshGlides("nav.tabs")},60)}
  if(view==="staff")renderStaff();
@@ -2788,7 +2862,7 @@ document.querySelectorAll(".modal").forEach(m=>{
   if(y0==null)return;const shouldClose=dy>96||(dy>36&&vel>0.55);
   y0=null;m.classList.remove("dragging");
   if(shouldClose){closeSheet(m.id)}
-  else{sh.style.transform="";sh.style.opacity=""}};
+  else{sh.style.transition="transform 420ms cubic-bezier(.22,1.35,.36,1),opacity 300ms ease";sh.style.transform="translate3d(0,-6px,0)";sh.style.opacity="1";setTimeout(()=>{sh.style.transform="";sh.style.transition=""},430)}};
  grab.addEventListener("pointerup",end);
  grab.addEventListener("pointercancel",end);
 });
@@ -2997,7 +3071,7 @@ const cartTotal=()=>Object.entries(cart).reduce((a,[n,q])=>a+priceOf(n)*q,0);
 /* category tiles + tabs */
 const TILES=[["deals","Deals"],["pizza","Pizza"],["burgers","Burgers"],["pasta","Pasta"],["sides","Sides"],["drinks","Drinks"]];
 $("catTiles").innerHTML=TILES.map(([id,label],i)=>
- `<button class="catTile rise" style="animation-delay:${.05+i*.06}s" onclick="goMenuCat('${id}')">${icon(id)}<br>${label}</button>`).join("");
+ `<button class="catTile rise" style="animation-delay:${Math.min(i,5)*.045}s" onclick="goMenuCat('${id}')">${icon(id)}<br>${label}</button>`).join("");
 $("tabs").innerHTML=MENU.map((c,i)=>`<button class="${i?"":"on"}" data-tab="${c.id}" onclick="scrollCat('${c.id}')">${c.title}</button>`).join("");
 function goMenuCat(id){go("menu");setTimeout(()=>scrollCat(id),420)}
 function scrollCat(id){
@@ -3018,19 +3092,19 @@ function onSearch(v){const q=v.trim().toLowerCase();
 
 /* popular row */
 const POPULAR=["Special Deal of the Day","M24 Special Pizza","Zinger Burger","Deal 101 · Student","Crunchy Chicken Pasta","Loaded Fries"];
-let _popSig="";
+let _popSig="",_popSeen=false;
 function renderPopular(){
  const sig=JSON.stringify([[...loved].sort(),POPULAR.map(n=>{const it=ITEM_BY_NAME[n];return it?[it[2],it[5]||null]:null})]);
  if(sig===_popSig&&$("popRow").children.length)return;_popSig=sig;
  $("popRow").innerHTML=POPULAR.map((name,i)=>{
   const it=ITEM_BY_NAME[name];
-  return `<article class="popCard" style="animation-delay:${i*.07}s">
+  return `<article class="popCard" style="animation-delay:${_popSeen?0:Math.min(i,5)*.05}s">
    <div class="pic" onclick="openDetail('${esc(name)}')">${photo(IMGOF[name],name)||art(CATOF[name])}
     <button class="heart ${loved.has(name)?"loved":""}" aria-label="Love ${esc(name)}" onclick="event.stopPropagation();toggleLove('${esc(name)}',this)">${loved.has(name)?"♥":"♡"}</button></div>
    <div class="body"><h4>${esc(name)}</h4>
    <div class="priceRow"><span class="price">${it[5]?"from "+rs(Math.min(...it[5].map(s=>s[1]))):rs(it[2])}</span>
    <button class="addBtn" aria-label="Add ${esc(name)}" onclick="addItem('${esc(varName(it))}',this)">+</button></div></div></article>`}).join("");
- observeLazyImages($("popRow"));$("popRow").removeAttribute("aria-busy");
+ observeLazyImages($("popRow"));$("popRow").removeAttribute("aria-busy");_popSeen=true;
 }
 function toggleLove(name,btn){
  loved.has(name)?loved.delete(name):loved.add(name);
@@ -3047,7 +3121,7 @@ function qtyHTML(name){
  return q?`<span class="qty"><button aria-label="Remove one" onclick="setQty('${esc(name)}',${q-1},this)">−</button><span class="n" data-qn="${esc(name)}">${q}</span><button aria-label="Add one" onclick="setQty('${esc(name)}',${q+1},this)">+</button></span>`
         :`<button class="addBtn" style="margin-top:9px" aria-label="Add ${esc(name)}" onclick="addItem('${esc(name)}',this)">+</button>`;
 }
-let menuRendered=false,_menuSig="";const MENU_PAGE=8,_menuLimits={};
+let menuRendered=false,_menuSig="",_menuSeen=false;const MENU_PAGE=8,_menuLimits={};
 function showMoreMenu(catId){_menuLimits[catId]=(_menuLimits[catId]||MENU_PAGE)+MENU_PAGE;_menuSig="";renderMenu()}
 function renderMenu(){menuRendered=true;
  const sig=JSON.stringify([query,cart,sizeSel,_menuLimits,MENU.map(c=>c.items.map(it=>[it[0],it[2],it[5]||null]))]);
@@ -3058,7 +3132,7 @@ function renderMenu(){menuRendered=true;
   if(!items.length)return;
   const _lim=_menuLimits[c.id]||MENU_PAGE,_page=items.slice(0,_lim);
   html+=`<section class="cat" id="cat-${c.id}"><h3>${c.title}</h3><p class="sub">${c.sub}</p>`+
-   _page.map((it,i)=>{shown++;const vn=varName(it);return `<article class="item" data-item="${esc(it[0])}" style="animation-delay:${Math.min(i,6)*.06}s">
+   _page.map((it,i)=>{shown++;const vn=varName(it);return `<article class="item" data-item="${esc(it[0])}" style="animation-delay:${_menuSeen?0:Math.min(i,6)*.045}s">
     <div class="thumb" role="button" aria-label="Details ${esc(it[0])}" onclick="openDetail('${esc(it[0])}')">${photo(it[4],it[0])||art(c.id)}</div>
     <div class="itemMain"><div style="cursor:pointer" onclick="openDetail('${esc(it[0])}')"><div class="itemTop"><h4>${esc(it[0])}</h4><b class="itemPrice">${rs(varPrice(it))}</b></div><div class="badgeRow">${it[3]?'<span class="hot">POPULAR</span>':""}<span class="metaBadges">${it[3]?'<i>★ BESTSELLER</i>':''}${/spicy|tikka|fajita|hot/i.test(it[0])?'<i class="spicy">🌶 SPICY</i>':''}${/veggie|cheese lover|fries|drink|water|juice/i.test(it[0])?'<i class="veg">● VEG</i>':''}<i>⏱ Fresh to order</i></span></div><p>${esc(it[1])}</p></div>
     ${it[0]==="Cold Drink"?`<div class="brandChips">${["Pepsi","Coca-Cola","7Up","Sprite","Mirinda"].map(b=>`<span>${b}</span>`).join("")}</div>`:""}
@@ -3066,7 +3140,7 @@ function renderMenu(){menuRendered=true;
     <div class="itemFoot"><div class="buy"><span data-buy="${esc(vn)}">${qtyHTML(vn)}</span></div></div></div></article>`}).join("")+(items.length>_lim?`<button class="showMoreBtn pressable" onclick="showMoreMenu('${c.id}')">Show more ${esc(c.title)} (${items.length-_lim} more)</button>`:"")+"</section>";
  });
  $("menuList").innerHTML=shown?html:`<div class="noRes">😕 Nothing matches “${esc(query)}”.<br>Try “pizza”, “zinger” or “deal”.</div>`;
- observeLazyImages($("menuList"));$("menuList").removeAttribute("aria-busy");
+ observeLazyImages($("menuList"));$("menuList").removeAttribute("aria-busy");_menuSeen=true;
  renderCart();
 }
 let _cartSig="";
@@ -3086,7 +3160,7 @@ function renderCart(){
   const sug=[["Cold Drink","🥤 Add a drink","from Rs 80",!names.includes("drink")&&!names.includes("pepsi")],
              ["Fries (Medium)","🍟 Add fries","Rs 250",!names.includes("fries")],
              ["Fried Hot Wings (6 Pcs)","🍗 Add wings","Rs 400",!names.includes("wings")]].filter(x=>x[3]);
-  up.innerHTML=(n&&sug.length)?`<h4>Complete your meal</h4><div class="upsellRow">${sug.map(x=>`<button class="pressable" onclick="upsellAdd('${x[0]}',this)">${x[1]} · <b>${x[2]}</b></button>`).join("")}</div>`:"";}
+  up.innerHTML=(n&&sug.length)?`<h4>Complete your meal</h4><div class="upsellRow">${sug.slice(0,2).map(x=>`<button class="pressable" onclick="upsellAdd('${x[0]}',this)">${x[1]} · <b>${x[2]}</b></button>`).join("")}</div>`:"";}
  updateCartBar();
 }
 function updateCartBar(pop){
@@ -3095,7 +3169,7 @@ function updateCartBar(pop){
  if(bar.classList.contains("on")!==show)bar.classList.toggle("on",show);
  const badge=$("cartBadge");if(badge.textContent!==String(n))badge.textContent=n;
  rollMoney($("cartBarTotal"),cartTotal());
- if(pop&&!reduced&&badge.animate)badge.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
+ if(pop&&!reduced&&badge.animate){if(badge._popAnim)badge._popAnim.cancel();badge._popAnim=badge.animate([{transform:"scale(1,1)"},{transform:"scale(1.3,.8)"},{transform:"scale(.94,1.12)"},{transform:"scale(1,1)"}],{duration:380,easing:"cubic-bezier(.22,1.25,.36,1)"})}
 }
 function syncBuy(name){
  document.querySelectorAll(`[data-buy="${CSS.escape(name)}"]`).forEach(el=>el.innerHTML=qtyHTML(name));
@@ -3132,11 +3206,16 @@ function flyToCart(fromEl,fromRect){
  dot.style.left=(a.left+a.width/2-22)+"px";dot.style.top=(a.top+a.height/2-22)+"px";
  document.body.appendChild(dot);
  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+10)-(a.top+a.height/2);
- dot.animate([
-  {transform:"translate(0,0) scale(1)",opacity:1},
-  {transform:`translate(${dx*.5}px,${dy*.55-70}px) scale(1.15)`,opacity:1,offset:.55},
-  {transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:.4}
- ],{duration:720,easing:"cubic-bezier(.22,1,.36,1)"}).onfinish=()=>{dot.remove();updateCartBar(true)};
+ if(window._flyAnim)window._flyAnim.cancel();
+ window._flyAnim=dot.animate([
+  {transform:"translate(0,4px) scale(.85,1.1)",opacity:1,offset:0},
+  {transform:`translate(${dx*.28}px,${dy*.3-86}px) scale(1.18,.9) rotate(-8deg)`,opacity:1,offset:.38},
+  {transform:`translate(${dx*.72}px,${dy*.78-46}px) scale(1.05) rotate(6deg)`,opacity:1,offset:.72},
+  {transform:`translate(${dx}px,${dy+7}px) scale(.4,.3)`,opacity:.55,offset:.92},
+  {transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:.35,offset:1}
+ ],{duration:500,easing:"cubic-bezier(.65,0,.35,1)"});
+ window._flyAnim.onfinish=()=>{dot.remove();const bd=$("cartBadge");if(bd&&!reduced){bd.classList.remove("rubber");void bd.offsetWidth;bd.classList.add("rubber")}updateCartBar(true)};
+ window._flyAnim.oncancel=()=>dot.remove();
 }
 let _spyTick=false,_spyCur="";
 addEventListener("scroll",()=>{
@@ -3523,7 +3602,7 @@ function placeOrderConfirmed(geo,opts){
     the kitchen never saw the order. */
  doPlaceOrderConfirmed(geo,opts).then(ok=>{
    clearTimeout(watchdog);_placing=false;
-   if(ok){btnSuccess(btn,"Order placed ✓");setTimeout(()=>btnRestore(btn),900)}
+   if(ok){btnSuccess(btn,"Order placed ✓");const _tt=document.querySelector("#view-ticket .title");if(_tt&&!reduced){_tt.classList.remove("peakEnd");void _tt.offsetWidth;_tt.classList.add("peakEnd")}setTimeout(()=>btnRestore(btn),900)}
    else btnRestore(btn);
  }).catch(e=>{clearTimeout(watchdog);_placing=false;btnRestore(btn);
    if(opts&&opts.waWin)opts.waWin.close();
@@ -3533,9 +3612,9 @@ function placeDeliveryOrder(){
  const name=$("custName").value.trim();
  const phone=normalizePkPhone($("custPhone").value);
  const address=$("delAddress").value.trim(),landmark=$("delLandmark").value.trim();
- if(!name){toast("Enter your name for delivery");$("custName").focus();return}
- if(!phone){toast("Enter valid mobile number 03xx-xxxxxxx");$("custPhone").focus();return}
- if(address.length<8){toast("Enter full delivery address (house / street / area)");$("delAddress").focus();return}
+ if(!name){toast("Enter your name for delivery");shakeEl($("custName"));$("custName").focus();return}
+ if(!phone){toast("Enter valid mobile number 03xx-xxxxxxx");shakeEl($("custPhone"));$("custPhone").focus();return}
+ if(address.length<8){toast("Enter full delivery address (house / street / area)");shakeEl($("delAddress"));$("delAddress").focus();return}
  if(cartTotal()<800){toast("Minimum delivery order is Rs 800 — add Rs "+(800-cartTotal())+" more");return}
  const prof=store.get("m24_profile",{});prof.name=name;prof.phone=phone.local;prof.address=address;store.set("m24_profile",prof);
  /* Pre-open WhatsApp tab inside the tap so popup blockers allow it;
