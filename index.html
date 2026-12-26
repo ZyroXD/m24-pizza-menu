@@ -2054,7 +2054,7 @@ function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeou
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final24";
+const APP_VERSION="final25";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -2856,7 +2856,7 @@ wordFadeIn(document.querySelector(".view.on"));
 $("wifiName").textContent=WIFI_NAME;
 paintOfflineBar();setTimeout(flushOrderQueue,1200);setInterval(()=>{paintOfflineBar();if(navigator.onLine)flushOrderQueue()},15000);
 $("callChip").href="tel:"+CALL_NUMBER;
-$("cartTable").textContent=TABLE?"· Table "+TABLE:"";
+function paintCartWhere(){const _ot=(typeof orderType!=="undefined")?orderType:"table";$("cartTable").textContent=_ot==="delivery"?"· 🛵 Delivery":(TABLE?"· Table "+TABLE:"")} paintCartWhere();
 
 DB.subscribeOrders(()=>{ /* repaint only the visible view; every renderer below is signature-guarded */
  if(currentView==="staff"&&staffOK)renderStaff();
@@ -3613,6 +3613,7 @@ function setOrderType(t){orderType=t==="delivery"?"delivery":"table";
  $("deliveryFields").style.display=orderType==="delivery"?"block":"none";
  $("gpsHint").style.display=orderType==="delivery"?"none":"block";
  $("placeOrderBtn").textContent=orderType==="delivery"?"Place delivery order → WhatsApp confirm":"Place table order → Kitchen";
+ if(typeof paintCartWhere==="function")paintCartWhere();
  const prof=store.get("m24_profile",{});
  if(orderType==="delivery"){if(!$("custPhone").value&&prof.phone)$("custPhone").value=prof.phone;
   if(!$("delAddress").value&&prof.address)$("delAddress").value=prof.address}}
@@ -3712,13 +3713,34 @@ function placeDeliveryOrder(){
  placeOrderConfirmed({verified:false,distanceM:null,delivery:true},
    {type:"delivery",name,phone:phone.local,address,landmark,waWin,payChoice:deliveryPayMethod});
 }
+/* final25: warm WhatsApp wording. Delivery messages NEVER mention a
+   table; table messages keep their table number. */
+function waItemLines(items){return (items||[]).map(i=>`• ${i.name} × ${i.q} — ${rs(i.price*i.q)}`).join("\n")}
+function waOrderTime(o){if(o&&o.ts)return new Date(o.ts).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+ return (o&&o.time)||new Date().toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function deliveryWhatsAppText(o){
+ const sub=(o.items||[]).reduce((a,i)=>a+i.price*i.q,0);
+ const total=o.total!=null?o.total:sub;
+ const pending=o.payment&&o.payment.state==="pending";
+ const shot=o.payment&&o.payment.screenshotAt;
+ const payLine=pending
+  ?`📱 *Payment:* Online advance via ${providerLabel(o.payment.provider)} — I have paid ${rs(total)}${shot?" and attached the payment screenshot in the M24 app":""}. Kindly verify it in your account and confirm, please.`
+  :(o.payMethod==="Online"||(o.payment&&o.payment.advance))
+  ?`📱 *Payment:* Online advance (JazzCash / Easypaisa) — please confirm the order first, then I will pay and share the screenshot for verification.`
+  :`💵 *Payment:* Cash on delivery (COD) — I will pay ${rs(total)} to the rider when my food arrives.`;
+ const who=[o.name?`👤 *Name:* ${o.name}`:"",o.phone?`📞 *Mobile:* ${o.phone}`:"",
+  o.address?`🏠 *Delivery address:* ${o.address}`:"",o.landmark?`📍 *Nearest landmark:* ${o.landmark}`:"",
+  o.note?`📝 *Note for kitchen:* ${o.note}`:""].filter(Boolean).join("\n");
+ return `Assalam o Alaikum M24 Pizza — ${branchName(orderBranch(o))} branch! 🍕\n`
+  +`I would love to place a *home delivery* order, please.\n\n`
+  +`${o.no?`*Order #${o.no}*`:"*New delivery order*"} · 🕐 ${waOrderTime(o)}\n`
+  +`━━━━━━━━━━━━━━\n${waItemLines(o.items)}\n━━━━━━━━━━━━━━\n`
+  +`Subtotal: ${rs(sub)}\nDelivery: FREE within 3 km (please let me know if any charge applies)\n*Total to pay: ${rs(total)}*\n\n`
+  +`${payLine}\n${who?"\n"+who+"\n":""}`
+  +`\nKindly confirm my order, the total and the estimated delivery time. Looking forward to hot and fresh food! 😊\nJazakAllah khair, thank you!`;
+}
 function deliveryWhatsAppURL(o){
- const lines=o.items.map(i=>`• ${i.name} × ${i.q} — ${rs(i.price*i.q)}`).join("\n");
-  const payLine=o.payment&&o.payment.state==="pending"?("Payment: Online "+providerLabel(o.payment.provider)+" — customer says paid, cashier please confirm money received")
-   :o.payMethod==="Online"?"Payment: Online advance (JazzCash/Easypaisa) — cashier confirms after customer taps I have paid"
-   :"Payment: Cash on delivery (COD)";
-  const msg=`Assalam o Alaikum M24 Pizza! New DELIVERY order #${o.no}\n${lines}\nTotal: ${rs(o.total)}\n${payLine}\nName: ${o.name}\nMobile: ${o.phone}\nAddress: ${o.address}${o.landmark?"\nLandmark: "+o.landmark:""}${o.note?"\nNote: "+o.note:""}\nPlease confirm my order and delivery time. Thank you!`;
- return "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);
+ return "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(deliveryWhatsAppText(o));
 }
 async function doPlaceOrderConfirmed(geo,opts){
  opts=opts||{};
@@ -3895,7 +3917,7 @@ async function shareShotWhatsApp(no){
   const blob=await (await fetch(d.dataUrl)).blob();
   const file=new File([blob],"m24-payment-screenshot.jpg",{type:"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:"M24 payment screenshot",text:"M24 order #"+no+" payment screenshot"});return;
+   await navigator.share({files:[file],title:"M24 payment screenshot",text:"Assalam o Alaikum M24 Pizza! 🍕 Sharing my payment screenshot for order #"+no+" — kindly verify it in your account and confirm my payment, please. JazakAllah khair!"});return;
   }
  }catch(e){if(e&&e.name==="AbortError")return}
  toast("Share not available here — screenshot is saved on this phone, show it to cashier");
@@ -4086,11 +4108,26 @@ addEventListener("storage",e=>{if(e.key!=="m24_orders")return; /* other tab chan
  renderActiveOrderBanner()});
 function orderWhatsApp(){
  if(!cartCount()){toast("Cart is empty");return}
- const lines=Object.entries(cart).map(([n,q])=>`• ${n} × ${q} — ${rs(priceOf(n)*q)}`).join("\n");
- const msg=`Assalam o Alaikum M24 Pizza! I want to order${TABLE?" (Table "+TABLE+")":""}:\n${lines}\nTotal: ${rs(cartTotal())}`;
+ const items=Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)}));
+ const name=$("custName").value.trim(),note=$("custNote").value.trim();
+ let msg;
+ if(orderType==="delivery"){
+  /* Delivery draft: no table number, ever — use entered details. */
+  msg=deliveryWhatsAppText({items,total:cartTotal(),branch:BRANCH,name,
+   phone:$("custPhone").value.trim(),address:$("delAddress").value.trim(),
+   landmark:$("delLandmark").value.trim(),note,
+   payMethod:deliveryPayMethod==="online"?"Online":"COD",
+   payment:deliveryPayMethod==="online"?{state:"unpaid",advance:true}:{state:"cod"}});
+ }else{
+  msg=`Assalam o Alaikum M24 Pizza — ${BR.name} branch! 🍕\n`
+   +`I would like to order${TABLE?` at *Table ${TABLE}*`:""}, please.\n\n`
+   +`🕐 ${waOrderTime(null)}\n━━━━━━━━━━━━━━\n${waItemLines(items)}\n━━━━━━━━━━━━━━\n`
+   +`Subtotal: ${rs(cartTotal())}\nTable service: FREE\n*Total to pay: ${rs(cartTotal())}*\n`
+   +(name?`\n👤 *Name:* ${name}`:"")+(note?`\n📝 *Note for kitchen:* ${note}`:"")
+   +`\n\nKindly confirm my order and how long it will take. Thank you so much! 😊`;
+ }
  open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
 }
-
 function upsellAdd(name,btn){if(name==="Cold Drink"){closeSheet('cartSheet');openDetail('Cold Drink');return}addItem(name,btn)}
 async function serviceRequest(no,kind,btn){
  unlockSfx();
@@ -4307,12 +4344,19 @@ function setPayDraft(t,k,v){payDraft[t]=payDraft[t]||{};payDraft[t][k]=v;
  if(k==="cash"){const b=billCalc(t),el=document.getElementById("change-"+CSS.escape(String(t)));
   if(el){const got=parseFloat(v)||0;el.textContent=got?("Change: "+rs(Math.max(0,got-b.total))+(got<b.total?" · still short "+rs(b.total-got):"")):""}}}
 function onlineRequestText(t,b,pay){
- const link=location.origin+location.pathname+"?table="+encodeURIComponent(t);
-  return "Assalam o Alaikum, M24 Pizza bill payment request\n"+(String(t).startsWith("Delivery")?t:"Table: "+t)+"\nBranch: "+BR.label+"\nAmount: "+rs(b.total)+
-   "\nJazzCash: "+payAccount(BRANCH,"jazzcash")+"\nEasypaisa: "+payAccount(BRANCH,"easypaisa")+" (placeholder numbers — owner to confirm)"+
-   "\nRequest ID: "+pay.requestId+"\nPlease pay exact amount, then tap I have paid on your ticket. Cashier confirms after checking account.\nYour page: "+link+"\nThank you!";
+ const isDel=String(t).startsWith("Delivery");
+ const link=location.origin+location.pathname+"?branch="+BRANCH+"&v="+APP_VERSION+(isDel?"":"&table="+encodeURIComponent(t));
+ return "Assalam o Alaikum, and thank you for ordering from M24 Pizza ("+BR.name+" branch)! 🍕\n\n"
+  +"Your bill is ready"+(isDel?" for your delivery order":" for Table "+t)+":\n"
+  +"💰 *Amount to pay: "+rs(b.total)+"*\n"
+  +"📱 JazzCash: "+payAccount(BRANCH,"jazzcash")+"\n"
+  +"📱 Easypaisa: "+payAccount(BRANCH,"easypaisa")+" (placeholder numbers — owner to confirm)\n"
+  +"🧾 Request ID: "+pay.requestId+"\n\n"
+  +"Please pay the exact amount, then tap *I have paid* on your order page and attach the payment screenshot. "
+  +"Our cashier will verify it in the account and confirm your payment right away.\n"
+  +"Your order page: "+link+"\n\n"
+  +"Need any help? Just reply here. JazakAllah khair for choosing M24 Pizza! 😊";
 }
-
 /* ---------- Card/Online contact capture, marketing + thank-you queue ---------- */
 function normalizePkPhone(raw){
  let d=String(raw||"").replace(/\D/g,"");
@@ -4365,15 +4409,16 @@ function captureContact(t,method,amount){
 function thankQueue(){return store.get("m24_thankyou_queue",[])}
 function saveThankQueue(q){store.set("m24_thankyou_queue",q.slice(0,100))}
 function thankYouText(q){
- return "Assalam o Alaikum"+(q.name?" "+q.name:"")+", thank you for visiting M24 Pizza! 🍕\n"+
-  "Your "+q.method+" payment of "+rs(q.amount)+" for Table "+q.table+" is received.\n"+
-  "We hope you enjoyed your food. Your loyalty stamp is added — 8 stamps = 1 free small pizza.\n"+
-  "See you again soon! Winter Deals from Rs 599 · Open till 2 AM · Gulshanabad";
+ const isDel=String(q.table).startsWith("Delivery");
+ return "Assalam o Alaikum"+(q.name?" "+q.name:"")+", thank you so much for "+(isDel?"ordering delivery from":"visiting")+" M24 Pizza! 🍕\n\n"
+  +"✅ Your "+q.method+" payment of *"+rs(q.amount)+"* "+(isDel?"for your delivery order":"for Table "+q.table)+" is received. JazakAllah khair!\n"
+  +"We truly hope you enjoyed every bite. Your loyalty stamp is added — 8 stamps = 1 free small pizza. 🎉\n\n"
+  +"We would love to serve you again soon! Winter Deals from Rs 599 · Open till 2 AM · "+(q.branch?branchName(q.branch):BR.name)+" branch";
 }
 function scheduleThankYou(contact,t,method,amount,orderNos){
  if(!contact||contact.declined||!contact.phone)return null;
  const q={id:"TY-"+Date.now().toString(36).toUpperCase(),phone:contact.phone,wa:contact.wa||normalizePkPhone(contact.phone)?.wa,
-  name:contact.name||"",table:String(t),method,amount,orderNos:orderNos||[],
+  name:contact.name||"",table:String(t),branch:BRANCH,method,amount,orderNos:orderNos||[],
   dueAt:Date.now()+90000,createdAt:Date.now(),status:"scheduled"};
  q.text=thankYouText(q);
  const all=thankQueue();all.unshift(q);saveThankQueue(all);
@@ -4711,7 +4756,15 @@ function markPaid(t,btn){const b=billCalc(t);
  if(b.method==="Card")return confirmCard(t,btn);
  if(b.method==="Online")return confirmOnline(t,btn);
  return confirmCash(t,btn)}
-function billText(t){const b=billCalc(t);return "M24 Pizza — Bill\nTable "+t+"\n"+b.list.map(o=>"Order #"+o.no+"\n"+o.items.map(i=>i.name+" x"+i.q+" — "+rs(i.price*i.q)).join("\n")).join("\n")+"\nSubtotal: "+rs(b.sub)+(b.tax?"\nGST 5%: "+rs(b.tax):"")+(b.svc?"\nService 5%: "+rs(b.svc):"")+"\nTOTAL: "+rs(b.total)+"\nPayment: "+b.method+(paymentOf(b.list).state==="pending"?" (pending "+(paymentOf(b.list).requestId||"")+")":"")+"\nThank you!"}
+function billText(t){const b=billCalc(t);const isDel=String(t).startsWith("Delivery");
+ return "🍕 *M24 Pizza — "+BR.name+" branch*\n"+(isDel?"🛵 Delivery bill":"🧾 Table "+t+" bill")+"\n━━━━━━━━━━━━━━\n"
+ +b.list.map(o=>"Order #"+o.no+"\n"+o.items.map(i=>"• "+i.name+" × "+i.q+" — "+rs(i.price*i.q)).join("\n")).join("\n")
+ +"\n━━━━━━━━━━━━━━\nSubtotal: "+rs(b.sub)
+ +(isDel?"\nDelivery: FREE within 3 km":"")
+ +(b.tax?"\nGST 5%: "+rs(b.tax):"")+(b.svc?"\nService 5%: "+rs(b.svc):"")
+ +"\n*TOTAL: "+rs(b.total)+"*\nPayment: "+b.method
+ +(paymentOf(b.list).state==="pending"?" (pending confirmation "+(paymentOf(b.list).requestId||"")+")":"")
+ +"\n\nThank you for choosing M24 Pizza — we hope you loved it! 😊"}
 function shareBill(t){open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(billText(t)),"_blank")}
 function printBill(t){$("printBill").innerHTML="<pre>"+esc(billText(t))+"</pre>";print()}
 function setStatus(no,status,btn){
@@ -4826,8 +4879,9 @@ function setRating(i){
 function sendFeedback(){
  if(!rating){toast("Tap a star rating first ⭐");return}
  const text=$("fbText").value.trim(),name=$("fbName").value.trim();
- const msg=`Private feedback for M24 Pizza${TABLE?" (Table "+TABLE+")":""}\nRating: ${"★".repeat(rating)}${"☆".repeat(5-rating)} (${rating}/5)`+
-  (text?`\n"${text}"`:"")+(name?`\n— ${name}`:"");
+ const msg=`Assalam o Alaikum M24 Pizza — ${BR.name} branch! 🍕\nI wanted to share some private feedback with you${TABLE?` from Table ${TABLE}`:""}.\n\nMy rating: ${"★".repeat(rating)}${"☆".repeat(5-rating)} (${rating}/5)`+
+  (text?`\n\n"${text}"`:"")+(name?`\n\n— ${name}`:"")+
+  `\n\nThank you for listening — I hope this helps M24 get even better. 😊`;
  open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
  toast("Opening WhatsApp — your note goes privately to the owner");
 }
@@ -4905,7 +4959,7 @@ function renderProfile(){
   unpaid.map(o=>`<div class="tline"><span>Order #${o.no} · Table ${esc(o.table)} · ${FLOW_LABEL[o.status]}</span><span>${rs(o.total)}</span></div>`).join("")+
   `<div class="ttotal"><span>To pay at counter</span><span>${rs(sub)}</span></div>
    <p class="lede" style="font-size:13.5px;margin:10px 0">Pay cash, card or online at the counter — cashier sees your table bill and marks it paid.</p>
-   <button class="btn gold pressable" onclick="open('https://wa.me/${"${WHATSAPP_NUMBER}"}?text='+encodeURIComponent('Assalam o Alaikum M24 Pizza, I want to pay my bill${TABLE?" for Table "+TABLE:""}: ${"${rs(sub)}"}'),'_blank')">Pay / confirm on WhatsApp</button>`
+   <button class="btn gold pressable" onclick="open('https://wa.me/${"${WHATSAPP_NUMBER}"}?text='+encodeURIComponent('Assalam o Alaikum M24 Pizza — ${BR.name} branch! 🍕 I would like to pay my bill of *${"${rs(sub)}"}*${TABLE?" for Table "+TABLE:""}. Kindly confirm the payment details, please. JazakAllah khair! 😊'),'_blank')">Pay / confirm on WhatsApp</button>`
   :`<p style="color:var(--muted)">No unpaid bill. Place an order and your bill appears here.</p>`;
  $("histList").innerHTML=all.length?all.slice(0,8).map((o,i)=>
   `<button type="button" class="histItem pressable" onclick="openHistoryOrder(${i})" aria-label="Track order ${o.no}"><span><b>#${o.no}</b> · ${o.type==="delivery"?"Delivery":"Table "+esc(o.table)} · ${o.items.reduce((a,x)=>a+x.q,0)} item(s)<br><small style="color:var(--muted)">${o.time} · ${FLOW_LABEL[o.status]}${o.paid?" · Paid "+esc(o.payMethod||""):""} · Tap to track</small></span><b style="color:var(--gold)">${rs(o.total)}</b></button>`).join("")
