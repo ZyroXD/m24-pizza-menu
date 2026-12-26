@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /m24-pizza-menu/
+Disallow: /m24-pizza-menu/staging/
+
+Sitemap: https://zyroxd.github.io/m24-pizza-menu/sitemap.xml

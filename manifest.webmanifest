@@ -8,12 +8,31 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ],
   "name": "M24 Pizza \u2014 Menu & Table Ordering",
   "orientation": "portrait",
   "scope": "./",
   "short_name": "M24 Pizza",
-  "start_url": "./?v=final26",
-  "theme_color": "#3C1518"
+  "start_url": "./?v=final27",
+  "theme_color": "#3C1518",
+  "shortcuts": [
+    {
+      "name": "Order delivery",
+      "url": "./?branch=gulshanabad&v=final27"
+    },
+    {
+      "name": "Scheme 3 menu",
+      "url": "./?branch=scheme3&v=final27"
+    }
+  ],
+  "categories": [
+    "food"
+  ]
 }

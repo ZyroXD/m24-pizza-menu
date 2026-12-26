@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#3C1518"/>
+<circle cx="1020" cy="110" r="300" fill="#D83030" opacity="0.85"/>
+<circle cx="1020" cy="110" r="210" fill="#DE994E"/>
+<circle cx="950" cy="60" r="34" fill="#D83030"/><circle cx="1060" cy="150" r="34" fill="#D83030"/><circle cx="980" cy="190" r="28" fill="#323832"/><circle cx="1090" cy="40" r="26" fill="#323832"/>
+<text x="80" y="210" font-family="Arial,Helvetica,sans-serif" font-size="110" font-weight="900" fill="#F2D7AD">M24 Pizza</text>
+<text x="84" y="300" font-family="Arial,Helvetica,sans-serif" font-size="52" font-weight="700" fill="#DE994E">Scan. Order. Enjoy.</text>
+<text x="84" y="380" font-family="Arial,Helvetica,sans-serif" font-size="36" fill="#F2D7AD">QR table ordering · Home delivery · Pickup</text>
+<text x="84" y="440" font-family="Arial,Helvetica,sans-serif" font-size="36" fill="#F2D7AD">Gulshanabad &amp; Scheme 3, Rawalpindi</text>
+<rect x="84" y="490" width="340" height="72" rx="36" fill="#D83030"/>
+<text x="254" y="538" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="800" fill="#ffffff">Order Now</text>
+</svg>
