@@ -704,7 +704,10 @@ nav.tabs button{min-height:44px}
 .metaBadges i.veg{color:#b7d8a8;border-color:rgba(120,180,100,.5)}
 .cartbar>button{min-height:64px}
 .cartbar small{display:block;font-size:12px;font-weight:800;opacity:.75;text-align:left}
-.orderType{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.orderType button{padding:13px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.55);font-weight:900;font-size:15px;cursor:pointer}.orderType button.on{background:var(--maroon);color:var(--cream);border-color:var(--gold)}
+.orderType{margin:14px 0 4px}.orderType select{width:100%;min-height:56px;padding:14px 48px 14px 16px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(180deg,#fff8ec,#f7e3bd);color:var(--maroon);font:inherit;font-weight:900;font-size:16px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233C1518' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:22px;box-shadow:0 4px 0 rgba(60,21,24,.35),0 10px 22px rgba(0,0,0,.18)}.orderType select:focus{outline:3px solid rgba(222,153,78,.55);outline-offset:2px}.orderTypeHint{color:var(--muted);font-size:12.5px;margin:7px 2px 0;line-height:1.45}
+.agreeRow{display:flex;gap:11px;align-items:flex-start;margin:16px 0 4px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.5);font-size:13.5px;line-height:1.5;cursor:pointer}.agreeRow input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--red)}.agreeRow button{border:0;background:none;padding:0;color:var(--red);font:inherit;font-weight:900;text-decoration:underline;cursor:pointer}
+.legalLinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}.legalLinks button{border:1.5px solid var(--line);background:rgba(255,255,255,.55);color:inherit;border-radius:999px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:40px}
+.legalDoc{max-width:820px;margin:0 auto}.legalDoc .card{margin:14px 0;padding:20px}.legalDoc h3{font-size:20px;margin:0 0 10px;color:var(--cream)}.legalDoc h4{font-size:15.5px;margin:16px 0 6px;color:var(--gold)}.legalDoc p,.legalDoc li{color:var(--muted);line-height:1.65;font-size:14.5px}.legalDoc ul{margin:6px 0 6px 20px;padding:0}.legalDoc b{color:var(--cream)}.legalMeta{color:var(--muted);font-size:13px;line-height:1.6}.legalNav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.legalNav button{border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:var(--cream);border-radius:999px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:40px}
 .steps{display:flex;align-items:center;gap:6px;margin:6px 0 16px}
 .steps span{flex:1;text-align:center;font-size:12px;font-weight:900;color:var(--muted);padding:9px 4px;border-radius:99px;background:rgba(242,215,173,.07);border:1.5px solid var(--line)}
 .steps span.on{background:var(--gold);color:var(--maroon);border-color:var(--gold)}
@@ -1045,7 +1048,7 @@ button.histItem>span{min-width:0}
  .popCard{flex-basis:min(78vw,300px)!important}
  .sheet{padding:14px 18px calc(24px + env(safe-area-inset-bottom))!important;max-width:100%!important}
  .statGrid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
- .ticketActions,.orderType{grid-template-columns:1fr 1fr!important}
+ .ticketActions{grid-template-columns:1fr 1fr!important}
  .cartbar{left:10px!important;right:10px!important;max-width:none!important}
  .serviceAlert{left:10px!important;right:10px!important;max-width:none!important}
 }
@@ -1566,6 +1569,13 @@ nav.tabs button.on{background:linear-gradient(120deg,#f5c542,var(--gold));color:
   <p><b>Branch 1 (Scheme 3):</b> Street 26, Opp. Jan Shadi Hall, Nayyar Colony, Scheme 3, Rawalpindi</p>
   <p><b>Order:</b> 0327-9841073 · 0317-8723312</p>
   <p>Fastest free delivery within 3 km · Minimum order Rs 800 · Delivery, takeaway &amp; dine-in</p>
+  <div class="legalLinks" aria-label="Legal information">
+   <button type="button" onclick="openLegal('terms')">Terms of Service</button>
+   <button type="button" onclick="openLegal('privacy')">Privacy Policy</button>
+   <button type="button" onclick="openLegal('refunds')">Refunds &amp; Cancellation</button>
+   <button type="button" onclick="openLegal('allergy')">Allergy Information</button>
+  </div>
+  <p style="font-size:12px">© 2026 M24 Pizza · Terms &amp; policies last updated 26 December 2026</p>
   <button class="stafflink tiny pressable" onclick="go('staff')" aria-label="Staff access">Staff</button>
  </div>
 </div>
@@ -1664,6 +1674,15 @@ nav.tabs button.on{background:linear-gradient(120deg,#f5c542,var(--gold));color:
  </div>
  <div class="card"><b style="font-size:17px">♥ Favourites</b><div class="favRow" id="favRow" style="margin-top:12px"></div></div>
  <div class="card"><b style="font-size:17px">Order history</b><div id="histList" style="margin-top:8px"></div></div>
+ <div class="card"><b style="font-size:17px">Terms &amp; policies</b>
+  <p class="lede" style="margin:8px 0 4px;font-size:13.5px">How ordering, payment, delivery, refunds, loyalty and your data work at M24 Pizza.</p>
+  <div class="legalLinks" style="justify-content:flex-start">
+   <button type="button" onclick="openLegal('terms')">Terms</button>
+   <button type="button" onclick="openLegal('privacy')">Privacy</button>
+   <button type="button" onclick="openLegal('refunds')">Refunds</button>
+   <button type="button" onclick="openLegal('cookies')">Cookies &amp; storage</button>
+  </div>
+ </div>
  <div class="card"><b style="font-size:17px">Settings</b>
   <div class="toggleRow"><span>Review reminders</span><button class="switch on" id="setReview" aria-label="Toggle review reminders" onclick="toggleSetting('review',this)"></button></div>
   <div class="toggleRow"><span>Nearby deal alerts (500m, page open)</span><button class="switch" id="setOffers" aria-label="Toggle offer alerts" onclick="toggleSetting('offers',this)"></button></div>
@@ -1672,6 +1691,89 @@ nav.tabs button.on{background:linear-gradient(120deg,#f5c542,var(--gold));color:
  </div>
 </div>
 
+
+<!-- ================= TERMS & POLICIES ================= -->
+<div class="view" id="view-legal">
+ <button class="back pressable" onclick="go('hub')">← M24 Pizza</button>
+ <div class="legalDoc">
+  <h2 class="title">Terms &amp; Policies</h2>
+  <p class="legalMeta"><b>Operator:</b> M24 Pizza — Gulshanabad branch (Shop #3, Mehboob Plaza, Sector 2 Market, Gulshanabad, Rawalpindi; 0315-2582709 · 0320-4483345) and Scheme 3 branch (Street 26, Opp. Jan Shadi Hall, Nayyar Colony, Scheme 3, Rawalpindi; 0327-9841073 · 0317-8723312).<br>
+  <b>Privacy / legal contact:</b> [PLACEHOLDER — owner to add email] · <b>Legal entity / registration:</b> [PLACEHOLDER — owner to confirm]<br>
+  <b>Last updated:</b> 26 December 2026 · <b>Version:</b> 1.0</p>
+  <nav class="legalNav" aria-label="Policy sections">
+   <button type="button" onclick="legalJump('terms')">Terms</button>
+   <button type="button" onclick="legalJump('privacy')">Privacy</button>
+   <button type="button" onclick="legalJump('refunds')">Refunds</button>
+   <button type="button" onclick="legalJump('delivery')">Delivery &amp; pickup</button>
+   <button type="button" onclick="legalJump('allergy')">Allergy</button>
+   <button type="button" onclick="legalJump('cookies')">Cookies</button>
+   <button type="button" onclick="legalJump('rights')">Your rights</button>
+  </nav>
+
+  <section class="card" id="legal-terms"><h3>1. Terms of Service</h3>
+   <p>By using this website or placing an order you agree to these Terms and our Privacy Policy. If you do not agree, please do not place an online order; you may order in person or by phone instead. You must be legally able to enter a contract in Pakistan, or order with a parent/guardian's permission. Keep your order details accurate — we rely on the name, phone, table and address you give us.</p>
+   <h4>Menu, prices and availability</h4>
+   <p>Menu items, photos, deals and prices are shown in Pakistani Rupees (Rs). Photos are illustrative; actual presentation may vary. Prices and deals may change, and an item may sell out. The price confirmed at checkout/order confirmation is the price for that order, subject to correction of an obvious pricing error before acceptance. Taxes/service charges, if any, are shown on the bill where applicable.</p>
+   <h4>When an order is accepted</h4>
+   <p>Submitting an order is an offer to buy. Table orders are accepted when staff confirm you are at the table (“Guest is here”) / the kitchen accepts it. Delivery and pickup orders are accepted when M24 confirms on WhatsApp, by phone, or in this app. We may refuse or cancel an order for fraud, abuse, wrong/out-of-area address, unavailable items, kitchen closure, or inability to contact you; any amount already paid for a cancelled order is handled under Refunds below.</p>
+   <h4>Fair use</h4>
+   <p>Do not place fake orders, misuse coupons/loyalty stamps, upload harmful files, attempt to access staff/owner areas, interfere with the service, or use another person's payment account. We may limit, suspend or refuse service for abuse, while respecting consumer rights that cannot be excluded by law.</p>
+   <h4>Liability</h4>
+   <p>We take reasonable care to provide safe food and an accurate service. Nothing in these Terms excludes liability that cannot be excluded under applicable law, including for death/personal injury caused by negligence or fraud. For other loss, our liability is limited to the amount you paid for the affected order, except where mandatory consumer law requires more. Tell us promptly about a problem so we can fix it.</p>
+   <h4>Governing law</h4>
+   <p>These Terms are governed by the laws of Pakistan. Courts in Rawalpindi/Punjab have jurisdiction, without limiting any mandatory consumer-protection rights or complaint routes available where you live. If any clause is unenforceable, the rest remains in effect.</p>
+  </section>
+
+  <section class="card" id="legal-privacy"><h3>2. Privacy Policy</h3>
+   <p><b>What we collect:</b> name, mobile/WhatsApp number, delivery address and landmark, table/branch, order items and notes, feedback, loyalty stamps, payment method and claim status, and — only if you upload one — a payment screenshot. For table orders we may check approximate device location at checkout to confirm you are near the restaurant; we store the distance/verified flag with the order, not a continuous location history. Technical data (device/browser, error and security logs) may be processed to keep the service working and prevent fraud.</p>
+   <p><b>Why:</b> to take, prepare, deliver and bill your order; confirm payment; contact you about the order; run loyalty/feedback; prevent fake orders and fraud; meet tax/accounting and legal duties; and, only with your separate consent, send offers/marketing. We do not sell your personal data.</p>
+   <p><b>Legal bases:</b> performing our contract with you, legitimate interests in running and securing the restaurant, legal obligations, and consent where we ask for it (for example marketing, notifications, or location permission). You can withdraw consent at any time; withdrawal does not affect processing already done.</p>
+   <p><b>Who sees it:</b> authorised M24 kitchen, cashier and owner staff for the relevant branch; service providers that host the website/database, messaging (for example WhatsApp when you choose to message us), maps, and payment providers (JazzCash/Easypaisa/your bank) under their own policies. Payment screenshots are stored privately for staff/owner verification only and must not be shared publicly by us.</p>
+   <p><b>Retention:</b> order and billing records are kept as long as needed for service, disputes, tax and accounting — normally up to [PLACEHOLDER — owner to confirm retention period, e.g. 24 months] — then deleted or anonymised. Payment screenshots should be deleted once payment is verified and any dispute period ends. Marketing data is kept until you opt out.</p>
+   <p><b>Security:</b> access is limited by staff/owner login and database row-level rules; customers cannot read other customers' orders through the app. No system is perfectly secure, so please do not send passwords, PINs, OTPs or full card details to us — we will never ask for them.</p>
+   <p><b>Children:</b> this service is not directed at children. A child should order only with a parent/guardian's involvement, and we will delete a child's data on a verified guardian request where required by law.</p>
+   <p><b>International transfers:</b> hosting/database providers may process data outside Pakistan. Where the GDPR/UK GDPR or similar law applies, transfers rely on appropriate safeguards offered by those providers.</p>
+  </section>
+
+  <section class="card" id="legal-refunds"><h3>3. Cancellation, Refunds &amp; Complaints</h3>
+   <ul>
+    <li><b>Before preparation starts:</b> contact the branch immediately by phone/WhatsApp. If we confirm cancellation before cooking, no charge; any advance paid is refunded in full.</li>
+    <li><b>After preparation starts / food served or delivered:</b> because food is perishable and made to order, change-of-mind refunds are generally not available. This does not affect your rights if food is unsafe, materially wrong, missing, or not as described.</li>
+    <li><b>Wrong, missing or quality problem:</b> tell staff at once in branch, or contact us the same day with your order number and, if helpful, a photo. We will offer a remake, replacement, credit or refund for the affected item(s), as appropriate.</li>
+    <li><b>Delivery failure:</b> if we cannot deliver because of our error, you may choose redelivery or a refund. If delivery fails because the address/phone was wrong or no one was available after reasonable attempts, charges may apply for food already prepared/dispatched, subject to consumer law.</li>
+    <li><b>How refunds are paid:</b> to the original payment method/account where possible, or cash/credit by agreement. Approved refunds are processed within 7 working days by M24; bank/mobile-money posting times may vary. Keep your payment proof until the refund arrives.</li>
+    <li><b>Chargebacks:</b> please contact us first so we can resolve it quickly; this does not remove any rights you have with your bank/payment provider.</li>
+   </ul>
+  </section>
+
+  <section class="card" id="legal-delivery"><h3>4. Table, Delivery &amp; Pickup</h3>
+   <p><b>Table orders:</b> scan your own table QR and stay at that table. Staff may confirm you are present before cooking. Pay at the cashier or by the online method shown after requesting your bill.</p>
+   <p><b>Home delivery:</b> free delivery is offered within 3 km of the selected branch with a minimum order of Rs 800, unless a deal or branch notice says otherwise. Outside the area, or in severe weather/closure, we may decline or agree a charge with you before acceptance. Delivery times are estimates, not guarantees. Please keep your phone reachable and check items on arrival.</p>
+   <p><b>Pickup / takeaway:</b> order ahead, wait for confirmation, and collect from the selected branch counter with your order number/name. Please collect promptly so food stays hot and safe; uncollected perishable orders may be discarded after a reasonable time.</p>
+   <p><b>Payment:</b> cash, card where available, cash on delivery, or JazzCash/Easypaisa where shown. For online payment, tapping “I have paid” and/or uploading a screenshot is a <b>claim only</b> — payment is complete only when the cashier verifies the money in the branch account. Never pay to a personal number that differs from the number shown/confirmed by the branch; placeholder numbers, where labelled, must not be used for real payment.</p>
+  </section>
+
+  <section class="card" id="legal-allergy"><h3>5. Food Safety &amp; Allergy Information</h3>
+   <p>Our food may contain or come into contact with wheat/gluten, milk, egg, soy, sesame, nuts/peanuts, mustard, celery, fish/shellfish and other allergens. Ingredient and spiciness information in the app is a guide only and recipes/suppliers can change. <b>If you or someone in your group has an allergy or medical dietary need, tell staff before ordering</b> and add a clear kitchen note. We will take reasonable care, but a shared kitchen cannot guarantee any dish is completely free of an allergen. Stop eating and seek medical help if you have an allergic reaction.</p>
+  </section>
+
+  <section class="card" id="legal-loyalty"><h3>6. Loyalty, Deals &amp; Coupons</h3>
+   <p>One loyalty stamp is added per qualifying completed order unless stated otherwise; 8 stamps unlock one free small pizza as shown in the app. Stamps have no cash value, cannot be transferred/sold, and may be corrected if added by error or abuse. Deals/coupons are subject to their stated dates, branch, minimum spend and availability, cannot usually be combined, and may be withdrawn before acceptance if published in error. Marketing messages are sent only with consent and you can opt out at any time.</p>
+  </section>
+
+  <section class="card" id="legal-cookies"><h3>7. Cookies &amp; Local Storage</h3>
+   <p>We use essential browser storage (localStorage/sessionStorage and a service-worker cache) to remember your cart, profile details you choose to save, loyalty stamps, active order, branch/table and app version, and to make the menu work offline after first load. These are needed for the service you request. We do not use this storage to sell your data. If analytics or advertising cookies are added in future, this policy and, where required by law (for example GDPR/ePrivacy), a consent choice will be updated before they are used for non-essential tracking. You can clear site data in your browser at any time; doing so removes saved cart/profile/stamps on that device.</p>
+  </section>
+
+  <section class="card" id="legal-rights"><h3>8. Your Data Rights &amp; Contact</h3>
+   <p>Depending on where you live, you may have rights to access, correct, delete, restrict or object to processing of your personal data, receive a portable copy, withdraw consent, and complain to a regulator. We aim to honour these rights in line with applicable law, including Pakistan's Prevention of Electronic Crimes Act 2016 (PECA) and other applicable Pakistani law, the EU/UK GDPR where it applies, and the California Consumer Privacy Act as amended (CCPA/CPRA) where it applies. We do not sell or share personal data for cross-context behavioural advertising.</p>
+   <p>To exercise a right, contact the branch by phone/WhatsApp using the numbers above or email [PLACEHOLDER — owner to add privacy email]. We may verify your identity using your order phone number before acting, and will respond within the time required by applicable law (normally within 30 days). Deleting data may not be possible where we must keep billing/tax records.</p>
+   <h4>Changes to these policies</h4>
+   <p>We may update these Terms &amp; Policies when our service or the law changes. The version/date above will change, and material changes will be highlighted in the app where practical. Orders already accepted remain under the terms in force when accepted, except where law requires otherwise.</p>
+  </section>
+  <p class="legalMeta" style="text-align:center;margin:18px 0">© 2026 M24 Pizza. All rights reserved.</p>
+ </div>
+</div>
 
 <!-- ================= OWNER DASHBOARD ================= -->
 <div class="view" id="view-owner">
@@ -1878,32 +1980,41 @@ nav.tabs button.on{background:linear-gradient(120deg,#f5c542,var(--gold));color:
   <div class="upsell" id="upsellBox"></div>
   <div class="billBox"><div class="tline"><span>Item total</span><span id="billSub"></span></div><div class="tline"><span>Table service</span><span>FREE</span></div><div class="tline"><span>Pay</span><span>At counter / cashier</span></div></div>
   <div class="ttotal"><span>Total to pay</span><span id="cartTotal"></span></div>
-   <div class="orderType" role="group" aria-label="Order type">
-    <button type="button" id="typeTableBtn" class="on" onclick="setOrderType('table')">🍽️ Table order</button>
-    <button type="button" id="typeDeliveryBtn" onclick="setOrderType('delivery')">🛵 Delivery</button>
+   <label class="fl" for="orderTypeSelect">Order type</label>
+   <div class="orderType">
+    <select id="orderTypeSelect" aria-label="Order type" onchange="setOrderType(this.value)">
+     <option value="table" selected>🍽️ Table order — dine in</option>
+     <option value="delivery">🛵 Home delivery</option>
+     <option value="pickup">🥡 Pickup / takeaway</option>
+    </select>
+    <p class="orderTypeHint" id="orderTypeHint">Table order: food comes to your table, pay after eating.</p>
    </div>
    <label class="fl" for="custName">Your name</label>
   <input id="custName" placeholder="e.g. Ahmed" autocomplete="name">
    <div id="deliveryFields" style="display:none">
     <label class="fl" for="custPhone">Mobile number *</label>
     <input id="custPhone" class="customerPhoneBox" type="tel" inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
+    <div id="addressFields">
     <label class="fl" for="delAddress">Delivery address *</label>
     <input id="delAddress" placeholder="House / street / area" autocomplete="street-address">
     <label class="fl" for="delLandmark">Nearest landmark (optional)</label>
     <input id="delLandmark" placeholder="e.g. Near Farooq-e-Azam Masjid">
-    <label class="fl">Delivery payment</label>
+    </div>
+    <label class="fl" id="delPayLabel">Delivery payment</label>
     <div class="delPayRow" role="group" aria-label="Delivery payment">
      <button type="button" id="delPayCodBtn" class="on" onclick="setDeliveryPayMethod('cod')">💵 Cash on delivery</button>
      <button type="button" id="delPayOnlineBtn" onclick="setDeliveryPayMethod('online')">📱 Pay online advance</button>
     </div>
     <p id="delPayHint" style="color:var(--muted);font-size:12.5px;margin-top:2px">Pay cash / JazzCash / Easypaisa to the rider when food arrives.</p>
-    <p style="color:var(--muted);font-size:12.5px;margin-top:8px">🛵 Free delivery within 3 km · Minimum order Rs 800. After placing, WhatsApp opens with your order — M24 will confirm on WhatsApp.</p>
+    <p id="delInfoHint" style="color:var(--muted);font-size:12.5px;margin-top:8px">🛵 Free delivery within 3 km · Minimum order Rs 800. After placing, WhatsApp opens with your order — M24 will confirm on WhatsApp.</p>
    </div>
   <label class="fl" for="custNote">Note for kitchen (optional)</label>
   <input id="custNote" placeholder="Less spicy, extra cheese…">
   <div style="height:18px"></div>
   <div id="debugStatus" style="margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--muted);word-break:break-word"></div>
   <div id="orderStatus" role="alert" style="display:none;margin:0 0 12px;padding:13px 15px;border-radius:14px;background:rgba(216,48,48,.16);border:1.5px solid var(--red);color:var(--cream);font-weight:800;font-size:14.5px;line-height:1.45"></div>
+  <label class="agreeRow" for="agreeTerms"><input type="checkbox" id="agreeTerms"><span>I agree to the <button type="button" onclick="event.preventDefault();closeSheet('cartSheet');openLegal('terms')">Terms of Service</button>, <button type="button" onclick="event.preventDefault();closeSheet('cartSheet');openLegal('privacy')">Privacy Policy</button> and <button type="button" onclick="event.preventDefault();closeSheet('cartSheet');openLegal('refunds')">Refund Policy</button>, including allergy information.</span></label>
+  <div style="height:12px"></div>
   <button class="btn pressable" id="placeOrderBtn" onclick="placeOrder()">Place table order → Kitchen</button>
   <p id="gpsHint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:9px">📍 Table orders need you within <span class="gpsRadiusTxt">2km</span> of M24 Pizza — we check your location at checkout.</p>
   <div style="height:10px"></div>
@@ -2054,7 +2165,7 @@ function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeou
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final25";
+const APP_VERSION="final26";
 let FRESH_START=false;
 try{
  if(params.get("debug")==="1")document.body.classList.add("debug-on");
@@ -2152,7 +2263,7 @@ function paintServiceAlerts(){
   reqs.sort((a,b)=>(rank(a.kind)-rank(b.kind))||(b.at-a.at)); /* payment claim outranks waiter/bill */
  if(!reqs.length){box.className="serviceAlert";box.innerHTML="";return}
  const top=reqs[0],o=top.o;
- const title=top.kind==="payment"?("📱 ONLINE PAYMENT PENDING — "+(o.type==="delivery"?"Delivery":"Table "+esc(o.table))+" · "+providerLabel(o.payment.provider)+" "+rs(o.payment.amount||o.total)+" — check account, then Money received")
+ const title=top.kind==="payment"?("📱 ONLINE PAYMENT PENDING — "+(o.type==="delivery"?"Delivery":o.type==="pickup"?"Pickup":"Table "+esc(o.table))+" · "+providerLabel(o.payment.provider)+" "+rs(o.payment.amount||o.total)+" — check account, then Money received")
    :top.kind==="waiter"?"🙋 WAITER CALLED — Table "+esc(o.table):"🧾 BILL REQUESTED — Table "+esc(o.table);
  const more=reqs.length>1?" · +"+(reqs.length-1)+" more waiting":"";
  box.innerHTML="<b>"+title+"</b><p>Order #"+o.no+(o.name?" · "+esc(o.name):"")+" · "+esc(FLOW_LABEL[o.status]||o.status)+more+"</p>"
@@ -2188,7 +2299,7 @@ function detectOrderAlerts(prev,next){
    return;
   }
    if(o.payment&&o.payment.state==="pending"&&o.payment.claimedAt&&(!(b.payment&&b.payment.state==="pending")||o.payment.claimedAt>(b.payment.claimedAt||0))){
-    sfx("bill");toast("Online payment pending · "+(o.type==="delivery"?"Delivery":"Table "+o.table)+" · "+providerLabel(o.payment.provider)+" "+rs(o.payment.amount||o.total)+" — cashier check account");
+    sfx("bill");toast("Online payment pending · "+(o.type==="delivery"?"Delivery":o.type==="pickup"?"Pickup":"Table "+o.table)+" · "+providerLabel(o.payment.provider)+" "+rs(o.payment.amount||o.total)+" — cashier check account");
    }else if((o.waiterCalledAt||0)>(b.waiterCalledAt||0)&&serviceActive(o,"waiter")){
    sfx("waiter");toast("Waiter called · Table "+o.table+" · Order #"+o.no);
   }else if((o.billRequestedAt||0)>(b.billRequestedAt||0)&&serviceActive(o,"bill")){
@@ -2791,7 +2902,7 @@ function showPayTick(t,total,method){
  o.innerHTML=`<div class="tickCard"><svg viewBox="0 0 100 100" aria-hidden="true">
   <circle class="tickCircle" cx="50" cy="50" r="46"/>
   <path class="tickMark" d="M32 52 L45 65 L70 38"/></svg>
-  <b>Paid ${rs(total)}</b><small>${String(t).startsWith("Delivery")?esc(t):"Table "+esc(t)} · ${esc(method)}</small><div class="tickSync" aria-hidden="true"><i></i></div></div>`;
+  <b>Paid ${rs(total)}</b><small>${/^(Delivery|Pickup)/.test(String(t))?esc(t):"Table "+esc(t)} · ${esc(method)}</small><div class="tickSync" aria-hidden="true"><i></i></div></div>`;
  document.body.appendChild(o);const _tickEl=o;
  _payTickT=setTimeout(()=>{if(reduced){o.remove();return}
   o.animate([{opacity:1},{opacity:0}],{duration:280,easing:"ease"}).onfinish=()=>o.remove()},1900);
@@ -2853,10 +2964,13 @@ if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!reduced){
 }
 wordFadeIn(document.querySelector(".view.on"));
 /* table shown in carousel/profile */
-$("wifiName").textContent=WIFI_NAME;
+$("wifiName").textContent=WIFI_NAME;{const _ag=$("agreeTerms");if(_ag&&store.get("m24_terms_agreed","")==="2026-12-26")_ag.checked=true;if(typeof setOrderType==="function")try{setOrderType("table")}catch(e){}}
 paintOfflineBar();setTimeout(flushOrderQueue,1200);setInterval(()=>{paintOfflineBar();if(navigator.onLine)flushOrderQueue()},15000);
 $("callChip").href="tel:"+CALL_NUMBER;
-function paintCartWhere(){const _ot=(typeof orderType!=="undefined")?orderType:"table";$("cartTable").textContent=_ot==="delivery"?"· 🛵 Delivery":(TABLE?"· Table "+TABLE:"")} paintCartWhere();
+let orderType="table";let deliveryPayMethod="cod"; /* COD default; online advance optional. Declared before paintCartWhere: typeof on a later let throws (TDZ) and halts the script. */
+function paintCartWhere(){const _ot=(typeof orderType!=="undefined")?orderType:"table";$("cartTable").textContent=_ot==="delivery"?"· 🛵 Delivery":_ot==="pickup"?"· 🥡 Pickup":(TABLE?"· Table "+TABLE:"")} paintCartWhere();
+function openLegal(sec){go("legal");setTimeout(()=>legalJump(sec||"terms"),60)}
+function legalJump(sec){const el=$("legal-"+sec);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"})}
 
 DB.subscribeOrders(()=>{ /* repaint only the visible view; every renderer below is signature-guarded */
  if(currentView==="staff"&&staffOK)renderStaff();
@@ -3410,7 +3524,7 @@ function renderActiveOrderBanner(){
   "Notification" in window?Notification.permission:"none",isStandaloneApp(),!!_deferredInstallPrompt]);
  if(sig===_activeBannerSig&&!box.hidden)return;
  _activeBannerSig=sig;box.hidden=false;
- const where=o.type==="delivery"?"Delivery order":"Table "+esc(o.table);
+ const where=o.type==="delivery"?"Delivery order":o.type==="pickup"?"Pickup order":"Table "+esc(o.table);
  box.innerHTML=`<div class="activeOrderTop"><span class="activePulse"></span><div>
    <b>Your food · Order #${o.no}</b>
    <small>${where} · ${esc(orderStatusText(o))}${o.status!=="served"?" · usually 15–25 min":""}</small></div>
@@ -3454,7 +3568,7 @@ function notifyOrderStatus(o,prev){
    sfx(o.status==="ready"?"ready":o.status==="served"?"served":o.status==="new"?"guest":"preparing");
  }
  if(!("Notification" in window)||Notification.permission!=="granted")return;
- const url=location.pathname+"?table="+encodeURIComponent(o.type==="delivery"?(TABLE||"1"):o.table)+"&v="+APP_VERSION+"#ticket";
+ const url=location.pathname+"?table="+encodeURIComponent(o.type==="table"?o.table:(TABLE||"1"))+"&v="+APP_VERSION+"#ticket";
  const opts={body,tag:"m24-order-"+orderClientRef(o),renotify:true,data:{url}};
  try{
   if("serviceWorker" in navigator){
@@ -3598,30 +3712,43 @@ function gpsBlock(title,msg,allowFallback,geo){
   clearTimeout(m._closeT);m.style.display="flex";
   requestAnimationFrame(()=>m.classList.add("on"));return}
  openSheet("gpsSheet")}
-let orderType="table";
-let deliveryPayMethod="cod"; /* COD is the delivery default; online advance is optional */
 function setDeliveryPayMethod(m){deliveryPayMethod=m==="online"?"online":"cod";
   const c=$("delPayCodBtn"),o=$("delPayOnlineBtn"),h=$("delPayHint");
   if(c)c.classList.toggle("on",deliveryPayMethod==="cod");
   if(o)o.classList.toggle("on",deliveryPayMethod==="online");
   if(h)h.textContent=deliveryPayMethod==="online"
    ?"After placing, your ticket shows the branch JazzCash/Easypaisa number. Pay, tap I have paid, cashier confirms money received."
-   :"Pay cash / JazzCash / Easypaisa to the rider when food arrives."}
-function setOrderType(t){orderType=t==="delivery"?"delivery":"table";
- $("typeTableBtn").classList.toggle("on",orderType==="table");
- $("typeDeliveryBtn").classList.toggle("on",orderType==="delivery");
- $("deliveryFields").style.display=orderType==="delivery"?"block":"none";
- $("gpsHint").style.display=orderType==="delivery"?"none":"block";
- $("placeOrderBtn").textContent=orderType==="delivery"?"Place delivery order → WhatsApp confirm":"Place table order → Kitchen";
+   :(typeof orderType!=="undefined"&&orderType==="pickup"?"Pay cash / card / JazzCash / Easypaisa at the counter when you collect.":"Pay cash / JazzCash / Easypaisa to the rider when food arrives.")}
+function setOrderType(t){orderType=["delivery","pickup"].includes(t)?t:"table";
+ const sel=$("orderTypeSelect");if(sel&&sel.value!==orderType)sel.value=orderType;
+ const isDel=orderType==="delivery",isPick=orderType==="pickup";
+ $("deliveryFields").style.display=(isDel||isPick)?"block":"none";
+ $("addressFields").style.display=isDel?"block":"none";
+ $("delPayLabel").textContent=isPick?"Pickup payment":"Delivery payment";
+ $("delPayCodBtn").textContent=isPick?"💵 Pay at counter":"💵 Cash on delivery";
+ $("delInfoHint").textContent=isPick?"🥡 Pickup: no delivery minimum. After placing, WhatsApp opens — M24 confirms your pickup time. Collect from the selected branch counter with your order number."
+  :"🛵 Free delivery within 3 km · Minimum order Rs 800. After placing, WhatsApp opens with your order — M24 will confirm on WhatsApp.";
+ $("orderTypeHint").textContent=isDel?"Home delivery: free within 3 km, minimum Rs 800, M24 confirms on WhatsApp."
+  :isPick?"Pickup / takeaway: order ahead, collect from the branch counter, no delivery minimum."
+  :"Table order: food comes to your table, pay after eating.";
+ $("gpsHint").style.display=isDel?"none":"block";
+ $("gpsHint").innerHTML=isPick?"🥡 Pickup orders do not need table location — just collect from the selected branch counter."
+  :'📍 Table orders need you within <span class="gpsRadiusTxt">2km</span> of M24 Pizza — we check your location at checkout.';
+ $("placeOrderBtn").textContent=isDel?"Place delivery order → WhatsApp confirm":isPick?"Place pickup order → WhatsApp confirm":"Place table order → Kitchen";
  if(typeof paintCartWhere==="function")paintCartWhere();
+ setDeliveryPayMethod(deliveryPayMethod);
  const prof=store.get("m24_profile",{});
- if(orderType==="delivery"){if(!$("custPhone").value&&prof.phone)$("custPhone").value=prof.phone;
-  if(!$("delAddress").value&&prof.address)$("delAddress").value=prof.address}}
+ if(isDel||isPick){if(!$("custPhone").value&&prof.phone)$("custPhone").value=prof.phone;
+  if(isDel&&!$("delAddress").value&&prof.address)$("delAddress").value=prof.address}}
+function termsAgreed(){const c=$("agreeTerms");if(c&&c.checked){store.set("m24_terms_agreed","2026-12-26");return true}
+ toastError("Please tick: I agree to the Terms, Privacy and Refund policies");if(c){shakeEl(c.closest(".agreeRow")||c)}return false}
 function placeOrder(){
  clearOrderError();
  if(!cartCount()){toastError("Cart is empty — add an item first");return}
+ if(!termsAgreed())return;
  if(orderRateBlocked())return;
  if(orderType==="delivery"){placeDeliveryOrder();return}
+ if(orderType==="pickup"){placePickupOrder();return}
  const radius=gpsRadius();
  if(!navigator.geolocation){
   gpsBlock("📍 Location unavailable",
@@ -3713,6 +3840,30 @@ function placeDeliveryOrder(){
  placeOrderConfirmed({verified:false,distanceM:null,delivery:true},
    {type:"delivery",name,phone:phone.local,address,landmark,waWin,payChoice:deliveryPayMethod});
 }
+function placePickupOrder(){
+ const name=$("custName").value.trim();
+ const phone=normalizePkPhone($("custPhone").value);
+ if(!name){toast("Enter your name for pickup");shakeEl($("custName"));$("custName").focus();return}
+ if(!phone){toast("Enter valid mobile number 03xx-xxxxxxx");shakeEl($("custPhone"));$("custPhone").focus();return}
+ const prof=store.get("m24_profile",{});prof.name=name;prof.phone=phone.local;store.set("m24_profile",prof);
+ let waWin=null;try{waWin=window.open("","_blank")}catch(e){}
+ placeOrderConfirmed({verified:false,distanceM:null,pickup:true},
+  {type:"pickup",name,phone:phone.local,address:"",landmark:"",waWin,payChoice:deliveryPayMethod});
+}
+function pickupWhatsAppText(o){
+ const sub=(o.items||[]).reduce((a,i)=>a+i.price*i.q,0),total=o.total!=null?o.total:sub;
+ const pending=o.payment&&o.payment.state==="pending",shot=o.payment&&o.payment.screenshotAt;
+ const payLine=pending?`📱 *Payment:* Online advance via ${providerLabel(o.payment.provider)} — I have paid ${rs(total)}${shot?" and attached the payment screenshot in the M24 app":""}. Kindly verify it in your account and confirm, please.`
+  :(o.payMethod==="Online"||(o.payment&&o.payment.advance))?`📱 *Payment:* Online advance (JazzCash / Easypaisa) — please confirm the order first, then I will pay and share the screenshot for verification.`
+  :`💵 *Payment:* Pay at counter — I will pay ${rs(total)} when I collect my food.`;
+ const who=[o.name?`👤 *Name:* ${o.name}`:"",o.phone?`📞 *Mobile:* ${o.phone}`:"",o.note?`📝 *Note for kitchen:* ${o.note}`:""].filter(Boolean).join("\n");
+ return `Assalam o Alaikum M24 Pizza — ${branchName(orderBranch(o))} branch! 🍕\n`
+  +`I would love to place a *pickup / takeaway* order, please.\n\n`
+  +`${o.no?`*Order #${o.no}*`:"*New pickup order*"} · 🕐 ${waOrderTime(o)}\n━━━━━━━━━━━━━━\n${waItemLines(o.items)}\n━━━━━━━━━━━━━━\n`
+  +`Subtotal: ${rs(sub)}\nPickup: Collect from branch counter\n*Total to pay: ${rs(total)}*\n\n${payLine}\n${who?"\n"+who+"\n":""}`
+  +`\nKindly confirm my order, the total and what time I should collect. Looking forward to hot and fresh food! 😊\nJazakAllah khair, thank you!`;
+}
+function pickupWhatsAppURL(o){return "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(pickupWhatsAppText(o))}
 /* final25: warm WhatsApp wording. Delivery messages NEVER mention a
    table; table messages keep their table number. */
 function waItemLines(items){return (items||[]).map(i=>`• ${i.name} × ${i.q} — ${rs(i.price*i.q)}`).join("\n")}
@@ -3747,16 +3898,16 @@ async function doPlaceOrderConfirmed(geo,opts){
  if(!cartCount()){toast("Cart is empty");return false}
  /* DB prices win, but never hang checkout on a slow price fetch. */
  await Promise.race([refreshPrices(),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
- const isDelivery=opts.type==="delivery";
+ const isDelivery=opts.type==="delivery",isPickup=opts.type==="pickup";
  const no=1000+Math.floor(Math.random()*9000);
  const prof=store.get("m24_profile",{});
- const order={no,type:isDelivery?"delivery":"table",
-  table:isDelivery?("Delivery #"+no):(TABLE||"—"),
+ const order={no,type:isDelivery?"delivery":isPickup?"pickup":"table",
+  table:isDelivery?("Delivery #"+no):isPickup?("Pickup #"+no):(TABLE||"—"),
   name:opts.name||$("custName").value.trim()||prof.name||"",
   phone:opts.phone||prof.phone||"",address:opts.address||"",landmark:opts.landmark||"",
   branch:BRANCH,note:$("custNote").value.trim(),paid:false,
-   payMethod:isDelivery?(opts.payChoice==="online"?"Online":"COD"):"",
-   payment:isDelivery?(opts.payChoice==="online"?{state:"unpaid",method:"Online",advance:true}:{state:"cod",method:"COD"}):{state:"unpaid"},
+   payMethod:(isDelivery||isPickup)?(opts.payChoice==="online"?"Online":isPickup?"Counter":"COD"):"",
+   payment:(isDelivery||isPickup)?(opts.payChoice==="online"?{state:"unpaid",method:"Online",advance:true}:{state:"cod",method:isPickup?"Counter":"COD"}):{state:"unpaid"},
    billReadyAt:null,servedAt:null,
   items:Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)})),
   total:cartTotal(),status:"waiting",geo:geo||{verified:false,distanceM:null},
@@ -3792,7 +3943,7 @@ async function doPlaceOrderConfirmed(geo,opts){
      return false;
    }
  }
- RATE.record("order:device");RATE.record("order:table:"+(isDelivery?"delivery":(TABLE||"none")));
+ RATE.record("order:device");RATE.record("order:table:"+(isDelivery?"delivery":isPickup?"pickup":(TABLE||"none")));
  delete order.sending;
  const all=orders().filter(x=>orderClientRef(x)!==order.clientRef);all.unshift(order);saveOrders(all);
  rememberActiveOrder(order);
@@ -3803,9 +3954,10 @@ async function doPlaceOrderConfirmed(geo,opts){
  sfx(queuedOffline?"pending":"orderPlaced");
   toast(queuedOffline?("📴 Offline — order #"+no+" saved on this phone, will send to kitchen when internet returns")
        :isDelivery?("Delivery order #"+no+" saved — opening WhatsApp for confirmation")
+       :isPickup?("Pickup order #"+no+" saved — opening WhatsApp for confirmation")
                  :("Order #"+no+" → Kitchen + Cashier"+(after>before?" · Stamp "+after+"/8":"")));
- if(isDelivery){
-   const url=deliveryWhatsAppURL(order);
+ if(isDelivery||isPickup){
+   const url=isPickup?pickupWhatsAppURL(order):deliveryWhatsAppURL(order);
    if(opts.waWin&&!opts.waWin.closed)opts.waWin.location=url;
    else open(url,"_blank");
  }
@@ -3816,7 +3968,7 @@ async function doPlaceOrderConfirmed(geo,opts){
 function billBoxOpen(o){
  if(!o||o.paid)return false;
  if(o.payment&&(o.payment.state==="pending"||o.payment.advance))return true;
- if(o.type==="delivery")return true; /* COD default + optional online advance */
+ if(o.type==="delivery"||o.type==="pickup")return true; /* COD/counter default + optional online advance */
  if(o.status==="served"||serviceActive(o,"bill"))return true;
  try{return sessionStorage.getItem("m24_bill_open_"+o.no)==="1"}catch(e){return false}
 }
@@ -3986,7 +4138,7 @@ function customerBillHTML(o){
  const pending=o.payment&&o.payment.state==="pending";
  const cod=o.type==="delivery"&&o.payment&&o.payment.state==="cod"&&!pending;
  return `<div class="payBillBox" id="payBillBox">
-  <h4>${o.type==="delivery"?"Delivery payment":"Your bill — pay online, no waiter needed"}</h4>
+  <h4>${o.type==="delivery"?"Delivery payment":o.type==="pickup"?"Pickup payment":"Your bill — pay online, no waiter needed"}</h4>
   ${cod?`<div class="payState cod">💵 Cash on delivery is selected — pay <b>${rs(o.total)}</b> to the rider when food arrives. Or pay online advance below.</div>`:""}
   <div class="exactTotal"><span>Exact total to pay</span><b>${rs(o.total)}</b></div>
   <p>1) Choose JazzCash or Easypaisa. 2) Send exactly <b>${rs(o.total)}</b> to the ${esc(branchName(orderBranch(o)))} branch number. 3) Add payment screenshot. 4) Tap <b>I have paid</b>. Cashier checks the actual account and confirms — only then this shows Paid.</p>
@@ -4019,7 +4171,7 @@ async function claimOnlinePayment(no,btn){
  o.payMethod="Online";
  o.payment=Object.assign({},prev,{state:"pending",method:"Online",provider,amount:o.total,
   claimedAt:prev.state==="pending"&&prev.provider===provider?(prev.claimedAt||now):now,
-  requestId:prev.requestId||("M24-"+(o.type==="delivery"?"D":"T"+o.table)+"-"+now.toString(36).toUpperCase()),
+  requestId:prev.requestId||("M24-"+(o.type==="delivery"?"D":o.type==="pickup"?"P":"T"+o.table)+"-"+now.toString(36).toUpperCase()),
   source:"customer",claimSent:false,ackAt:null});
  o.billRequestedAt=now;o.billAckAt=null;
  saveOrders(all);_ticketSig="";refreshTicket();paintServiceAlerts();sfx("pending");
@@ -4073,19 +4225,19 @@ function trackerHTML(o){
 function ticketHTML(o){
  const ok=o.status!=="waiting";
  return `<div class="ticket"><div class="head"><div class="no">#${o.no}</div>
-  <div class="meta"><span class="branchTag">${esc(branchName(orderBranch(o)))}</span> ${o.type==="delivery"?"🛵 Delivery order":"Table "+esc(o.table)+" · QR order"}${o.name?"<br>"+esc(o.name):""}${o.type==="delivery"&&o.address?"<br>"+esc(o.address)+(o.landmark?" · "+esc(o.landmark):"")+"<br>"+esc(o.phone||""):""}<br>${o.time}</div></div>`+
+  <div class="meta"><span class="branchTag">${esc(branchName(orderBranch(o)))}</span> ${o.type==="delivery"?"🛵 Delivery order":o.type==="pickup"?"🥡 Pickup order":"Table "+esc(o.table)+" · QR order"}${o.name?"<br>"+esc(o.name):""}${o.type==="pickup"&&o.phone?"<br>"+esc(o.phone):""}${o.type==="delivery"&&o.address?"<br>"+esc(o.address)+(o.landmark?" · "+esc(o.landmark):"")+"<br>"+esc(o.phone||""):""}<br>${o.time}</div></div>`+
   o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q} · ${rs(i.price*i.q)}</span></div>`).join("")+
   (o.note?`<p style="color:rgba(60,21,24,.62);font-size:14px;margin-top:10px">Note: ${esc(o.note)}</p>`:"")+
   `<div class="ttotal"><span>Total</span><span>${rs(o.total)}</span></div>
    <span class="status ${ok?"ok":""}"><span class="pulse"></span>${o.sending?"Sending to kitchen…":FLOW_LABEL[o.status]}${o.status==="waiting"&&!o.sending?" · "+o.time:""}${o.sending?'<span class="syncingTag">syncing</span>':""}</span>
-   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?("Online payment pending · "+providerLabel(o.payment.provider)):o.payment&&o.payment.state==="cod"?"Cash on delivery":o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} away · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} — waiter confirms</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
+   <div class="routeBadges">${o.queued?`<span>📴 Saved offline — sends when internet returns</span><button class="pressable" onclick="flushOrderQueue();toast('Sending saved order…')">↻ Send now</button>`:`<span>👨‍🍳 Sent to Kitchen</span>`}<span>🧾 ${o.paid?"Paid · "+esc(o.payMethod||""):o.payment&&o.payment.state==="pending"?("Online payment pending · "+providerLabel(o.payment.provider)):o.payment&&o.payment.state==="cod"?(o.type==="pickup"?"Pay at counter":"Cash on delivery"):o.status==="served"?"Bill ready at Cashier":"Bill sent to Cashier"}</span>${o.type==="delivery"?`<span>🛵 Delivery — M24 confirms on WhatsApp</span>`:o.type==="pickup"?`<span>🥡 Pickup — collect from branch counter</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass (staff PIN)</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} away · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} — waiter confirms</span>`:`<span>⚠️ Location unverified — waiter confirms</span>`}</div>
    ${serviceActive(o,"waiter")||serviceActive(o,"bill")?`<div class="routeBadges">${serviceActive(o,"waiter")?`<span>🙋 Waiter called — staff alerted</span>`:""}${serviceActive(o,"bill")?`<span>🧾 Bill requested — cashier alerted</span>`:""}</div>`:""}
     ${trackerHTML(o)}
-   <div class="etaLine">${o.type==="delivery"&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
+   <div class="etaLine">${(o.type==="delivery"||o.type==="pickup")&&o.status==="waiting"?"⏳ Waiting for M24 to confirm on WhatsApp":o.status==="waiting"?"⏳ Waiting for waiter to confirm your table":o.status==="served"?"✅ Served — enjoy your meal!":"⏱ Fresh to order · usually 15–25 min · we update this live"}</div>
     ${customerBillHTML(o)}
     <p class="ticketResumeNote">Close the screen anytime — reopen the same table QR/link and tap Track food to see this status again.</p>
    <div class="ticketUtility"><button class="pressable" onclick="enableOrderNotifications()">${notificationLabel()}</button><button class="pressable" onclick="installM24App()">${installLabel()}</button><button class="pressable sfxToggleBtn" onclick="toggleSfx()">${sfxMuted()?"🔇 Sound off":"🔊 Sound on"}</button></div>
-   <div class="ticketActions">${o.type==="delivery"?`<button class="pressable" onclick="open(deliveryWhatsAppURL(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no},this)">${serviceActive(o,"waiter")?"🙋 Waiter called ✓":"🙋 Call waiter"}</button>`}<button class="pressable" onclick="requestBill(${o.no},this)">${o.paid?"✓ Paid":billBoxOpen(o)?"🧾 Bill shown ✓":"🧾 Request bill / Pay online"}</button></div></div>`;
+   <div class="ticketActions">${o.type==="delivery"||o.type==="pickup"?`<button class="pressable" onclick="open(${o.type==="pickup"?"pickupWhatsAppURL":"deliveryWhatsAppURL"}(orders().find(x=>x.no===${o.no})||{}),'_blank')">💬 Confirm on WhatsApp</button>`:`<button class="pressable" onclick="callWaiter(${o.no},this)">${serviceActive(o,"waiter")?"🙋 Waiter called ✓":"🙋 Call waiter"}</button>`}<button class="pressable" onclick="requestBill(${o.no},this)">${o.paid?"✓ Paid":billBoxOpen(o)?"🧾 Bill shown ✓":"🧾 Request bill / Pay online"}</button></div></div>`;
 }
 let _ticketSig="";
 function refreshTicket(){
@@ -4108,6 +4260,7 @@ addEventListener("storage",e=>{if(e.key!=="m24_orders")return; /* other tab chan
  renderActiveOrderBanner()});
 function orderWhatsApp(){
  if(!cartCount()){toast("Cart is empty");return}
+ if(!termsAgreed())return;
  const items=Object.entries(cart).map(([name,q])=>({name,q,price:priceOf(name)}));
  const name=$("custName").value.trim(),note=$("custNote").value.trim();
  let msg;
@@ -4118,6 +4271,11 @@ function orderWhatsApp(){
    landmark:$("delLandmark").value.trim(),note,
    payMethod:deliveryPayMethod==="online"?"Online":"COD",
    payment:deliveryPayMethod==="online"?{state:"unpaid",advance:true}:{state:"cod"}});
+ }else if(orderType==="pickup"){
+  msg=pickupWhatsAppText({items,total:cartTotal(),branch:BRANCH,name,
+   phone:$("custPhone").value.trim(),note,
+   payMethod:deliveryPayMethod==="online"?"Online":"Counter",
+   payment:deliveryPayMethod==="online"?{state:"unpaid",advance:true}:{state:"cod",method:"Counter"}});
  }else{
   msg=`Assalam o Alaikum M24 Pizza — ${BR.name} branch! 🍕\n`
    +`I would like to order${TABLE?` at *Table ${TABLE}*`:""}, please.\n\n`
@@ -4290,12 +4448,12 @@ function unlockStaff(btn){
 }
 function orderCard(o,btnHTML){
  return `<div class="order" data-order-no="${o.no}"><div class="head"><div class="no">#${o.no}</div>
-  <div class="meta">${o.type==="delivery"?"🛵 DELIVERY":"Table "+esc(o.table)+" · QR"}<br>${o.time}${o.name?" · "+esc(o.name):""}${o.type==="delivery"?`<br>📱 ${esc(o.phone||"")}<br>🏠 ${esc(o.address||"")}${o.landmark?" · "+esc(o.landmark):""}`:""}</div></div>
+  <div class="meta">${o.type==="delivery"?"🛵 DELIVERY":o.type==="pickup"?"🥡 PICKUP":"Table "+esc(o.table)+" · QR"}<br>${o.time}${o.name?" · "+esc(o.name):""}${o.type==="delivery"?`<br>📱 ${esc(o.phone||"")}<br>🏠 ${esc(o.address||"")}${o.landmark?" · "+esc(o.landmark):""}`:o.type==="pickup"?`<br>📱 ${esc(o.phone||"")}`:""}</div></div>
   <div style="margin:10px 0">${o.items.map(i=>`<div class="tline"><span>${esc(i.name)}</span><span>× ${i.q}</span></div>`).join("")}</div>
   ${o.note?`<p style="color:var(--muted);font-size:14px">Note: ${esc(o.note)}</p>`:""}
   <div class="ttotal" style="font-size:17px"><span>Total</span><span>${rs(o.total)}</span></div>
   ${serviceActive(o,"waiter")||serviceActive(o,"bill")?`<div class="routeBadges">${serviceActive(o,"waiter")?`<span class="serviceBadge">🙋 WAITER CALLED</span><button class="pressable" onclick="ackService(${o.no},'waiter')">✓ Got it</button>`:""}${serviceActive(o,"bill")?`<span class="serviceBadge">🧾 BILL REQUESTED</span><button class="pressable" onclick="ackService(${o.no},'bill')">✓ Got it</button>`:""}</div>`:""}
-  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":o.payment&&o.payment.state==="pending"?(" · Online pending "+providerLabel(o.payment.provider)):o.payment&&o.payment.state==="cod"?" · COD":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} · unverified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
+  <div class="routeBadges"><span>👨‍🍳 Kitchen</span><span>🧾 Cashier bill${o.paid?" · Paid":o.payment&&o.payment.state==="pending"?(" · Online pending "+providerLabel(o.payment.provider)):o.payment&&o.payment.state==="cod"?" · COD":""}</span>${o.type==="delivery"?`<span>🛵 Delivery — confirm on WhatsApp</span>`:o.type==="pickup"?`<span>🥡 Pickup — collect at counter</span>`:o.geo&&o.geo.demoBypass?`<span>🧪 Demo bypass</span>`:o.geo&&o.geo.verified?`<span>📍 ~${fmtDist(o.geo.distanceM)} · GPS verified</span>`:o.geo&&o.geo.distanceM!=null?`<span>⚠️ GPS ~${fmtDist(o.geo.distanceM)}${o.geo.accuracyM?` ±${fmtDist(o.geo.accuracyM)}`:""} · unverified</span>`:`<span>⚠️ Location unverified</span>`}</div>${btnHTML}</div>`;
 }
 let _staffSig="";
 function renderStaff(force){
@@ -4306,7 +4464,7 @@ function renderStaff(force){
  const waiting=all.filter(o=>o.status==="waiting");
  $("waitCnt").textContent=waiting.length;
  $("waitList").innerHTML=waiting.length
-  ?waiting.map(o=>orderCard(o,`<button class="btn pressable" onclick="setStatus(${o.no},'new',this)">${o.type==="delivery"?"Confirm delivery → Kitchen":"Guest is here → Kitchen"}</button>`)).join("")
+  ?waiting.map(o=>orderCard(o,`<button class="btn pressable" onclick="setStatus(${o.no},'new',this)">${o.type==="delivery"?"Confirm delivery → Kitchen":o.type==="pickup"?"Confirm pickup → Kitchen":"Guest is here → Kitchen"}</button>`)).join("")
   :`<div class="empty" style="padding:26px">No guests waiting. New QR orders appear here first.</div>`;
  const cols=[["new","🆕 New","preparing","Start preparing"],
              ["preparing","👨‍🍳 Preparing","ready","Mark ready"],
@@ -4344,7 +4502,7 @@ function setPayDraft(t,k,v){payDraft[t]=payDraft[t]||{};payDraft[t][k]=v;
  if(k==="cash"){const b=billCalc(t),el=document.getElementById("change-"+CSS.escape(String(t)));
   if(el){const got=parseFloat(v)||0;el.textContent=got?("Change: "+rs(Math.max(0,got-b.total))+(got<b.total?" · still short "+rs(b.total-got):"")):""}}}
 function onlineRequestText(t,b,pay){
- const isDel=String(t).startsWith("Delivery");
+ const isDel=/^(Delivery|Pickup)/.test(String(t));
  const link=location.origin+location.pathname+"?branch="+BRANCH+"&v="+APP_VERSION+(isDel?"":"&table="+encodeURIComponent(t));
  return "Assalam o Alaikum, and thank you for ordering from M24 Pizza ("+BR.name+" branch)! 🍕\n\n"
   +"Your bill is ready"+(isDel?" for your delivery order":" for Table "+t)+":\n"
@@ -4409,7 +4567,7 @@ function captureContact(t,method,amount){
 function thankQueue(){return store.get("m24_thankyou_queue",[])}
 function saveThankQueue(q){store.set("m24_thankyou_queue",q.slice(0,100))}
 function thankYouText(q){
- const isDel=String(q.table).startsWith("Delivery");
+ const isDel=/^(Delivery|Pickup)/.test(String(q.table));
  return "Assalam o Alaikum"+(q.name?" "+q.name:"")+", thank you so much for "+(isDel?"ordering delivery from":"visiting")+" M24 Pizza! 🍕\n\n"
   +"✅ Your "+q.method+" payment of *"+rs(q.amount)+"* "+(isDel?"for your delivery order":"for Table "+q.table)+" is received. JazakAllah khair!\n"
   +"We truly hope you enjoyed every bite. Your loyalty stamp is added — 8 stamps = 1 free small pizza. 🎉\n\n"
@@ -4601,7 +4759,7 @@ function renderCashier(force){
     ${contactPanel(t,list,"Card")}
     <div class="payActions"><button class="btn green pressable wide" onclick="confirmCard('${esc(t)}',this)">✓ Card charged · Mark paid · Clear table</button></div></div>`;
   }else{
-    panel=`<div class="payPanel"><h4>📱 Online payment — JazzCash / Easypaisa</h4><p>Bill total <b>${rs(b.total)}</b> (${String(t).startsWith("Delivery")?esc(t):"Table "+esc(t)}). Customer tap “I have paid” only makes it <b>pending</b> — check the actual ${pay.provider?providerLabel(pay.provider):"JazzCash/Easypaisa"} account. Screenshot alone is not proof.</p>
+    panel=`<div class="payPanel"><h4>📱 Online payment — JazzCash / Easypaisa</h4><p>Bill total <b>${rs(b.total)}</b> (${/^(Delivery|Pickup)/.test(String(t))?esc(t):"Table "+esc(t)}). Customer tap “I have paid” only makes it <b>pending</b> — check the actual ${pay.provider?providerLabel(pay.provider):"JazzCash/Easypaisa"} account. Screenshot alone is not proof.</p>
      ${pay.state==="pending"?`<p><b>⏳ Customer says paid:</b> ${providerLabel(pay.provider)} ${rs(pay.amount||b.total)}${pay.claimedAt?" · "+new Date(pay.claimedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}${pay.requestId?" · "+esc(pay.requestId):""}. ${(+pay.amount&&+pay.amount!==b.total)?"<b>Claimed amount differs from bill total — check difference before confirming.</b>":"Check account history, then tap Money received."}</p>`:""}
     ${list.filter(o=>o.payment&&(o.payment.state==="pending"||o.payment.screenshotAt)).map(o=>staffShotHTML(o)).join("")}
     ${contactPanel(t,list,"Online")}
@@ -4615,7 +4773,7 @@ function renderCashier(force){
     </div></div>`;
   }
   return `<div class="billCard ${info.ready?"billReady":""} ${_cashierFlash.has(billKey(t))?"billFlash":""}" data-bill-table="${esc(t)}">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:22px">${String(t).startsWith("Delivery")?"🛵 "+esc(t):"Table "+esc(t)}</b><span>${list.length} order(s)</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:22px">${/^(Delivery|Pickup)/.test(String(t))?"🛵 "+esc(t):"Table "+esc(t)}</b><span>${list.length} order(s)</span></div>
    <div style="margin-top:9px">${state}</div>
    ${list.filter(o=>serviceActive(o,"waiter")||serviceActive(o,"bill")).map(o=>`<div class="routeBadges" style="margin-top:9px">${serviceActive(o,"waiter")?`<span class="serviceBadge">🙋 WAITER CALLED · #${o.no}</span><button class="pressable" onclick="ackService(${o.no},'waiter')">✓ Got it</button>`:""}${serviceActive(o,"bill")?`<span class="serviceBadge">🧾 BILL REQUESTED · #${o.no}</span><button class="pressable" onclick="ackService(${o.no},'bill')">✓ Got it</button>`:""}</div>`).join("")}
    ${list.map(o=>`<p style="font-weight:900;margin-top:12px">Order #${o.no} · ${esc(o.time)}${o.name?" · "+esc(o.name):""} · ${FLOW_LABEL[o.status]}</p>`+
@@ -4624,7 +4782,7 @@ function renderCashier(force){
    <div class="toggleRow"><span>GST 5% ${b.tax?"· "+rs(b.tax):""}</span><button class="switch ${store.get("m24_tax_"+t,false)?"on":""}" aria-label="Toggle GST" onclick="toggleBill('${esc(t)}','tax')"></button></div>
    <div class="toggleRow"><span>Service 5% ${b.svc?"· "+rs(b.svc):""}</span><button class="switch ${store.get("m24_svc_"+t,false)?"on":""}" aria-label="Toggle service" onclick="toggleBill('${esc(t)}','svc')"></button></div>
    <div class="ttotal"><span>Total bill</span><span>${rs(b.total)}</span></div>
-   <div class="payRow">${["Cash","Card","Online"].map(m=>`<button class="${method===m?"on":""}" onclick="setPay('${esc(t)}','${m}',this)">${m==="Cash"?"💵":m==="Card"?"💳":"📱"} ${m==="Cash"&&String(t).startsWith("Delivery")?"COD":m}</button>`).join("")}</div>
+   <div class="payRow">${["Cash","Card","Online"].map(m=>`<button class="${method===m?"on":""}" onclick="setPay('${esc(t)}','${m}',this)">${m==="Cash"?"💵":m==="Card"?"💳":"📱"} ${m==="Cash"&&/^(Delivery|Pickup)/.test(String(t))?"COD":m}</button>`).join("")}</div>
    ${panel}
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
     <button class="btn ghost pressable" style="color:var(--maroon);border-color:rgba(60,21,24,.25)" onclick="shareBill('${esc(t)}')">WhatsApp bill</button>
@@ -4746,7 +4904,7 @@ function cancelOnline(t){
  const snap=snapshotOrders();
  const all=orders(),changed=[];
  all.forEach(o=>{if(String(o.table)===String(t)&&!o.paid&&o.payment&&o.payment.state==="pending"){
-    o.payment={state:o.type==="delivery"?"cod":"unpaid",method:o.type==="delivery"?"COD":"Online",
+    o.payment={state:(o.type==="delivery"||o.type==="pickup")?"cod":"unpaid",method:o.type==="delivery"?"COD":o.type==="pickup"?"Counter":"Online",
      provider:o.payment.provider||null,cancelledAt:Date.now(),cancelledBy:"cashier"};changed.push(o)}});
  saveOrders(all);_staffSig="";renderCashier(true);toast("Online claim cancelled — still unpaid · "+t);
  optimisticSync(snap,syncPaymentOrders(changed,{paid:false,payMethod:"Online",paidTotal:null}),
@@ -4756,11 +4914,11 @@ function markPaid(t,btn){const b=billCalc(t);
  if(b.method==="Card")return confirmCard(t,btn);
  if(b.method==="Online")return confirmOnline(t,btn);
  return confirmCash(t,btn)}
-function billText(t){const b=billCalc(t);const isDel=String(t).startsWith("Delivery");
- return "🍕 *M24 Pizza — "+BR.name+" branch*\n"+(isDel?"🛵 Delivery bill":"🧾 Table "+t+" bill")+"\n━━━━━━━━━━━━━━\n"
+function billText(t){const b=billCalc(t);const isDel=String(t).startsWith("Delivery"),isPick=String(t).startsWith("Pickup");
+ return "🍕 *M24 Pizza — "+BR.name+" branch*\n"+(isDel?"🛵 Delivery bill":isPick?"🥡 Pickup bill":"🧾 Table "+t+" bill")+"\n━━━━━━━━━━━━━━\n"
  +b.list.map(o=>"Order #"+o.no+"\n"+o.items.map(i=>"• "+i.name+" × "+i.q+" — "+rs(i.price*i.q)).join("\n")).join("\n")
  +"\n━━━━━━━━━━━━━━\nSubtotal: "+rs(b.sub)
- +(isDel?"\nDelivery: FREE within 3 km":"")
+ +(isDel?"\nDelivery: FREE within 3 km":isPick?"\nPickup: collect from branch counter":"")
  +(b.tax?"\nGST 5%: "+rs(b.tax):"")+(b.svc?"\nService 5%: "+rs(b.svc):"")
  +"\n*TOTAL: "+rs(b.total)+"*\nPayment: "+b.method
  +(paymentOf(b.list).state==="pending"?" (pending confirmation "+(paymentOf(b.list).requestId||"")+")":"")
@@ -4962,7 +5120,7 @@ function renderProfile(){
    <button class="btn gold pressable" onclick="open('https://wa.me/${"${WHATSAPP_NUMBER}"}?text='+encodeURIComponent('Assalam o Alaikum M24 Pizza — ${BR.name} branch! 🍕 I would like to pay my bill of *${"${rs(sub)}"}*${TABLE?" for Table "+TABLE:""}. Kindly confirm the payment details, please. JazakAllah khair! 😊'),'_blank')">Pay / confirm on WhatsApp</button>`
   :`<p style="color:var(--muted)">No unpaid bill. Place an order and your bill appears here.</p>`;
  $("histList").innerHTML=all.length?all.slice(0,8).map((o,i)=>
-  `<button type="button" class="histItem pressable" onclick="openHistoryOrder(${i})" aria-label="Track order ${o.no}"><span><b>#${o.no}</b> · ${o.type==="delivery"?"Delivery":"Table "+esc(o.table)} · ${o.items.reduce((a,x)=>a+x.q,0)} item(s)<br><small style="color:var(--muted)">${o.time} · ${FLOW_LABEL[o.status]}${o.paid?" · Paid "+esc(o.payMethod||""):""} · Tap to track</small></span><b style="color:var(--gold)">${rs(o.total)}</b></button>`).join("")
+  `<button type="button" class="histItem pressable" onclick="openHistoryOrder(${i})" aria-label="Track order ${o.no}"><span><b>#${o.no}</b> · ${o.type==="delivery"?"Delivery":o.type==="pickup"?"Pickup":"Table "+esc(o.table)} · ${o.items.reduce((a,x)=>a+x.q,0)} item(s)<br><small style="color:var(--muted)">${o.time} · ${FLOW_LABEL[o.status]}${o.paid?" · Paid "+esc(o.payMethod||""):""} · Tap to track</small></span><b style="color:var(--gold)">${rs(o.total)}</b></button>`).join("")
   :`<p style="color:var(--muted)">No orders yet — your history will live here.</p>`;
  const s=store.get("m24_settings",{review:true,offers:false});
  $("setReview").classList.toggle("on",!!s.review);$("setOffers").classList.toggle("on",!!s.offers);
