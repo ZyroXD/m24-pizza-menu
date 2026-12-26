@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/order.js": { "maxDuration": 15 },
+    "api/jobs/process.js": { "maxDuration": 30 }
+  },
+  "regions": ["sin1"]
+}
