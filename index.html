@@ -638,6 +638,14 @@ body[data-view="staff"] .wrap{max-width:1040px}
 #view-owner [data-dash-section]{scroll-margin-top:22px}
 .dashReveal{opacity:0;transform:translate3d(0,26px,0) scale(.992);transition:opacity .65s ease,transform .75s var(--ease);transition-delay:var(--reveal-delay,0ms);will-change:opacity,transform}
 .dashReveal.in{opacity:1;transform:none}
+.kpi b{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.dashNav button{transition:background .45s var(--ease-io,ease),color .45s ease,transform .45s var(--ease-io,ease)}
+.dashNav button.on{transform:translateY(-1px)}
+@keyframes dashSwipeUp{from{opacity:.25;transform:translate3d(0,30px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.dashSwipeUp{animation:dashSwipeUp .58s cubic-bezier(.22,1,.36,1) both}
+.dashSwipeUp>*{animation:dashSwipeUp .58s cubic-bezier(.22,1,.36,1) both}
+.dashSwipeUp>*:nth-child(2){animation-delay:.06s}.dashSwipeUp>*:nth-child(3){animation-delay:.12s}.dashSwipeUp>*:nth-child(4){animation-delay:.18s}
+@media(prefers-reduced-motion:reduce){.dashSwipeUp,.dashSwipeUp>*{animation:none!important}.dashNav button{transition:none!important}}
 .monthKpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .monthChart{display:flex;align-items:flex-end;gap:10px;height:190px;padding:22px 4px 0;border-bottom:1px solid var(--line)}
 .monthBar{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
@@ -2867,17 +2875,22 @@ function rollKpis(root){
   const txt=b.textContent.trim();const num=parseFloat(txt.replace(/[^0-9.\-]/g,""));
   if(!isFinite(num))return;
   const label=(b.closest(".kpi")?.querySelector("small")?.textContent||"kpi"+i).trim();
-  const isRs=/Rs/.test(txt),isPct=/%/.test(txt);
-  /* seed previous from map keyed by label so rebuilds still roll */
-  const mapKey="kpi:"+label;
-  {const prev=_rollPrev.get(mapKey);
-   if(prev!=null&&prev!==num&&!reduced){
-     const from=prev;_rollPrev.set(mapKey,num);const t0=performance.now();
-     const step=t=>{const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3),v=from+(num-from)*e;
-      b.textContent=isRs?rs(Math.round(v)):Math.round(v).toLocaleString("en-PK")+(isPct?"%":"");
-      if(k<1)requestAnimationFrame(step)};
-     requestAnimationFrame(step);return}}
+  const isRs=/Rs/.test(txt),isPct=/\%/.test(txt);
+  const fmt=v=>isRs?rs(Math.round(v)):Math.round(v).toLocaleString("en-PK")+(isPct?"%":"");
+  const mapKey="kpi:"+label,prev=_rollPrev.get(mapKey);
   _rollPrev.set(mapKey,num);
+  if(reduced||num===0){b.textContent=fmt(num);return}
+  /* first sight: roll up from 0 once; later renders roll from previous
+     value only when it changed (frequency rule). 600ms + 60ms stagger. */
+  const from=prev==null?0:prev;
+  if(from===num){b.textContent=fmt(num);return}
+  cancelAnimationFrame(b._rollRaf);
+  const delay=Math.min(i,5)*60;let t0=null;
+  b.textContent=fmt(from);
+  const step=t=>{if(t0==null)t0=t+delay;const k=Math.min(1,Math.max(0,(t-t0)/600)),e=1-Math.pow(1-k,3);
+   b.textContent=fmt(from+(num-from)*e);
+   if(k<1)b._rollRaf=requestAnimationFrame(step);else b.textContent=fmt(num)};
+  b._rollRaf=requestAnimationFrame(step);
  });
 }
 function likeBurst(btn){
@@ -3280,7 +3293,7 @@ function goMenuCat(id){go("menu");setTimeout(()=>scrollCat(id),420)}
 function scrollCat(id){
  document.querySelectorAll("[data-tab]").forEach(a=>a.classList.toggle("on",a.dataset.tab===id));
  document.querySelectorAll("section.cat").forEach(sec=>{sec.classList.toggle("focus",sec.id==="cat-"+id);sec.classList.toggle("dim",sec.id!=="cat-"+id)});
- const el=$("cat-"+id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+ const el=$("cat-"+id);if(el&&el.scrollIntoView)if(el.scrollIntoView)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
  clearTimeout(scrollCat._t);scrollCat._t=setTimeout(()=>document.querySelectorAll("section.cat").forEach(sec=>sec.classList.remove("dim")),1500);
  if(typeof queueGlides==="function")queueGlides(document.querySelector("nav.tabs"));
 }
@@ -5617,7 +5630,7 @@ function renderOwner(force){
     <small>${esc(c.phone||"no phone")} · ${c.orders} order(s) ${rangeLabel} · spent ${rs(c.spent)}</small></span>
     <span class="fpct">${c.orders}×<small>orders</small></span></div>`).join("")}
   ${custList.length>_custLimit?`<button class="showMoreBtn pressable" onclick="showMoreDash('cust')">Show more customers (${custList.length-_custLimit} more)</button>`:""}`
-  :`<p class="lede">No named customers in this range yet. Orders with a name/phone in Profile will appear here.</p>`;
+  :`<p class="lede">No named customers in this range yet. Orders with a name/phone in Profile will appear here.</p>`;rollKpis($("custWidget"));
  /* marketing list: consented card/online numbers (local + Supabase order notes) */
  const mMap={};
  marketingList().forEach(r=>{if(r.phone)mMap[r.phone]=Object.assign({},r)});
@@ -5639,7 +5652,7 @@ function renderOwner(force){
   ${mConsented.length?mConsented.slice(0,_mktLimit).map((r,i)=>`<div class="flavRow"><span class="rank">${i+1}</span>
    <span><b>${esc(r.name||"Guest")}</b><small>${esc(r.phone)} · ${esc(r.method||"")} · ${r.orders||1} order(s) · spent ${rs(r.totalSpent||0)}</small></span>
    <span class="fpct">✓<small>consent</small></span></div>`).join("")+(mConsented.length>_mktLimit?`<button class="showMoreBtn pressable" onclick="showMoreDash('mkt')">Show more numbers (${mConsented.length-_mktLimit} more)</button>`:"")
-   :`<p class="lede">No consented numbers yet. Card/Online payment at cashier asks for mobile number + deals consent.</p>`}`;
+   :`<p class="lede">No consented numbers yet. Card/Online payment at cashier asks for mobile number + deals consent.</p>`}`;rollKpis($("marketingWidget"));
  $("recentBody").innerHTML=list.slice(0,_recentLimit).map(o=>`<tr>
   <td><b>#${o.no}</b><br><small style="color:var(--muted)">${esc(branchName(orderBranch(o)))} · Table ${esc(o.table)}${o.seed?" · demo":""}</small></td>
   <td>${esc(o.name||"Guest")}</td>
@@ -5658,7 +5671,7 @@ let _dashSpy=null,_dashReveal=null,_dashMotionInit=false;
 function setDashActive(section){
  document.querySelectorAll("#dashNav button").forEach(b=>{
   const on=b.dataset.nav===section;b.classList.toggle("on",on);
-  if(on&&innerWidth<=760)b.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest",inline:"center"})});
+  if(on&&innerWidth<=760&&b.scrollIntoView)b.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest",inline:"center"})});
 }
 function dashNav(section,btn){
  setDashActive(section);
@@ -5668,10 +5681,12 @@ function dashNav(section,btn){
  const el=target&&$(target);
  if(section==="menu"){renderPriceEditor();refreshPrices(true)}
  if(el){el.classList.remove("dashReveal");el.classList.add("in");
-  el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  if(!reduced){el.classList.remove("dashSwipeUp");void el.offsetWidth;el.classList.add("dashSwipeUp");
+   clearTimeout(el._swipeT);el._swipeT=setTimeout(()=>el.classList.remove("dashSwipeUp"),850)}
+  if(el.scrollIntoView)el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
   setTimeout(()=>{el.classList.add("in");
    if(el.getBoundingClientRect().top>innerHeight*.6)
-    el.scrollIntoView({behavior:"auto",block:"start"})},650)}
+    el.scrollIntoView&&el.scrollIntoView({behavior:"auto",block:"start"})},650)}
  if(section==="customers")toast("Customers: new join vs returning, by phone/name");
 }
 function initDashMotion(){
