@@ -753,12 +753,9 @@ nav.tabs button{min-height:44px}
 .orderType.open .otChev{transform:rotate(180deg)}
 .orderType.open .otBtn{border-color:var(--gold);border-radius:16px 16px 0 0}
 .otMenu{display:none;border:1.5px solid var(--gold);border-top:0;border-radius:0 0 16px 16px;overflow:hidden;background:linear-gradient(180deg,#38161a,#2c1013);box-shadow:0 18px 36px rgba(0,0,0,.4)}
-.orderType.open .otMenu{display:block;animation:otOpen .38s var(--ease) both;transform-origin:top center}
+.orderType.open .otMenu{display:block}
 @keyframes otOpen{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}
 .otOpt{width:100%;display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 14px;background:transparent;border:0;border-top:1px solid rgba(242,215,173,.1);color:#F2D7AD;font:inherit;text-align:left;cursor:pointer;transition:background .22s,transform .18s var(--ease)}
-.orderType.open .otOpt{animation:otOptIn .42s var(--ease) both}
-.orderType.open .otOpt:nth-child(2){animation-delay:.06s}
-.orderType.open .otOpt:nth-child(3){animation-delay:.12s}
 @keyframes otOptIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 .otOpt:hover,.otOpt:focus-visible{background:rgba(222,153,78,.16);outline:none}
 .otOpt:hover .otIc,.otOpt:focus-visible .otIc{background:rgba(222,153,78,.3);transform:scale(1.06)}
@@ -4255,7 +4252,7 @@ function renderCart(){
              ["Fries (Medium)",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10l1.2-11H5.8L7 21Z"/><path d="M9 10V4.5M12.5 10V3M16 10V5"/></svg>Add fries',"Rs 250",!names.includes("fries")],
              ["Fried Hot Wings (6 Pcs)",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5a5 5 0 0 1 4 7.6c-.9 1.7-2.7 2.7-4.7 2.9l-3.3 3.3"/><circle cx="8.6" cy="19.4" r="1.9"/><path d="M10 17.8 12.6 15"/></svg>Add wings',"Rs 400",!names.includes("wings")]].filter(x=>x[3]);
   up.innerHTML=(n&&sug.length)?`<h4>Complete your meal</h4><div class="upsellRow">${sug.slice(0,2).map(x=>`<button class="pressable" onclick="upsellAdd('${x[0]}',this)">${x[1]} · <b>${x[2]}</b></button>`).join("")}</div>`:"";}
- updateCartBar();
+ updateCartBar();if(typeof applyOrderTypeMenu==="function")applyOrderTypeMenu();
 }
 function updateCartBar(pop){
  const n=cartCount(),bar=$("cartBar");
@@ -4619,10 +4616,16 @@ function setDeliveryPayMethod(m){deliveryPayMethod=m==="online"?"online":"cod";
    ?"After placing, your ticket shows the branch JazzCash/Easypaisa number. Pay, tap I have paid, cashier confirms money received."
    :(typeof orderType!=="undefined"&&orderType==="pickup"?"Pay cash / card / JazzCash / Easypaisa at the counter when you collect.":"Pay cash / JazzCash / Easypaisa to the rider when food arrives.")}
 const OT_META={table:["Table order — dine in","Pay after eating at your table"],delivery:["Home delivery","Free within 3 km · min Rs 800"],pickup:["Pickup / takeaway","Collect from the counter"]};
-function toggleOrderTypeMenu(ev){if(ev)ev.stopPropagation();const w=$("orderTypeWrap");if(!w)return;const open=w.classList.toggle("open");const b=$("orderTypeBtn");if(b)b.setAttribute("aria-expanded",open?"true":"false")}
-function closeOrderTypeMenu(){const w=$("orderTypeWrap");if(w)w.classList.remove("open");const b=$("orderTypeBtn");if(b)b.setAttribute("aria-expanded","false")}
-function chooseOrderType(t,ev){if(ev)ev.stopPropagation();setOrderType(t);closeOrderTypeMenu()}
-document.addEventListener("click",function(e){const w=document.getElementById("orderTypeWrap");if(w&&w.classList.contains("open")&&!w.contains(e.target))closeOrderTypeMenu()});
+/* Plain stable dropdown: explicit state, stays open until select/outside/Escape.
+   No open animation, opening tap can never be read as outside tap, and cart
+   re-renders/deload re-apply the state instead of closing it. */
+let _otOpen=false,_otOpenedAt=0;
+function applyOrderTypeMenu(){const w=$("orderTypeWrap");if(w)w.classList.toggle("open",_otOpen);const b=$("orderTypeBtn");if(b)b.setAttribute("aria-expanded",_otOpen?"true":"false")}
+function toggleOrderTypeMenu(ev){if(ev){ev.preventDefault();ev.stopPropagation()}_otOpen=!_otOpen;if(_otOpen)_otOpenedAt=Date.now();applyOrderTypeMenu()}
+function closeOrderTypeMenu(){_otOpen=false;applyOrderTypeMenu()}
+function chooseOrderType(t,ev){if(ev){ev.preventDefault();ev.stopPropagation()}setOrderType(t);closeOrderTypeMenu()}
+document.addEventListener("click",function(e){if(!_otOpen)return;if(Date.now()-_otOpenedAt<350)return;
+ const w=document.getElementById("orderTypeWrap");if(w&&(w.contains(e.target)||(e.target.closest&&e.target.closest("#orderTypeWrap"))))return;closeOrderTypeMenu()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeOrderTypeMenu()});
 function setOrderType(t){orderType=["delivery","pickup"].includes(t)?t:"table";
  const _meta=OT_META[orderType];const _bt=$("orderTypeBtnText"),_bs=$("orderTypeBtnSub"),_bi=$("orderTypeBtnIcon");
