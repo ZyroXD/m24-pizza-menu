@@ -497,6 +497,11 @@ nav.tabs button{transition:all .45s var(--ease2)}
 .payWinMsg{display:none;padding:12px 14px;border-radius:14px;background:rgba(46,125,50,.22);border:1.5px solid #4caf50;color:#eaffea;font-weight:900;line-height:1.45;margin-top:12px}.payWinMsg.show{display:block}
 .payWin .shotBox{margin-top:10px}.cashCallBtn{width:100%;min-height:58px;border-radius:16px;background:linear-gradient(120deg,var(--gold),var(--red));color:#fff;font-weight:950;font-size:16px}
 .serviceBadge.cash{background:#b71c1c!important;color:#fff!important}
+
+/* final50 owner transaction history */
+.txnFilters{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.txnFilters button{padding:8px 13px;border-radius:99px;border:1.5px solid var(--line);background:rgba(242,215,173,.07);color:var(--cream);font-weight:900;font-size:13px}.txnFilters button.on{background:var(--red);border-color:var(--red);color:#fff}
+.txnRow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);align-items:start}.txnRow b{color:#fff}.txnRow small{display:block;color:var(--muted);font-weight:750;line-height:1.45;margin-top:2px}.txnAmt{text-align:right;font-weight:950;color:var(--gold);white-space:nowrap}.txnPill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:950;background:rgba(222,153,78,.18);color:var(--gold)}.txnPill.paid{background:rgba(46,125,50,.3);color:#9be7a8}.txnPill.pending{background:rgba(245,158,11,.28);color:#ffd27a}.txnPill.cash{background:rgba(216,48,48,.28);color:#ffb3b3}
+.txnShotBtns{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}.txnShotBtns button{padding:8px 12px;border-radius:11px;background:rgba(222,153,78,.18);color:var(--gold);font-weight:900;font-size:12.5px}
 /* review modal */
 .reviewStars{font-size:34px;color:var(--gold);letter-spacing:5px;text-align:center;animation:floaty 3.4s ease-in-out infinite}
 @media(max-width:430px){.slide h1{font-size:37px}.slide .art{width:64%}.socialGrid{grid-template-columns:1fr 1fr}}
@@ -2252,6 +2257,7 @@ img.lazyPhoto{opacity:1!important;transition:none!important}
     <button class="on" data-nav="overview" onclick="dashNav('overview',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Overview</button>
     <button data-nav="monthly" onclick="dashNav('monthly',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Monthly earning</button>
     <button data-nav="orders" onclick="dashNav('orders',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>Orders</button>
+    <button data-nav="transactions" onclick="dashNav('transactions',this)"><span class="nic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>Transactions</button>
     <button data-nav="categories" onclick="dashNav('categories',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Categories</button>
     <button data-nav="customers" onclick="dashNav('customers',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.6.8 2.5 2.4 2.5 5.2"/></svg></span>Customers</button>
     <button data-nav="marketing" onclick="dashNav('marketing',this)"><span class="nic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v4a2 2 0 0 0 4 0v-3.2"/><path d="M21 9a4 4 0 0 1 0 6"/></svg></span>Marketing</button>
@@ -2308,6 +2314,9 @@ img.lazyPhoto{opacity:1!important;transition:none!important}
     <div class="dashCard" id="recentCard" data-dash-section="orders"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>Recent Orders</h3><p class="sub2">Latest orders first</p>
      <div class="recentWrap"><table class="recent"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
      <tbody id="recentBody"></tbody></table></div><div id="recentMore"></div></div>
+    <div class="dashCard" id="txnCard" data-dash-section="transactions"><h3>Transaction History</h3>
+     <p class="sub2">Cash · Online · Pending · Paid — screenshot: cashier 48 hours, owner 1 month, then image deleted, history remains</p>
+     <div class="txnFilters" id="txnFilters"></div><div id="txnList"></div><div id="txnMore"></div></div>
     <div class="dashCard" id="priceCard" data-dash-section="menu"><h3><svg class="dashIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg>Menu prices (database)</h3>
      <p class="sub2">Prices are saved in Supabase — customers only read them, they cannot change them. Edit here with the owner login; new prices apply to the menu and every new order total is recomputed from the database.</p>
      <div id="priceEditor"></div></div>
@@ -5153,6 +5162,15 @@ async function hydrateStaffShots(root){
  }
 }
 function viewStaffShot(ref){const row=_shotCache[ref];if(row&&row.image_data)viewShotData(row.image_data)}
+async function downloadStaffShot(ref,no){
+ try{
+  if(!_shotCache[ref])_shotCache[ref]=await DB.fetchScreenshot(ref);
+  const row=_shotCache[ref];
+  if(!row||!row.image_data){toastError("Screenshot expired or not found — transaction history remains");return}
+  const a=document.createElement("a");a.href=row.image_data;a.download="m24-payment-screenshot-order-"+(no||"")+".jpg";
+  document.body.appendChild(a);a.click();a.remove();toast("Screenshot downloading");
+ }catch(e){toastError("Could not download screenshot — sign in as owner and retry")}
+}
 function customerBillHTML(o){
  if(o.paid)return `<div class="payBillBox"><h4>Payment complete</h4>
    <div class="payState paid">✓ Paid ${rs(o.paidTotal||o.total)}${o.payMethod?" · "+esc(o.payMethod):""}${o.payment&&o.payment.provider?" · "+providerLabel(o.payment.provider):""} — thank you!</div></div>`;
@@ -6624,6 +6642,48 @@ let _ownerSig="";
 document.addEventListener("focusout",e=>{
  if(currentView==="owner"&&ownerOK&&e.target.closest&&e.target.closest("#view-owner"))
   setTimeout(()=>{if(currentView==="owner"&&ownerOK)renderOwner()},60)});
+
+/* final50 owner transaction history */
+let _txnFilter="all",_txnLimit=12;
+function txnKind(o){
+ const pay=o.payment||{},method=String(o.payMethod||pay.method||"");
+ if(pay.state==="pending")return"pending";
+ if(o.paid)return method.toLowerCase().includes("online")||pay.provider?"online":"cash";
+ if(method.toLowerCase().includes("online")||pay.provider)return"online";
+ return"cash";
+}
+function setTxnFilter(f){_txnFilter=f;_txnLimit=12;_ownerSig="";renderOwner(true)}
+function renderTransactions(list){
+ const box=$("txnList"),fil=$("txnFilters");if(!box||!fil)return;
+ const counts={all:list.length,cash:0,online:0,pending:0,paid:0};
+ list.forEach(o=>{counts[txnKind(o)]++;if(o.paid)counts.paid++});
+ fil.innerHTML=[["all","All"],["cash","Cash"],["online","Online"],["pending","Pending"],["paid","Paid"]]
+  .map(([k,l])=>`<button type="button" class="${_txnFilter===k?"on":""}" onclick="setTxnFilter('${k}')">${l} · ${counts[k]}</button>`).join("");
+ const rows=list.filter(o=>_txnFilter==="all"?true:_txnFilter==="paid"?o.paid:txnKind(o)===_txnFilter)
+  .slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+ box.innerHTML=rows.length?rows.slice(0,_txnLimit).map(o=>{
+  const pay=o.payment||{},kind=txnKind(o),shotAt=pay.screenshotAt||0;
+  const ownerExp=shotAt?new Date(shotAt+SHOT_OWNER_MS):null,cashExp=shotAt?new Date(shotAt+SHOT_CASHIER_MS):null;
+  const shotAlive=shotAt&&Date.now()<shotAt+SHOT_OWNER_MS;
+  const label=o.paid?"Paid":kind==="pending"?"Pending":kind==="online"?"Online":"Cash";
+  const method=pay.provider?providerLabel(pay.provider):(o.payMethod||(kind==="cash"?"Cash":"Online"));
+  return `<div class="txnRow"><div><b>#${o.no}</b> <span class="txnPill ${o.paid?"paid":kind}">${label}</span>
+   <small>${esc(branchName(orderBranch(o)))} · ${o.type==="delivery"?"Delivery":o.type==="pickup"?"Pickup":"Table "+esc(o.table)} · ${esc(o.name||"Guest")} · ${esc(o.time||"")}</small>
+   <small>${esc(method)}${pay.requestId?" · "+esc(pay.requestId):""}${o.cashCalledAt?" · cash waiter called":""}</small>
+   ${shotAt?`<small>Screenshot ${shotAlive?"owner view till "+ownerExp.toLocaleDateString([],{day:"numeric",month:"short"})+" · cashier till "+cashExp.toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"expired after 1 month — history only"}</small>
+   ${shotAlive?`<div class="txnShotBtns"><button type="button" onclick="viewTxnShot('${esc(orderClientRef(o))}')">View screenshot</button><button type="button" onclick="downloadStaffShot('${esc(orderClientRef(o))}',${o.no})">Download</button></div>`:""}`:""}
+   </div><div class="txnAmt">${rs(o.paidTotal||pay.amount||o.total)}</div></div>`}).join("")
+  :`<p class="lede">No ${_txnFilter} transactions in this range.</p>`;
+ const more=$("txnMore");
+ if(more)more.innerHTML=rows.length>_txnLimit?`<button class="showMoreBtn pressable" onclick="_txnLimit+=12;_ownerSig='';renderOwner(true)">Show more transactions (${rows.length-_txnLimit} more)</button>`:"";
+}
+async function viewTxnShot(ref){
+ try{if(!_shotCache[ref])_shotCache[ref]=await DB.fetchScreenshot(ref);
+  const row=_shotCache[ref];
+  if(row&&row.image_data)viewShotData(row.image_data);
+  else toastError("Screenshot expired or not found — transaction history remains");
+ }catch(e){toastError("Could not load screenshot — sign in as owner and retry")}
+}
 function renderOwner(force){try{renderSecurityWidgets()}catch(_){}
  renderPriceEditor();
  if(!ownerOK)return;
@@ -6789,7 +6849,9 @@ function renderOwner(force){try{renderSecurityWidgets()}catch(_){}
  const _rm=$("recentMore");if(_rm)_rm.innerHTML=list.length>_recentLimit
   ?`<button class="showMoreBtn pressable" onclick="showMoreDash('recent')">Show more orders (${list.length-_recentLimit} more)</button>`
   :(list.length?`<p class="catNote">Showing all ${list.length} order(s) in this range</p>`:"");
- }catch(e){logSectionError("owner-recent",e);secFallback("owner","Recent orders","recentMore")}initDashMotion();try{hydrateStaffShots($("recentBody"))}catch(e){logSectionError("owner-screenshots",e)}
+ }catch(e){logSectionError("owner-recent",e);secFallback("owner","Recent orders","recentMore")}
+ try{renderTransactions(list)}catch(e){logSectionError("owner-transactions",e)}
+ initDashMotion();try{hydrateStaffShots($("recentBody"))}catch(e){logSectionError("owner-screenshots",e)}
 }
 
 /* ---------- Dashboard sidebar + hidden access routes ---------- */
@@ -6803,7 +6865,7 @@ function dashNav(section,btn){
  setDashActive(section);
  if(!ownerOK&&section!=="overview"){toast("Unlock owner dashboard first");const i=$("ownerPin");if(i)i.focus();return}
  const target={overview:"dashOverview",monthly:"monthlyCard",orders:"recentCard",categories:"catCard",
-  customers:"customersCard",marketing:"marketingCard",menu:"priceCard",settings:"accessCard"}[section];
+  transactions:"txnCard",customers:"customersCard",marketing:"marketingCard",menu:"priceCard",settings:"accessCard"}[section];
  const el=target&&$(target);
  if(section==="menu"){renderPriceEditor();refreshPrices(true)}
  if(el){el.classList.remove("dashReveal");el.classList.add("in");
@@ -7251,7 +7313,7 @@ function m24CookieOk(){
     else if(view==="ticket"){clearIds(["ticketBox"]);try{_ticketSig=""}catch(e){}}
     else if(view==="staff"){clearIds(["kcols","waitList"]);try{_staffSig=""}catch(e){}}
     else if(view==="cashier"){clearIds(["cashierArea","thankYouQueue"]);try{_cashierSig=""}catch(e){}}
-    else if(view==="owner"){clearIds(["ownerKpis","revChart","monthlyWidget","catMix","topFlavours","topFoods","slowFoods","custWidget","marketingWidget","recentBody","priceEditor","errorWidget","prepQueue","devicesWidget","auditWidget"]);try{_ownerSig=""}catch(e){}}
+    else if(view==="owner"){clearIds(["ownerKpis","revChart","monthlyWidget","catMix","topFlavours","topFoods","slowFoods","custWidget","marketingWidget","recentBody","txnList","priceEditor","errorWidget","prepQueue","devicesWidget","auditWidget"]);try{_ownerSig=""}catch(e){}}
     else return;
     deloaded[view]=1;
     var el=document.getElementById("view-"+view);if(el)el.dataset.deloaded="1";
