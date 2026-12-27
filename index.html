@@ -1945,7 +1945,7 @@ img.lazyPhoto{opacity:1!important;transition:none!important}
   window.chooseBranchLanding=function(id){
    if(id!=="gulshanabad"&&id!=="scheme3")return;
    try{localStorage.setItem("m24_branch",id)}catch(e){}
-   var u=new URL(location.href);u.searchParams.set("branch",id);u.searchParams.set("v","final47");location.href=u.toString();
+   var u=new URL(location.href);u.searchParams.set("branch",id);u.searchParams.set("v","final48");location.href=u.toString();
   };
  }
 })();
@@ -1984,7 +1984,7 @@ img.lazyPhoto{opacity:1!important;transition:none!important}
  <div class="dots" id="dots"></div><div class="progress" id="slideProg"></div>
 </header>
 
- <div id="branchBar"></div><section class="nyBanner" id="nyBanner" aria-label="New Year deals"></section>
+ <section class="nyBanner" id="nyBanner" aria-label="New Year deals"></section>
   <div class="trustStrip" aria-label="M24 offers and info"><span>🕑 Open till <b>2 AM</b></span><span>🎁 Winter Deals from <b>Rs 599</b></span><span>🛵 Free delivery <b>3 km</b> · min Rs 800</span><span>🎟️ 8 stamps = <b>free small pizza</b></span><span>📍 Gulshanabad · Scheme 3</span></div>
  <div class="nearbyCard rise"><b>📍 Near M24? Get deal alerts</b><p id="nearbyStatus">Opt in once: while this page/app stays open, we watch for you returning within 500m of M24 and show new-deal alerts. Browsers cannot geofence reliably when the page is fully closed — that needs an installed app/push service.</p><button class="btn gold pressable" id="nearbyBtn" onclick="enableNearbyDeals()">Enable nearby deal alerts</button></div>
  <div class="cats" id="catTiles"></div>
@@ -2866,7 +2866,7 @@ function debounce(fn,ms,maxWait){let t,first=0;return function(...a){
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final47";
+const APP_VERSION="final48";
 
 /* ===== final46 security: device registry, audit log, local field encryption =====
    Honest scope: GitHub Pages has no server firewall/WAF. Real protection here =
@@ -6805,7 +6805,7 @@ function btnRestore(btn){if(!btn)return;
  btn.classList.remove("is-progress","is-success","done","snapping");if(btn.classList.contains("slideTrack")){btn.style.removeProperty("--sp");const _th=btn.querySelector(".slideThumb"),_fl=btn.querySelector(".slideFill"),_lb=btn.querySelector(".slideLabel");if(_th)_th.style.transform="";if(_fl)_fl.style.transform="scaleX(0)";if(_lb)_lb.style.opacity=""}}
 
 /* tap pill glide */
-const GLIDE_HOSTS="nav.tabs,.drinkBrands,#ownerRange,.payRow,.ownerBranchRow,.branchBar"; /* .sizes chips keep their gold fill: no pill in 25 menu cards */
+const GLIDE_HOSTS="nav.tabs,.drinkBrands,#ownerRange,.payRow,.ownerBranchRow"; /* .sizes chips keep their gold fill: no pill in 25 menu cards */
 function refreshGlides(only){
  const hosts=typeof only==="string"?[...document.querySelectorAll(only)]
    :only&&only.nodeType?[only]:[...document.querySelectorAll(GLIDE_HOSTS)];
@@ -6963,10 +6963,9 @@ applyAccessRoute();
 })();
 /* ===== final14: branch selector, New Year countdown, owner branch filter/links ===== */
 function renderBranchBar(){
- const el=$("branchBar");if(!el)return;
- el.innerHTML='<div class="branchBar"><span class="blab">Your branch — tap to change</span>'
-  +Object.values(BRANCHES).map(b=>'<button type="button" class="'+(b.id===BRANCH?"on":"")+'" onclick="setBranch(\''+b.id+'\')">'+esc(b.label)+'<br><small>'+esc(b.addr)+'</small></button>').join("")
-  +'</div><p style="margin:6px 2px;color:var(--muted);font-size:13px">Ordering from <b>'+esc(BR.label)+'</b>'+(TABLE?' · Table '+esc(TABLE):'')+' · '+esc(BR.phone)+'</p>';
+ /* final48: hub branch cards + "Ordering from" line removed (user circled
+    them). Branch is chosen on the landing page and changed only in the
+    side menu; this now only marks the current side-menu branch. */
  Object.keys(BRANCHES).forEach(id=>{const b=$("sideBranch-"+id);if(b){if(id===BRANCH)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")}});
  document.querySelectorAll(".staffNav,.dashBrand,.ownerBrand").forEach(x=>{if(!x.dataset.branchTagged){x.dataset.branchTagged="1";x.insertAdjacentHTML("beforeend",' <span class="branchTag">'+esc(BR.label)+'</span>')}});
 }
@@ -7014,7 +7013,7 @@ const _renderOwner14=renderOwner;
 renderOwner=function(force){renderOwnerBranchUI();paintOwnerBranch();return _renderOwner14(force)};
 setTimeout(renderOwnerBranchUI,800);
 wrapRender("owner","Owner dashboard","ownerKpis","renderOwner",()=>{_ownerSig=""});
-wrapRender("branch","Branch selector","branchBar","renderBranchBar");
+wrapRender("branch","Branch selector","sideMenu","renderBranchBar");
 wrapRender("new-year","New Year deals","nyBanner","renderNY");
 
 </script>
@@ -7100,7 +7099,7 @@ function m24CookieOk(){
   window.chooseBranchLanding=function(id,btn){
    if(morphing||(id!=="gulshanabad"&&id!=="scheme3"))return;morphing=true;
    try{localStorage.setItem("m24_branch",id)}catch(e){}
-   var go=function(){var u=new URL(location.href);u.searchParams.set("branch",id);u.searchParams.set("v","final47");location.href=u.toString()};
+   var go=function(){var u=new URL(location.href);u.searchParams.set("branch",id);u.searchParams.set("v","final48");location.href=u.toString()};
    if(!btn||matchMedia("(prefers-reduced-motion: reduce)").matches){go();return}
    var cards=document.getElementById("branchCards");if(cards)cards.classList.add("choosing");
    btn.classList.add("selected","morphing");btn.setAttribute("aria-current","true");btn.setAttribute("aria-busy","true");
