@@ -20,16 +20,16 @@
   "orientation": "portrait",
   "scope": "./",
   "short_name": "M24 Pizza",
-  "start_url": "./?v=final59",
+  "start_url": "./?v=final60",
   "theme_color": "#3C1518",
   "shortcuts": [
     {
       "name": "Order delivery",
-      "url": "./?branch=gulshanabad&v=final59"
+      "url": "./?branch=gulshanabad&v=final60"
     },
     {
       "name": "Scheme 3 menu",
-      "url": "./?branch=scheme3&v=final59"
+      "url": "./?branch=scheme3&v=final60"
     }
   ],
   "categories": [
