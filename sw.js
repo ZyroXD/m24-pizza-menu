@@ -1,4 +1,4 @@
-/* M24 Pizza cache safety (final68).
+/* M24 Pizza cache safety (final69).
  *
  * Problem this solves: we deploy an update while a customer is on the
  * site (not refreshed). They tap another view / branch / link, the old
@@ -21,13 +21,13 @@
  *    a half-finished deploy never replaces a good cached file.
  * 5. Supabase/API and cross-origin requests are never cached.
  */
-const VERSION = "final68";
+const VERSION = "final69";
 const CACHE = "m24-menu-v24-" + VERSION;
 const CACHE_PREFIX = "m24-menu-";
 const META_CACHE = "m24-cache-meta-v1";
 const META_KEY = "./__m24_cache_meta__";
 const KEEP_MS = 24 * 60 * 60 * 1000; /* keep old files for 24 hours */
-const CORE = ["./index.html", "./manifest.webmanifest", "./icon.svg", "./assets/app.final68.css", "./assets/app.core.final68.js", "./assets/app.late.final68.js", "./llms.txt"];
+const CORE = ["./index.html", "./manifest.webmanifest", "./icon.svg", "./assets/app.final69.css", "./assets/app.core.final69.js", "./assets/app.late.final69.js", "./llms.txt"];
 
 /* ---------- cache timestamps + 24h cleanup ---------- */
 async function readMeta() {
@@ -196,7 +196,7 @@ self.addEventListener("fetch", (e) => {
 /* Order-status notifications: tap opens/focuses the restored ticket. */
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const target = (e.notification.data && e.notification.data.url) || "./?v=final68#ticket";
+  const target = (e.notification.data && e.notification.data.url) || "./?v=final69#ticket";
   e.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {
