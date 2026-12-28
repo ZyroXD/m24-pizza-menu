@@ -1,0 +1,11 @@
+PASS offline order queued
+PASS reconnect flush once
+PASS 429 backoff
+PASS duplicate safe
+PASS etag 304 cache
+PASS batch coalesce
+PASS slow timeout
+PASS 500 fallback cache
+PASS realtime down polling fallback
+
+Chaos: 9 pass, 0 fail (mock/staging only, no prod writes)
