@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="M24 Pizza">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"M24 Pizza","servesCuisine":["Pizza","Fast Food"],"priceRange":"Rs 80–Rs 3,999","telephone":"+92-315-2582709","address":{"@type":"PostalAddress","streetAddress":"Sector 2, Mehboob Plaza, Near Farooq-e-Azam Masjid, Gulshanabad","addressLocality":"Rawalpindi","addressCountry":"PK"},"openingHours":"Mo-Su 12:00-02:00","url":"https://zyroxd.github.io/m24-pizza-menu/","hasMenu":"https://zyroxd.github.io/m24-pizza-menu/?v=final65","department":[{"@type":"Restaurant","name":"M24 Pizza Gulshanabad","telephone":"+92-315-2582709","address":{"@type":"PostalAddress","streetAddress":"Sector 2, Mehboob Plaza, Near Farooq-e-Azam Masjid, Gulshanabad","addressLocality":"Rawalpindi","addressCountry":"PK"}},{"@type":"Restaurant","name":"M24 Pizza Scheme 3","telephone":"+92-327-9841073","address":{"@type":"PostalAddress","streetAddress":"Street 26, Opposite Jan Shadi Hall, Nayyar Colony, Scheme 3","addressLocality":"Rawalpindi","addressCountry":"PK"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"M24 Pizza","servesCuisine":["Pizza","Fast Food"],"priceRange":"Rs 80–Rs 3,999","telephone":"+92-315-2582709","address":{"@type":"PostalAddress","streetAddress":"Sector 2, Mehboob Plaza, Near Farooq-e-Azam Masjid, Gulshanabad","addressLocality":"Rawalpindi","addressCountry":"PK"},"openingHours":"Mo-Su 12:00-02:00","url":"https://zyroxd.github.io/m24-pizza-menu/","hasMenu":"https://zyroxd.github.io/m24-pizza-menu/?v=final66","department":[{"@type":"Restaurant","name":"M24 Pizza Gulshanabad","telephone":"+92-315-2582709","address":{"@type":"PostalAddress","streetAddress":"Sector 2, Mehboob Plaza, Near Farooq-e-Azam Masjid, Gulshanabad","addressLocality":"Rawalpindi","addressCountry":"PK"}},{"@type":"Restaurant","name":"M24 Pizza Scheme 3","telephone":"+92-327-9841073","address":{"@type":"PostalAddress","streetAddress":"Street 26, Opposite Jan Shadi Hall, Nayyar Colony, Scheme 3","addressLocality":"Rawalpindi","addressCountry":"PK"}}]}</script>
 <meta name="theme-color" content="#3C1518">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/img-3f5ff1116524.svg">
@@ -1974,7 +1974,7 @@ img.lazyPhoto{opacity:1!important;transition:none!important}
   window.chooseBranchLanding=function(id){
    if(id!=="gulshanabad"&&id!=="scheme3")return;
    try{localStorage.setItem("m24_branch",id)}catch(e){}
-   var u=new URL(location.href);u.searchParams.delete("choose");u.searchParams.set("branch",id);u.searchParams.set("v","final65");location.href=u.toString();
+   var u=new URL(location.href);u.searchParams.delete("choose");u.searchParams.set("branch",id);u.searchParams.set("v","final66");location.href=u.toString();
   };
  }
 })();
@@ -2907,7 +2907,7 @@ function debounce(fn,ms,maxWait){let t,first=0;return function(...a){
    phone: backs up + clears any stuck offline order queue and clears
    local order rate-limit hits (4/10min from repeated testing was
    blocking new orders). Login/PIN lockouts are NOT cleared. */
-const APP_VERSION="final65";
+const APP_VERSION="final66";
 
 /* ===== final46 security: device registry, audit log, local field encryption =====
    Honest scope: GitHub Pages has no server firewall/WAF. Real protection here =
@@ -7657,7 +7657,7 @@ function m24CookieOk(){
   window.chooseBranchLanding=function(id,btn){
    if(morphing||(id!=="gulshanabad"&&id!=="scheme3"))return;morphing=true;
    try{localStorage.setItem("m24_branch",id)}catch(e){}
-   var go=function(){var u=new URL(location.href);u.searchParams.delete("choose");u.searchParams.set("branch",id);u.searchParams.set("v","final65");location.href=u.toString()};
+   var go=function(){var u=new URL(location.href);u.searchParams.delete("choose");u.searchParams.set("branch",id);u.searchParams.set("v","final66");location.href=u.toString()};
    if(!btn||matchMedia("(prefers-reduced-motion: reduce)").matches){go();return}
    var cards=document.getElementById("branchCards");if(cards)cards.classList.add("choosing");
    btn.classList.add("selected","morphing");btn.setAttribute("aria-current","true");btn.setAttribute("aria-busy","true");
@@ -8178,12 +8178,12 @@ const PERMS={
     s.getTracks().forEach(t=>t.stop())}
   }catch(e){}PERMS.paint()}
 };
-/* Blue-green: green = current final65, blue = previous final64.
+/* Blue-green: green = current final66, blue = previous final65.
    Slot switch is a versioned link + own SW cache; rollback = one tap. */
 const SLOT={current:params.get("slot")||localStorage.getItem("m24_slot")||"green",
  go(slot){localStorage.setItem("m24_slot",slot);
   const u=new URL(location.href);u.searchParams.set("slot",slot);
-  u.searchParams.set("v",slot==="blue"?"final64":APP_VERSION);location.href=u.toString()},
+  u.searchParams.set("v",slot==="blue"?"final65":APP_VERSION);location.href=u.toString()},
  paint(){const el=document.getElementById("slotState");if(!el)return;
   el.innerHTML="<b style='font-size:17px'>Blue-green deployment</b>"+
    "<p class='lede' style='font-size:13px;margin:8px 0 0'>Live slot: <b>"+SLOT.current+"</b> ("+APP_VERSION+"). "+
@@ -8617,14 +8617,10 @@ window.DEALS=DEALS;
  .undoBtn{transition:none}}
 </style>
 
-<style id="final65">
-/* final65: shrink top bars (customer + owner), blur-to-clear reappear */
-.topbar{position:sticky;top:8px;z-index:55;background:linear-gradient(180deg,rgba(44,16,19,.96),rgba(28,8,10,.96));border:1px solid rgba(222,153,78,.28);border-radius:18px;padding:10px 12px!important;margin-bottom:14px;box-shadow:0 14px 34px rgba(0,0,0,.42);transition:padding .45s cubic-bezier(.22,1,.36,1),border-radius .45s,box-shadow .45s;overflow:hidden}
-.topExpandBtn{display:none;align-items:center;justify-content:center;gap:6px;width:100%;min-height:34px;color:#F2D7AD;font-weight:900;font-size:13px;background:none;border:0;cursor:pointer}
-.topExpandBtn svg{width:18px;height:18px;transition:transform .4s}
-body.topShrunk .topbar{padding:4px 10px!important;border-radius:999px}
-body.topShrunk .topbar>*:not(.topExpandBtn){display:none!important}
-body.topShrunk .topExpandBtn{display:flex}
+<style id="final66">
+/* final66: shrink top bar ONLY on owner dashboard (.dashSide).
+   Customer menu top bar restored to normal: no sticky pill, no shrink. */
+.topbar{position:static;background:none;border:0;border-radius:0;box-shadow:none;margin-bottom:0;overflow:visible;padding:2px 0 18px}
 .dashSide{transition:padding .45s cubic-bezier(.22,1,.36,1),border-radius .45s}
 .dashExpandBtn{display:none;align-items:center;justify-content:center;gap:6px;width:100%;min-height:36px;color:#F2D7AD;font-weight:900;font-size:13px;background:none;border:0;cursor:pointer}
 .dashExpandBtn svg{width:18px;height:18px}
@@ -8633,14 +8629,14 @@ body.topShrunk .topExpandBtn{display:flex}
 .dashSide.shrunk .dashExpandBtn{display:flex}
 @keyframes barBoxIn{0%{transform:translateY(-10px) scale(.985);opacity:.55}80%{transform:translateY(0) scale(1);opacity:1}100%{transform:none;opacity:1}}
 @keyframes barTextIn{0%,80%{filter:blur(9px);opacity:0;transform:translateY(3px)}100%{filter:blur(0);opacity:1;transform:none}}
-.topbar.reappearing,.dashSide.reappearing{animation:barBoxIn .6s cubic-bezier(.22,1,.36,1)}
-.topbar.reappearing .brand,.topbar.reappearing .topCartMeta,.topbar.reappearing .menuBtn,.topbar.reappearing .avatarBtn,
+.dashSide.reappearing{animation:barBoxIn .6s cubic-bezier(.22,1,.36,1)}
 .dashSide.reappearing .dashBrand,.dashSide.reappearing .dashNav{animation:barTextIn .6s cubic-bezier(.22,1,.36,1)}
-@media(prefers-reduced-motion:reduce){.topbar,.dashSide{transition:none}.topbar.reappearing,.dashSide.reappearing,.topbar.reappearing *, .dashSide.reappearing *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.dashSide{transition:none}.dashSide.reappearing,.dashSide.reappearing *{animation:none!important}}
 </style>
-<script id="final65-module">
-/* final65: owner branch dropdown FIX (toggle/choose/close were missing)
-   + shrink-on-scroll-down top bars, reappear on scroll-up. */
+<script id="final66-module">
+/* final66: owner branch dropdown FIX (toggle/choose/close were missing)
+   + shrink-on-scroll-down OWNER dashboard bar only, reappear on scroll-up.
+   Customer menu top bar is normal and never shrinks. */
 (function(){
  var LABELS={both:["Both branches","Gulshanabad & Scheme 3"],gulshanabad:["Gulshanabad","Sector 2, Mehboob Plaza"],scheme3:["Scheme 3","Street 26, Nayyar Colony"]};
  function wrap(){return document.getElementById("annBranchWrap")}
@@ -8672,26 +8668,22 @@ body.topShrunk .topExpandBtn{display:flex}
   b.addEventListener("click",fn);el.appendChild(b)}
  var forceOpenUntil=0;
  function expand(){forceOpenUntil=Date.now()+4000;
-  document.body.classList.remove("topShrunk");
   var d=document.querySelector(".dashSide");if(d)d.classList.remove("shrunk");
   reappear()}
- function reappear(){[document.querySelector(".topbar"),document.querySelector(".dashSide")].forEach(function(el){
-  if(!el)return;el.classList.remove("reappearing");void el.offsetWidth;el.classList.add("reappearing");
-  setTimeout(function(){el.classList.remove("reappearing")},650)})}
- function setup(){addArrow(document.querySelector(".topbar"),"topExpandBtn","M24 Pizza",expand);
-  addArrow(document.querySelector(".dashSide"),"dashExpandBtn","Owner dashboard",expand)}
+ function reappear(){var el=document.querySelector(".dashSide");if(!el)return;
+  el.classList.remove("reappearing");void el.offsetWidth;el.classList.add("reappearing");
+  setTimeout(function(){el.classList.remove("reappearing")},650)}
+ function setup(){addArrow(document.querySelector(".dashSide"),"dashExpandBtn","Owner dashboard",expand)}
  var lastY=window.scrollY||0,ticking=false;
  function onScroll(){var y=window.scrollY||0,dy=y-lastY;
   if(Math.abs(dy)>4){
-   if(dy>0&&y>150&&Date.now()>forceOpenUntil){ /* scroll down: shrink to long bar */
-    document.body.classList.add("topShrunk");
-    var d=document.querySelector(".dashSide");if(d)d.classList.add("shrunk");
-   }else if(dy<0||y<90){ /* scroll up: reappear fully */
-    var was=document.body.classList.contains("topShrunk");
-    document.body.classList.remove("topShrunk");
-    var d2=document.querySelector(".dashSide");var wasD=d2&&d2.classList.contains("shrunk");
-    if(d2)d2.classList.remove("shrunk");
-    if(was||wasD)reappear();
+   var d=document.querySelector(".dashSide");if(!d){lastY=y;ticking=false;return}
+   if(dy>0&&y>150&&Date.now()>forceOpenUntil){ /* owner only: scroll down shrinks to long bar */
+    d.classList.add("shrunk");
+   }else if(dy<0||y<90){ /* scroll up: owner bar reappears fully, box first then blur-to-clear text */
+    var wasD=d.classList.contains("shrunk");
+    d.classList.remove("shrunk");
+    if(wasD)reappear();
    }
    lastY=y;
   }
@@ -8699,7 +8691,7 @@ body.topShrunk .topExpandBtn{display:flex}
  window.addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);else setup();
  setInterval(setup,1500); /* owner view renders later */
- window.M24_FINAL64={expand:expand};
+ window.M24_FINAL66={expand:expand};
 })();
 </script>
 
