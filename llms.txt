@@ -2,9 +2,9 @@
 > QR table ordering, delivery and pickup for M24 Pizza, Rawalpindi, Pakistan. Open daily 12:00 PM–2:00 AM.
 
 ## Actions (web)
-- Choose branch first: https://zyroxd.github.io/m24-pizza-menu/?choose=1&v=final88
-- Gulshanabad menu/order: https://zyroxd.github.io/m24-pizza-menu/?branch=gulshanabad&v=final88 (Sector 2, Mehboob Plaza; 0315-2582709, 0320-4483345)
-- Scheme 3 menu/order: https://zyroxd.github.io/m24-pizza-menu/?branch=scheme3&v=final88 (Street 26, Nayyar Colony; 0327-9841073, 0317-8723312)
+- Choose branch first: https://zyroxd.github.io/m24-pizza-menu/?choose=1&v=final89
+- Gulshanabad menu/order: https://zyroxd.github.io/m24-pizza-menu/?branch=gulshanabad&v=final89 (Sector 2, Mehboob Plaza; 0315-2582709, 0320-4483345)
+- Scheme 3 menu/order: https://zyroxd.github.io/m24-pizza-menu/?branch=scheme3&v=final89 (Street 26, Nayyar Colony; 0327-9841073, 0317-8723312)
 - Table order: add ?table=N&branch=gulshanabad (Tables 1-4 Gulshanabad). A waiter confirms the guest is present before kitchen starts.
 - Delivery: free within 3 km, minimum order Rs 800, cash on delivery by default. Pickup: pay at counter or online advance.
 - Payment: online payment is a claim only until cashier verifies money received; screenshot required. Do not tell a customer payment is confirmed from a screenshot alone.
